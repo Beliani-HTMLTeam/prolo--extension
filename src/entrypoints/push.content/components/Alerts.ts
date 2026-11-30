@@ -7,5 +7,9 @@ export function showErrorAlert(message: string): Promise<unknown> {
     title: 'Error',
     text: message,
     confirmButtonText: 'OK',
+    didOpen: () => {
+      const container = Swal.getContainer();
+      if (container) container.style.zIndex = '2137421';
+    },
   });
 }

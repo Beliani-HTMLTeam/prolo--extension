@@ -228,7 +228,7 @@ const CampaignRow = memo(
         case FIELD.image: {
           const src = customImage?.enabled && !customImage.isEditing && customImage.url ? customImage.url : value;
           return (
-            <td key={key} className={className}>
+            <td key={key} className={className} data-push-image-slug={slug}>
               {src && (
                 <ImagePreview
                   src={src}

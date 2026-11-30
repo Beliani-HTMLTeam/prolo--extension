@@ -35,6 +35,25 @@ function setInputValue({ selector, value }: { selector: string; value: string })
 
 const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
+function requireLoadedPushImages(campaign: StoredCampaign, slugs: string[]): boolean {
+  const missingImages = slugs.filter(slug => {
+    const src = campaign.data[slug]?.["[name='image']"];
+    const image = document.querySelector<HTMLImageElement>(
+      `#push-macro-react-root [data-push-image-slug="${CSS.escape(slug)}"] img`,
+    );
+
+    return !src?.trim() || !image || image.getAttribute('src') !== src || !image.complete || image.naturalWidth === 0;
+  });
+
+  if (missingImages.length === 0) return true;
+
+  const shops = missingImages.map(slug => slug.toUpperCase()).join(', ');
+  void showErrorAlert(
+    `Push image is missing or hasn't loaded for: ${shops}. Check the image URL or wait for the preview to load, then try again.`,
+  );
+  return false;
+}
+
 export function useCampaignPush(campaign: StoredCampaign | null) {
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [busySlug, setBusySlug] = useState<string | null>(null);
@@ -193,12 +212,13 @@ export function useCampaignPush(campaign: StoredCampaign | null) {
   const handleTest3Random = useCallback(async () => {
     if (!campaign || isRandomTesting) return;
 
-    setIsRandomTesting(true);
-
     const slugs = Object.keys(campaign.data);
     const shuffled = slugs.sort(() => Math.random() - 0.5);
     const randomThree = shuffled.slice(0, 3);
 
+    if (!requireLoadedPushImages(campaign, randomThree)) return;
+
+    setIsRandomTesting(true);
     setTestProgress({ current: 0, total: randomThree.length });
 
     for (let i = 0; i < randomThree.length; i++) {
@@ -286,10 +306,7 @@ export function useCampaignPush(campaign: StoredCampaign | null) {
         setActiveSlug(null);
         setSendAllProgress(null);
 
-        await showSuccess(
-  'All sent! ✅',
-  'All notifications were sent successfully.\nThe page will reload shortly...',
-);
+        await showSuccess('All sent! ✅', 'All notifications were sent successfully.\nThe page will reload shortly...');
         // Reload the page after a short delay
         setTimeout(() => {
           window.location.reload();
@@ -306,17 +323,19 @@ export function useCampaignPush(campaign: StoredCampaign | null) {
 
   const handleTestRow = useCallback(
     async (slug: string) => {
-      if (isRandomTesting || isSendingAll || busySlug) return;
+      if (!campaign || isRandomTesting || isSendingAll || busySlug) return;
+      if (!requireLoadedPushImages(campaign, [slug])) return;
       setBusySlug(slug);
       await runPushForSlug(slug, true);
       setBusySlug(null);
     },
-    [runPushForSlug, isRandomTesting, isSendingAll, busySlug],
+    [campaign, runPushForSlug, isRandomTesting, isSendingAll, busySlug],
   );
 
   const handleSendRow = useCallback(
     async (slug: string) => {
-      if (isRandomTesting || isSendingAll || busySlug) return;
+      if (!campaign || isRandomTesting || isSendingAll || busySlug) return;
+      if (!requireLoadedPushImages(campaign, [slug])) return;
 
       showConfirmation(slug, async () => {
         setBusySlug(slug);
@@ -326,7 +345,7 @@ export function useCampaignPush(campaign: StoredCampaign | null) {
         await showSuccess('Sent! ✅', `Notification sent to ${slug.toUpperCase()} successfully!`);
       });
     },
-    [runPushForSlug, isRandomTesting, isSendingAll, busySlug, showConfirmation, showSuccess],
+    [campaign, runPushForSlug, isRandomTesting, isSendingAll, busySlug, showConfirmation, showSuccess],
   );
 
   const closeConfirmation = useCallback(() => {
