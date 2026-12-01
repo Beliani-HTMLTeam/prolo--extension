@@ -97,3 +97,11 @@ describe('startPlan', () => {
     expect(startPlan(null, null)).toEqual({ kind: 'restore', state: emptyState() });
   });
 });
+
+test('toPayload replaces shop phrases in every variant', () => {
+  const s = emptyState({
+    code: { html: 'a [[x]]', html_customer: 'b [[x]]', html_corner: 'c [[x]]', html_corner_customer: '' },
+  });
+  const p = toPayload(s, { x: 'X!' });
+  expect([p.main, p.customer, p.corner]).toEqual(['a X!', 'b X!', 'c X!']);
+});

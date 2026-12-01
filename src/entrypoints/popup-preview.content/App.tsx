@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LoadOverlayResult } from '@/background/popupPreview';
 import { findPlaceholders, VARIANTS, type Variant } from '@/popup-preview/overlay';
 import type { FrameRole } from '@/popup-preview/protocol';
+import type { LoadPhrasesResult } from '@/background/popupPreview';
+import { type Phrases, replacePlaceholders } from '@/popup-preview/phrases';
 import { PREVIEW_COOKIES, readCookies, restoreCookieStrings } from '@/popup-preview/cookies';
 import { emptyState, fromRecord, type PreviewState, STORAGE_KEY, startPlan, toPayload } from '@/popup-preview/state';
 import { langPath, parsePreviewHash, PREVIEW_HASH, previewUrl, shopBaseUrl } from '@/popup-preview/urls';
@@ -22,7 +24,13 @@ export default function App() {
   const stateRef = useRef<PreviewState | null>(null);
   stateRef.current = state;
 
-  const getPayload = useCallback(() => toPayload(stateRef.current ?? emptyState()), []);
+  // shop phrases [[key]] of the overlay language, replaced like Prolo's server does
+  const [phrases, setPhrases] = useState<Phrases>({});
+  const [phrasesNote, setPhrasesNote] = useState('');
+  const phrasesRef = useRef<Phrases>({});
+  phrasesRef.current = phrases;
+
+  const getPayload = useCallback(() => toPayload(stateRef.current ?? emptyState(), phrasesRef.current), []);
   const getCustomer = useCallback(() => Boolean(stateRef.current?.customer), []);
   const onFrameError = useCallback((role: FrameRole, message: string) => setError(`${role}: ${message}`), []);
   const frames = useShopFrames({ getPayload, getCustomer, onError: onFrameError });
@@ -104,12 +112,46 @@ export default function App() {
       void saveState(state);
       const shown: Variant = state.customer ? 'html_customer' : 'html';
       // keep the frames' payload current, so a popup the bundle renders later still gets the latest code
-      broadcast({ kind: 'payload', payload: toPayload(state), customer: state.customer });
-      if (lastEdited.current === shown) broadcast({ kind: 'update', html: state.code[shown] });
+      broadcast({ kind: 'payload', payload: toPayload(state, phrases), customer: state.customer });
+      if (lastEdited.current === shown) {
+        broadcast({ kind: 'update', html: replacePlaceholders(state.code[shown], phrases) });
+      }
       lastEdited.current = null;
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer.current);
-  }, [state, broadcast]);
+  }, [state, phrases, broadcast]);
+
+  // phrases follow Prolo env + language; a popup already on screen gets them at once
+  const env = state?.env;
+  const lang = state?.lang;
+  useEffect(() => {
+    if (!env || !lang) return;
+    let cancelled = false;
+    void (async () => {
+      const result: LoadPhrasesResult | undefined = await browser.runtime.sendMessage({
+        action: 'popupPreview:loadPhrases',
+        env,
+        lang,
+      });
+      if (cancelled) return;
+      if (!result?.ok) {
+        setPhrasesNote(result?.error ?? 'shop phrases could not be loaded');
+        return;
+      }
+      setPhrasesNote('');
+      setPhrases(result.phrases);
+      phrasesRef.current = result.phrases;
+      const s = stateRef.current;
+      if (s) {
+        const shown: Variant = s.customer ? 'html_customer' : 'html';
+        broadcast({ kind: 'payload', payload: toPayload(s, result.phrases), customer: s.customer });
+        broadcast({ kind: 'update', html: replacePlaceholders(s.code[shown], result.phrases) });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [env, lang, broadcast]);
 
   const patch = (p: Partial<PreviewState>) => setState(s => (s ? { ...s, ...p } : s));
   const onCode = (v: Variant, value: string) => {
@@ -180,7 +222,7 @@ export default function App() {
               Fire.
             </div>
           )}
-          <Placeholders tokens={placeholders} />
+          <Placeholders tokens={placeholders} phrases={phrases} note={phrasesNote} />
         </div>
         <div className={styles.frames} ref={area}>
           <ShopFrame role="mobile" scale={mobileScale} status={frames.status.mobile} frameRef={frames.ref('mobile')} />

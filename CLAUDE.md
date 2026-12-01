@@ -42,14 +42,17 @@ Everything under `src/entrypoints/*.content/` is a **separate WXT content script
 | `newtab` | new tab page | Custom new-tab override |
 | `popup` | extension toolbar popup | Popup UI |
 | `shop_front_overlay.content` | `shop_front_overlay.php*` | "Preview on shop" button → Popup Preview |
-| `popup-preview-boot.content` | every `beliani.*` shop (tiny) | Takes over a tab opened as `https://<shop>/#popup-preview…`, asks background to inject the editor |
+| `popup-preview-boot.content` | every `beliani.*` shop (tiny) | Takes over `https://<shop>/robots.txt#popup-preview…` (shop pages with that hash are redirected there), asks background to inject the editor |
 | `popup-preview.content` | runtime only (`registration: 'runtime'`) | Popup Preview editor (React + CodeMirror, shadow root) on the shop origin |
 | `popup-preview-frame.content` | every `beliani.*` shop, all frames, `world: "MAIN"` | Inside preview frames only: fakes a phone UA (mobile frame), traps `SendToJsBackend` and puts the editor's code into the `collect_blocks` overlay answer |
 | `background.ts` | service worker | See below |
 
 Popup Preview: shared code (parser, rewriter, protocol, state, tests) in `src/popup-preview/`; design and spike results in
 `docs/superpowers/specs/2026-12-01-popup-preview-design.md`. The editor must live on the shop origin — frames inside a
-`chrome-extension://` page are cross-site and the shop's JS then sees no `SameSite=Lax` cookies.
+`chrome-extension://` page are cross-site and the shop's JS then sees no `SameSite=Lax` cookies. It lives on the shop's
+`robots.txt` (no shop scripts); stopping a shop page with `window.stop()` left the tab unpainted. Shop phrases
+`[[key]]` come from Prolo Settings → Shop Translation (`/api/rest/translation/list?table=translate_shop&languages[]=…`);
+the key is assumed to be the master (English) text in snake case.
 
 Root-level `src/entrypoints/index.content.tsx` is a boilerplate/example content script (placeholder React overlay) — treat as reference scaffolding, not a load-bearing feature. Product fetching lives only in `saved_details.content` (button on the SA details page); the popup no longer fetches products.
 

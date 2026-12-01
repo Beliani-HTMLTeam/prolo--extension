@@ -1,4 +1,5 @@
 import type { OverlayRecord, ProloEnv, Showplace, Variant } from './overlay';
+import { type Phrases, replacePlaceholders } from './phrases';
 import type { PreviewPayload } from './rewrite';
 import type { PreviewQuery } from './urls';
 
@@ -46,14 +47,16 @@ export function fromRecord(s: PreviewState, r: OverlayRecord, lang: string): Pre
   };
 }
 
-export function toPayload(s: PreviewState): PreviewPayload {
+/** Payload for the frames; shop phrases `[[key]]` are replaced like Prolo's server does (unknown keys stay). */
+export function toPayload(s: PreviewState, phrases: Phrases = {}): PreviewPayload {
+  const fill = (code: string) => replacePlaceholders(code, phrases);
   return {
     type: s.record?.type ?? 'subscription',
     showplace: s.showplace,
-    main: s.code.html,
-    customer: s.code.html_customer,
+    main: fill(s.code.html),
+    customer: fill(s.code.html_customer),
     // the bundles know only `…_corner`; Prolo's server picks the customer corner code for subscribed customers
-    corner: s.customer ? s.code.html_corner_customer : s.code.html_corner,
+    corner: fill(s.customer ? s.code.html_corner_customer : s.code.html_corner),
     cornerDelaySeconds: s.record?.cornerPauseSeconds ?? DEFAULT_CORNER_PAUSE,
   };
 }

@@ -10,6 +10,11 @@ export interface PreviewQuery {
 
 export const DEV_SHOP_URL = 'https://www.dev.beliani.net/';
 export const PREVIEW_HASH = '#popup-preview';
+/**
+ * The editor page: the shop's own robots.txt — same origin as the preview frames (first-party cookies), but no
+ * shop scripts. Stopping a shop page instead left Chrome without a finished parse, so the tab was never painted.
+ */
+export const EDITOR_PATH = '/robots.txt';
 
 /** Secondary languages live under a path (CH: /de/ /fr/ /it/ /en/); a shop's main language has none. */
 const LANG_PATHS: Record<string, string> = { german: 'de/', french: 'fr/', italian: 'it/', english: 'en/' };
@@ -27,7 +32,7 @@ export function shopBaseUrl(env: ProloEnv, shopId: string): string {
 
 export function previewUrl(base: string, q: PreviewQuery): string {
   const params = new URLSearchParams({ env: q.env, id: q.id, shop: q.shopId, lang: q.lang });
-  return `${base}${langPath(q.lang)}${PREVIEW_HASH}&${params}`;
+  return `${new URL(base).origin}${EDITOR_PATH}${PREVIEW_HASH}&${params}`;
 }
 
 export function isPreviewHash(hash: string): boolean {

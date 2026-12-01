@@ -3,7 +3,7 @@ import { handleOpenPurgeAndSubmit } from './purge';
 import { handleNextTab, handlePrevTab, handleClickAddBanner } from './tabActions';
 import { handleSaveZipToStorage, handleClearZipStorage, handleExtractFileFromZip } from './zipHandlers';
 import { handleFetchLinkPreview } from './linkPreview';
-import { handleLoadOverlay, handleOpenEditor } from './popupPreview';
+import { handleLoadOverlay, handleLoadPhrases, handleOpenEditor } from './popupPreview';
 
 type SendResponse = (response?: any) => void;
 type Handler = (message: any, sender: any, sendResponse: SendResponse) => boolean | void;
@@ -40,6 +40,13 @@ export function createMessageRouter(extra: {
       'popupPreview:loadOverlay',
       (message, _sender, sendResponse) => {
         void handleLoadOverlay(message).then(sendResponse);
+        return true;
+      },
+    ],
+    [
+      'popupPreview:loadPhrases',
+      (message, _sender, sendResponse) => {
+        void handleLoadPhrases(message).then(sendResponse);
         return true;
       },
     ],

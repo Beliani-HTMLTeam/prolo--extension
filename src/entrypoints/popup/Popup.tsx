@@ -1,7 +1,7 @@
 import styles from './Popup.module.scss';
 import pkgText from '../../../package.json?raw';
 import useTeam from '@/hooks/useTeam';
-import { DEV_SHOP_URL, PREVIEW_HASH } from '@/popup-preview/urls';
+import { DEV_SHOP_URL, EDITOR_PATH, PREVIEW_HASH } from '@/popup-preview/urls';
 const pkg = JSON.parse(pkgText) as {
   name?: string;
   version?: string;
@@ -64,7 +64,9 @@ export default function Popup() {
         <div className={styles.toggleContainer}>
           <button
             className={styles.toggleButton}
-            onClick={() => void browser.tabs.create({ url: `${DEV_SHOP_URL}${PREVIEW_HASH}` })}
+            onClick={() =>
+              void browser.tabs.create({ url: `${new URL(DEV_SHOP_URL).origin}${EDITOR_PATH}${PREVIEW_HASH}` })
+            }
           >
             Popup preview
           </button>

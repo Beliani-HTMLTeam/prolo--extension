@@ -30,7 +30,8 @@ describe('previewUrl / parsePreviewHash', () => {
 
   test('round trip', () => {
     const url = new URL(previewUrl('https://www.dev.beliani.net/', q));
-    expect(url.pathname).toBe('/de/');
+    // the editor opens on the shop's robots.txt: same origin as the frames, no shop page to stop
+    expect(url.pathname).toBe('/robots.txt');
     expect(parsePreviewHash(url.hash)).toEqual(q);
   });
   test('not a preview hash', () => {
