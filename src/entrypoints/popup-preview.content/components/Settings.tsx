@@ -78,7 +78,15 @@ export function Settings({ state, loading, onChange, onLoad, onFire, onFireCorne
       <button type="button" className={styles.primary} onClick={onFire}>
         Fire
       </button>
-      <button type="button" onClick={onFireCorner} disabled={state.showplace !== 'centralcorner'}>
+      <button
+        type="button"
+        onClick={onFireCorner}
+        disabled={
+          state.showplace !== 'centralcorner' ||
+          !(state.customer ? state.code.html_corner_customer : state.code.html_corner).trim()
+        }
+        title="Central + corner overlays only, with corner code"
+      >
         Fire corner
       </button>
     </div>

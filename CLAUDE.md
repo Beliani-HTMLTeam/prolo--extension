@@ -53,6 +53,13 @@ Popup Preview: shared code (parser, rewriter, protocol, state, tests) in `src/po
 `robots.txt` (no shop scripts); stopping a shop page with `window.stop()` left the tab unpainted. Shop phrases
 `[[key]]` come from Prolo Settings → Shop Translation (`/api/rest/translation/list?table=translate_shop&languages[]=…`);
 the key is assumed to be the master (English) text in snake case.
+Checked 2026-12-01 on prod (232 overlays, 21 shops): only `[[subscribe_with_partners]]` and `[[email]]` are used, both
+resolve in all 19 languages; for duplicate keys the first row wins. Frames load the overlay language's path
+(`langPath`: every prod language has one, CH German `/de/`, germanDE `/dede/`; dev is CH only). Preview frames do not
+count as traffic: `_attStatus='denied'` (the shop's own consent gate for GTM / PageSense / lgtrk templates) plus
+tracker scripts added at runtime (Google tag gateway `/sumj/`, Meta proxy `/<8>/sdk.js`, GTM, Reddit, OpenAI, …) are
+never inserted, and the `/rum_collect.php` beacon is dropped. Shop facts: the mobile bundle shows only subscription
+overlays (always as a bottom sheet, in `#front_overlay`), general overlays desktop only.
 
 Root-level `src/entrypoints/index.content.tsx` is a boilerplate/example content script (placeholder React overlay) — treat as reference scaffolding, not a load-bearing feature. Product fetching lives only in `saved_details.content` (button on the SA details page); the popup no longer fetches products.
 

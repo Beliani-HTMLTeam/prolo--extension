@@ -16,11 +16,48 @@ export const PREVIEW_HASH = '#popup-preview';
  */
 export const EDITOR_PATH = '/robots.txt';
 
-/** Secondary languages live under a path (CH: /de/ /fr/ /it/ /en/); a shop's main language has none. */
-const LANG_PATHS: Record<string, string> = { german: 'de/', french: 'fr/', italian: 'it/', english: 'en/' };
+/**
+ * Language path of a shop page, by Prolo language name. Every language of every prod shop has one, also the main
+ * language (from the shops' language menus, 2026-12-01). German is `/de/` on CH and `/dede/` (germanDE) elsewhere.
+ */
+const LANG_PATHS: Record<string, string> = {
+  german: 'de/',
+  germanDE: 'dede/',
+  french: 'fr/',
+  italian: 'it/',
+  english: 'en/',
+  dutch: 'nl/',
+  spanish: 'es/',
+  polish: 'pl/',
+  portugal: 'pt/',
+  swedish: 'sv/',
+  Hungarian: 'hu/',
+  danish: 'da/',
+  czech: 'cs/',
+  slovak: 'sk/',
+  finnish: 'fi/',
+  norsk: 'no/',
+  romanian: 'ro/',
+  croatian: 'hr/',
+  slovene: 'si/',
+};
+
+/** The dev shop www.dev.beliani.net is CH (shop 1) only; any other path shows CH in German. */
+const DEV_LANG_PATHS: Record<string, string> = {
+  german: 'de/',
+  germanDE: 'de/',
+  french: 'fr/',
+  italian: 'it/',
+  english: 'en/',
+};
 
 export function langPath(lang: string): string {
   return LANG_PATHS[lang] ?? '';
+}
+
+/** Path of the shop page the preview frames load for this overlay language. */
+export function framePath(env: ProloEnv, lang: string): string {
+  return env === 'dev' ? (DEV_LANG_PATHS[lang] ?? '') : langPath(lang);
 }
 
 export function shopBaseUrl(env: ProloEnv, shopId: string): string {

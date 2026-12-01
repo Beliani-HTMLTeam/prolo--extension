@@ -6,7 +6,7 @@ import type { LoadPhrasesResult } from '@/background/popupPreview';
 import { type Phrases, replacePlaceholders } from '@/popup-preview/phrases';
 import { PREVIEW_COOKIES, readCookies, restoreCookieStrings } from '@/popup-preview/cookies';
 import { emptyState, fromRecord, type PreviewState, STORAGE_KEY, startPlan, toPayload } from '@/popup-preview/state';
-import { langPath, parsePreviewHash, PREVIEW_HASH, previewUrl, shopBaseUrl } from '@/popup-preview/urls';
+import { framePath, parsePreviewHash, PREVIEW_HASH, previewUrl, shopBaseUrl } from '@/popup-preview/urls';
 import { Editor } from './components/Editor';
 import { Placeholders } from './components/Placeholders';
 import { Settings } from './components/Settings';
@@ -86,6 +86,15 @@ export default function App() {
       window.removeEventListener('pagehide', restore);
       restore();
     };
+  }, []);
+
+  // a new preview link pasted into this tab changes only the hash (no page load): start over with it
+  useEffect(() => {
+    const onHash = () => {
+      if (parsePreviewHash(location.hash)) location.reload();
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   // start: Prolo button (hash names an overlay) → always fresh from Prolo; bare #popup-preview → last session
@@ -195,7 +204,11 @@ export default function App() {
       <Settings
         state={state}
         loading={loading}
-        onChange={patch}
+        onChange={p => {
+          // another language needs its code from Prolo (only the loaded language is in the record)
+          if (p.lang && p.lang !== state.lang && state.record && state.overlayId) void load({ ...state, ...p });
+          else patch(p);
+        }}
         onLoad={() => void load(state)}
         onFire={requestFire}
         onFireCorner={() => broadcast({ kind: 'fireCorner' })}
@@ -225,7 +238,17 @@ export default function App() {
           <Placeholders tokens={placeholders} phrases={phrases} note={phrasesNote} />
         </div>
         <div className={styles.frames} ref={area}>
-          <ShopFrame role="mobile" scale={mobileScale} status={frames.status.mobile} frameRef={frames.ref('mobile')} />
+          <ShopFrame
+            role="mobile"
+            scale={mobileScale}
+            status={frames.status.mobile}
+            frameRef={frames.ref('mobile')}
+            note={
+              state.record?.type === 'general'
+                ? 'not shown — the mobile shop shows only subscription overlays'
+                : undefined
+            }
+          />
           <ShopFrame
             role="desktop"
             scale={desktopScale}
@@ -240,7 +263,7 @@ export default function App() {
 
 /** Frames load the shop page of the overlay language on the editor's own origin. */
 function frameUrl(s: PreviewState): string {
-  return `${location.origin}/${langPath(s.lang)}`;
+  return `${location.origin}/${framePath(s.env, s.lang)}`;
 }
 
 async function readState(): Promise<PreviewState | null> {

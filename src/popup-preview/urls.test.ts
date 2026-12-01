@@ -1,16 +1,44 @@
 /// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
-import { langPath, parsePreviewHash, previewUrl, shopBaseUrl } from './urls';
+import { framePath, langPath, parsePreviewHash, previewUrl, shopBaseUrl } from './urls';
 
-describe('langPath', () => {
-  test('languages with a path', () => {
-    expect(langPath('german')).toBe('de/');
-    expect(langPath('french')).toBe('fr/');
-    expect(langPath('italian')).toBe('it/');
-    expect(langPath('english')).toBe('en/');
+describe('langPath (prod: every language of every shop has a path, from the shops’ language menus 2026-12-01)', () => {
+  test.each([
+    ['german', 'de/'], // CH
+    ['germanDE', 'dede/'], // DE, AT, FR, BE
+    ['french', 'fr/'],
+    ['italian', 'it/'],
+    ['english', 'en/'],
+    ['dutch', 'nl/'],
+    ['spanish', 'es/'],
+    ['polish', 'pl/'],
+    ['portugal', 'pt/'],
+    ['swedish', 'sv/'],
+    ['Hungarian', 'hu/'],
+    ['danish', 'da/'],
+    ['czech', 'cs/'],
+    ['slovak', 'sk/'],
+    ['finnish', 'fi/'],
+    ['norsk', 'no/'],
+    ['romanian', 'ro/'],
+    ['croatian', 'hr/'],
+    ['slovene', 'si/'],
+  ])('%s → %s', (lang, path) => {
+    expect(langPath(lang)).toBe(path);
   });
-  test('main language of a shop has no path', () => {
-    expect(langPath('polish')).toBe('');
+  test('unknown language → shop default', () => {
+    expect(langPath('klingon')).toBe('');
+  });
+});
+
+describe('framePath', () => {
+  test('prod: the language path', () => {
+    expect(framePath('prod', 'polish')).toBe('pl/');
+  });
+  test('dev shop is CH only: its languages keep their path, others fall back to the start page', () => {
+    expect(framePath('dev', 'french')).toBe('fr/');
+    expect(framePath('dev', 'polish')).toBe('');
+    expect(framePath('dev', 'germanDE')).toBe('de/');
   });
 });
 

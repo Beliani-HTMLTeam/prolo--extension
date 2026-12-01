@@ -20,14 +20,21 @@ interface Props {
   scale: number;
   status: FrameStatus;
   frameRef: (el: HTMLIFrameElement | null) => void;
+  /** shown instead of the status, e.g. why the shop shows nothing here */
+  note?: string;
 }
 
-export function ShopFrame({ role, scale, status, frameRef }: Props) {
+export function ShopFrame({ role, scale, status, frameRef, note }: Props) {
   const { width, height } = FRAME_SIZE[role];
   return (
     <figure className={styles.frame}>
       <figcaption>
-        {role} {width}×{height} <span className={styles[`status_${status}`]}>{STATUS_LABEL[status]}</span>
+        {role} {width}×{height}{' '}
+        {note ? (
+          <span className={styles.status_idle}>{note}</span>
+        ) : (
+          <span className={styles[`status_${status}`]}>{STATUS_LABEL[status]}</span>
+        )}
       </figcaption>
       <div className={styles.frameBox} style={{ width: width * scale, height: height * scale }}>
         <iframe

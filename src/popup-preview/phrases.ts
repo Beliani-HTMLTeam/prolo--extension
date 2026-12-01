@@ -36,7 +36,9 @@ export function phrasesFromList(list: unknown, lang: string): Phrases {
     const master = row.cells?.master?.value;
     if (typeof master !== 'string' || !master.trim()) continue;
     const text = row.cells?.[lang]?.value;
-    phrases[phraseKey(master)] = typeof text === 'string' && text.trim() ? text : master;
+    const key = phraseKey(master);
+    if (key in phrases) continue; // same key twice (e.g. "Login" rows 16 and 84): keep the first
+    phrases[key] = typeof text === 'string' && text.trim() ? text : master;
   }
   return phrases;
 }

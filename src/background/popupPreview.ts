@@ -74,6 +74,11 @@ async function fetchPage(url: string): Promise<string> {
     headers: { Accept: 'text/html' },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (resp.status === 401 || resp.status === 403) {
+    throw new Error(
+      `Prolo answered HTTP ${resp.status} — open ${new URL(url).origin} in a tab and log in (dev also needs its basic auth)`,
+    );
+  }
   if (!resp.ok) throw new Error(`Prolo answered HTTP ${resp.status}`);
   return resp.text();
 }
@@ -91,6 +96,9 @@ export async function handleLoadPhrases(msg: { env?: ProloEnv; lang?: string }):
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+    if (resp.status === 401 || resp.status === 403) {
+      return { ok: false, error: `Prolo ${msg.env} answered HTTP ${resp.status} — log in to Prolo in a tab` };
+    }
     if (!resp.ok) return { ok: false, error: `Prolo answered HTTP ${resp.status}` };
     const phrases = phrasesFromList(await resp.json(), msg.lang!);
     if (!Object.keys(phrases).length)

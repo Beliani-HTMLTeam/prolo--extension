@@ -59,3 +59,15 @@ describe('replacePlaceholders', () => {
     expect(replacePlaceholders('[[a]]', {})).toBe('[[a]]');
   });
 });
+
+test('two masters with the same key: the first row (lowest id) wins', () => {
+  const list = {
+    result: {
+      rows: [
+        { id: 16, cells: { master: { value: 'Login' }, polish: { value: 'Zaloguj' } } },
+        { id: 84, cells: { master: { value: 'Login' }, polish: { value: 'Logowanie' } } },
+      ],
+    },
+  };
+  expect(phrasesFromList(list, 'polish').login).toBe('Zaloguj');
+});

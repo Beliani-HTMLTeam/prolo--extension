@@ -6,3 +6,5 @@ pnpm-lock.yaml
 package-lock.json
 bun.lockb
 bun.lock
+# saved Prolo page used as a test fixture (kept byte for byte)
+src/popup-preview/fixtures/
