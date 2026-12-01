@@ -1,0 +1,58 @@
+import type { OverlayRecord, ProloEnv, Showplace, Variant } from './overlay';
+import type { PreviewPayload } from './rewrite';
+
+export interface PreviewState {
+  env: ProloEnv;
+  overlayId: string;
+  shopId: string;
+  lang: string;
+  record: OverlayRecord | null;
+  code: Record<Variant, string>;
+  activeVariant: Variant;
+  showplace: Showplace;
+  /** preview as an already subscribed customer (`newsletter_user_subscribed=1` → `html_customer`) */
+  customer: boolean;
+}
+
+export const STORAGE_KEY = 'popupPreview';
+const DEFAULT_CORNER_PAUSE = 180;
+
+export function emptyState(q: Partial<PreviewState> = {}): PreviewState {
+  return {
+    env: 'dev',
+    overlayId: '',
+    shopId: '1',
+    lang: 'german',
+    record: null,
+    code: { html: '', html_customer: '', html_corner: '', html_corner_customer: '' },
+    activeVariant: 'html',
+    showplace: 'center',
+    customer: false,
+    ...q,
+  };
+}
+
+export function fromRecord(s: PreviewState, r: OverlayRecord, lang: string): PreviewState {
+  const useLang = r.html[lang] ? lang : (Object.keys(r.html)[0] ?? lang);
+  return {
+    ...s,
+    overlayId: r.id,
+    shopId: r.shopId || s.shopId,
+    lang: useLang,
+    record: r,
+    code: r.html[useLang] ? { ...r.html[useLang] } : s.code,
+    showplace: r.showplace,
+  };
+}
+
+export function toPayload(s: PreviewState): PreviewPayload {
+  return {
+    type: s.record?.type ?? 'subscription',
+    showplace: s.showplace,
+    main: s.code.html,
+    customer: s.code.html_customer,
+    // the bundles know only `…_corner`; Prolo's server picks the customer corner code for subscribed customers
+    corner: s.customer ? s.code.html_corner_customer : s.code.html_corner,
+    cornerDelaySeconds: s.record?.cornerPauseSeconds ?? DEFAULT_CORNER_PAUSE,
+  };
+}

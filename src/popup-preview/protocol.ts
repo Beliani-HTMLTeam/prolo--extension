@@ -13,6 +13,9 @@ export type ToFrame =
   | { src: 'pp'; kind: 'update'; html: string }
   | { src: 'pp'; kind: 'fireCorner' };
 
+/** A ToFrame message without `src` (distributes over the union, unlike a plain Omit). */
+export type ToFrameBody = ToFrame extends infer T ? (T extends unknown ? Omit<T, 'src'> : never) : never;
+
 export type FromFrame =
   | { src: 'pp'; kind: 'ready'; role: FrameRole }
   | { src: 'pp'; kind: 'shown'; role: FrameRole }
