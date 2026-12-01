@@ -1,4 +1,10 @@
-import { OverlayParseError, overlayUrl, parseOverlayPage, type OverlayRecord, type ProloEnv } from '@/popup-preview/overlay';
+import {
+  OverlayParseError,
+  overlayUrl,
+  parseOverlayPage,
+  type OverlayRecord,
+  type ProloEnv,
+} from '@/popup-preview/overlay';
 
 export type LoadOverlayResult = { ok: true; record: OverlayRecord } | { ok: false; error: string };
 
@@ -20,8 +26,16 @@ export async function handleOpenEditor(sender: {
   const tabId = sender?.tab?.id;
   if (tabId === undefined || sender.frameId !== 0) return { ok: false, error: 'not a top-level tab' };
   try {
-    await browser.scripting.executeScript({ target: { tabId, frameIds: [0] }, files: [EDITOR_SCRIPT] });
-    return { ok: true };
+    const [injection] = await browser.scripting.executeScript({
+      target: { tabId, frameIds: [0] },
+      files: [EDITOR_SCRIPT],
+      // the boot script stopped the page (window.stop), so document_idle — the default wait — never comes
+      injectImmediately: true,
+    });
+    // the editor's main() returns { ok, error? }; a missing result means the script did not run to the end
+    const result = injection?.result as { ok?: boolean; error?: string } | undefined;
+    if (result?.ok) return { ok: true };
+    return { ok: false, error: result?.error ?? 'the editor script returned nothing (crashed while loading?)' };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }

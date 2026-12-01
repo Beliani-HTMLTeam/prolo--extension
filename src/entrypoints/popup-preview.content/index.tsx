@@ -11,20 +11,27 @@ export default defineContentScript({
   registration: 'runtime',
   cssInjectionMode: 'ui',
   async main(ctx) {
-    if (window.top !== window || !isPreviewHash(location.hash)) return;
-    const ui = await createShadowRootUi<Root>(ctx, {
-      name: 'popup-preview-app',
-      position: 'inline',
-      anchor: 'body',
-      onMount(container) {
-        const root = createRoot(container);
-        root.render(<App />);
-        return root;
-      },
-      onRemove(root) {
-        root?.unmount();
-      },
-    });
-    ui.mount();
+    if (window.top !== window || !isPreviewHash(location.hash)) return { ok: false, error: 'not a preview tab' };
+    try {
+      const ui = await createShadowRootUi<Root>(ctx, {
+        name: 'popup-preview-app',
+        position: 'inline',
+        anchor: 'body',
+        onMount(container) {
+          const root = createRoot(container);
+          root.render(<App />);
+          return root;
+        },
+        onRemove(root) {
+          root?.unmount();
+        },
+      });
+      ui.mount();
+      document.getElementById('popup-preview-status')?.remove();
+      return { ok: true };
+    } catch (err) {
+      // returned to the background (executeScript result), which hands it to the boot script's status line
+      return { ok: false, error: `editor failed to start: ${err instanceof Error ? err.message : String(err)}` };
+    }
   },
 });

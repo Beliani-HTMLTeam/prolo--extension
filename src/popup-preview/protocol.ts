@@ -22,7 +22,9 @@ export type FromFrame =
   | { src: 'pp'; kind: 'error'; role: FrameRole; message: string };
 
 export function isFromFrame(data: unknown): data is FromFrame {
-  return Boolean(data) && (data as { src?: unknown }).src === 'pp' && typeof (data as { role?: unknown }).role === 'string';
+  return (
+    Boolean(data) && (data as { src?: unknown }).src === 'pp' && typeof (data as { role?: unknown }).role === 'string'
+  );
 }
 
 export function isToFrame(data: unknown): data is ToFrame {

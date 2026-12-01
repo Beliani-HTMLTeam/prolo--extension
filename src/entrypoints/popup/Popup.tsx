@@ -1,6 +1,7 @@
 import styles from './Popup.module.scss';
 import pkgText from '../../../package.json?raw';
 import useTeam from '@/hooks/useTeam';
+import { DEV_SHOP_URL, PREVIEW_HASH } from '@/popup-preview/urls';
 const pkg = JSON.parse(pkgText) as {
   name?: string;
   version?: string;
@@ -54,6 +55,18 @@ export default function Popup() {
             onClick={() => changeTeam('GRAPHICS')}
           >
             GRAPHICS
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.teamToggle}>
+        <p>Tools:</p>
+        <div className={styles.toggleContainer}>
+          <button
+            className={styles.toggleButton}
+            onClick={() => void browser.tabs.create({ url: `${DEV_SHOP_URL}${PREVIEW_HASH}` })}
+          >
+            Popup preview
           </button>
         </div>
       </div>

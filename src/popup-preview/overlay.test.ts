@@ -13,7 +13,9 @@ describe('overlayUrl', () => {
     );
   });
   test('prod without language', () => {
-    expect(overlayUrl('prod', '174', '1')).toBe('https://www.prologistics.info/shop_front_overlay.php?id=174&shop_id=1');
+    expect(overlayUrl('prod', '174', '1')).toBe(
+      'https://www.prologistics.info/shop_front_overlay.php?id=174&shop_id=1',
+    );
   });
 });
 

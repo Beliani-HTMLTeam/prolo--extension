@@ -14,7 +14,10 @@ const payload: PreviewPayload = {
 describe('isOverlayRequest', () => {
   test('collect_blocks with show_front_overlay', () => {
     expect(
-      isOverlayRequest('/js_backend_shop.php', { fn: 'collect_blocks', functions: ['alerttext', 'show_front_overlay'] }),
+      isOverlayRequest('/js_backend_shop.php', {
+        fn: 'collect_blocks',
+        functions: ['alerttext', 'show_front_overlay'],
+      }),
     ).toBe(true);
   });
   test('collect_blocks without show_front_overlay', () => {

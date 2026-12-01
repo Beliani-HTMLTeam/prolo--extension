@@ -2,14 +2,19 @@ import { type FrameRole, type FromFrame, isToFrame, MOBILE_UA } from './protocol
 import { isOverlayRequest, type PreviewPayload, rewriteCollectBlocks } from './rewrite';
 
 const NAME_PREFIX = 'pp-frame-';
+/** created when missing (the bundle asks for the overlay only if one exists) */
 const CONTAINER_IDS = ['front_overlay_subscription', 'front_overlay_general'];
+/** where the popup can end up: the mobile bundle renders into #front_overlay */
+const SHOWN_IDS = ['front_overlay', ...CONTAINER_IDS];
 
 type SendToJsBackend = (url: string, data: unknown, cb?: (res: unknown) => void) => unknown;
 
 /** Role of a preview frame: the hash on the first load, `window.name` after navigations inside the frame. */
 export function frameRole(hash: string, windowName: string, isFramed: boolean): FrameRole | null {
   if (!isFramed) return null;
-  const role = hash.match(/^#pp-frame=([a-z]+)/)?.[1] ?? (windowName.startsWith(NAME_PREFIX) ? windowName.slice(NAME_PREFIX.length) : undefined);
+  const role =
+    hash.match(/^#pp-frame=([a-z]+)/)?.[1] ??
+    (windowName.startsWith(NAME_PREFIX) ? windowName.slice(NAME_PREFIX.length) : undefined);
   return role === 'desktop' || role === 'mobile' ? role : null;
 }
 
@@ -44,7 +49,12 @@ export function installShim(win: Window, role: FrameRole): void {
   win.name = NAME_PREFIX + role;
   if (role === 'mobile') {
     const nav = (win as Window & typeof globalThis).Navigator.prototype;
-    const fake: Record<string, unknown> = { userAgent: MOBILE_UA, platform: 'iPhone', maxTouchPoints: 5, userAgentData: undefined };
+    const fake: Record<string, unknown> = {
+      userAgent: MOBILE_UA,
+      platform: 'iPhone',
+      maxTouchPoints: 5,
+      userAgentData: undefined,
+    };
     for (const [key, value] of Object.entries(fake)) {
       Object.defineProperty(nav, key, { get: () => value, configurable: true });
     }
@@ -83,21 +93,25 @@ export function installShim(win: Window, role: FrameRole): void {
       doc.body.appendChild(div);
     }
     const observer = new MutationObserver(() => {
-      if (CONTAINER_IDS.some(id => doc.getElementById(id)?.childElementCount)) post({ kind: 'shown' });
+      if (SHOWN_IDS.some(id => doc.getElementById(id)?.childElementCount)) post({ kind: 'shown' });
     });
-    for (const id of CONTAINER_IDS) observer.observe(doc.getElementById(id)!, { childList: true });
+    for (const id of SHOWN_IDS) {
+      const el = doc.getElementById(id);
+      if (el) observer.observe(el, { childList: true });
+    }
   });
 
   win.addEventListener('message', event => {
     if (event.source !== win.parent || event.origin !== win.location.origin || !isToFrame(event.data)) return;
     const msg = event.data;
-    const $ = (win as unknown as { jQuery?: (el: unknown) => { html(v: string): void; trigger(e: string): void } }).jQuery;
+    const $ = (win as unknown as { jQuery?: (el: unknown) => { html(v: string): void; trigger(e: string): void } })
+      .jQuery;
     if (msg.kind === 'payload') {
       setCookie('shop_show_overlay', null);
       setCookie('newsletter_user_subscribed', msg.customer ? '1' : null);
       gate.set(msg.payload);
     } else if (msg.kind === 'update') {
-      const el = CONTAINER_IDS.map(id => doc.getElementById(id)).find(e => e?.childElementCount);
+      const el = SHOWN_IDS.map(id => doc.getElementById(id)).find(e => e?.childElementCount);
       if (el && $) $(el).html(msg.html);
     } else if (msg.kind === 'fireCorner') {
       $?.(doc).trigger('show_corner_subscription_popup');

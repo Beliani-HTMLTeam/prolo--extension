@@ -75,10 +75,7 @@ export function useShopFrames({ getPayload, getCustomer, onError }: Options) {
     }
   }, []);
 
-  const broadcast = useCallback(
-    (msg: ToFrameBody) => FRAME_ROLES.forEach(role => send(role, msg)),
-    [send],
-  );
+  const broadcast = useCallback((msg: ToFrameBody) => FRAME_ROLES.forEach(role => send(role, msg)), [send]);
 
   const ref = (role: FrameRole) => (el: HTMLIFrameElement | null) => {
     frames.current[role] = el;

@@ -27,6 +27,13 @@ export default function App() {
   const frames = useShopFrames({ getPayload, getCustomer, onError: onFrameError });
   const { fire, broadcast } = frames;
 
+  // Fire after React has rendered the frames (their refs are null before the first render with a state)
+  const [fireRequest, setFireRequest] = useState(0);
+  const requestFire = useCallback(() => setFireRequest(n => n + 1), []);
+  useEffect(() => {
+    if (fireRequest && stateRef.current) void fire(frameUrl(stateRef.current));
+  }, [fireRequest, fire]);
+
   const load = useCallback(
     async (s: PreviewState) => {
       const target = new URL(shopBaseUrl(s.env, s.shopId));
@@ -53,12 +60,12 @@ export default function App() {
         setState(next);
         stateRef.current = next;
         await saveState(next);
-        await fire(frameUrl(next));
+        requestFire();
       } finally {
         setLoading(false);
       }
     },
-    [fire],
+    [requestFire],
   );
 
   // start: overlay from the URL hash (Prolo button) or the last session
@@ -76,7 +83,7 @@ export default function App() {
         if (same) {
           setState(stored);
           stateRef.current = stored;
-          await fire(frameUrl(stored));
+          requestFire();
         } else {
           const fresh = emptyState({ env: q.env, overlayId: q.id, shopId: q.shopId, lang: q.lang });
           setState(fresh);
@@ -86,7 +93,7 @@ export default function App() {
         const s = stored ?? emptyState();
         setState(s);
         stateRef.current = s;
-        if (Object.values(s.code).some(Boolean)) await fire(frameUrl(s));
+        if (Object.values(s.code).some(Boolean)) requestFire();
       }
     })();
   }, []);
@@ -150,7 +157,7 @@ export default function App() {
         loading={loading}
         onChange={patch}
         onLoad={() => void load(state)}
-        onFire={() => void fire(frameUrl(state))}
+        onFire={requestFire}
         onFireCorner={() => broadcast({ kind: 'fireCorner' })}
       />
       {error && (
@@ -171,7 +178,8 @@ export default function App() {
           />
           {needsFire && (
             <div className={styles.hint}>
-              The frames show the {state.customer ? 'Customers' : 'Not registered'} code. Changes here appear after Fire.
+              The frames show the {state.customer ? 'Customers' : 'Not registered'} code. Changes here appear after
+              Fire.
             </div>
           )}
           <Placeholders tokens={placeholders} />
