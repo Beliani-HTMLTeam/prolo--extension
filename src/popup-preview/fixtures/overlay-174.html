@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Edit overlay #174</title>
+</head>
+<body>
+<!-- trimmed copy of prod shop_front_overlay.php?id=174&shop_id=1&lang[]=german&edit=Get, 2026-12-01 -->
+<table><tr><td>
+y_section').hide();
+            }
+        })
+    });
+</script>
+
+<SCRIPT LANGUAGE="JavaScript" SRC="/js/FCKeditor/fckeditor.js"></SCRIPT>
+<script>
+  document.getElementsByTagName('body')[0].className +=' _lang_select';
+</script>
+
+<div class="lang_select_container">
+<form method="get" action="" id="lang_select">
+<div class="lang_select_row">
+  <div class="lang_select_label">Select Languages</div>
+  <select name="lang[]" multiple class="lang-multiselect">
+    <option value="__all__">All</option>
+    <option value="__none__">---</option>
+                  <option value="german" selected>german</option>
+                        <option value="french" >french</option>
+                        <option value="italian" >italian</option>
+                        <option value="english" >english</option>
+            </select>
+</div>
+<input type="hidden" name="table" value=""/>
+<input type="hidden" name="id" value="174"/>
+<input type="hidden" name="original_article_id" value=""/>
+<input type="hidden" name="edit_id" value=""/>
+<input type="hidden" name="original_username" value=""/>
+<input type="hidden" name="merchant_id" value=""/>
+<input type="hidden" name="shop_id" value="1"/>
+<input type="hidden" name="seller_id" value=""/>
+<input type="hidden" name="shop_cat_id" value=""/>
+<input type="hidden" name="country_code" value=""/>
+<input type="hidden" name="template_name" value="">
+<input type="hidden" name="seller_username" value="">
+<input type="hidden" name="system" value="">
+<input type="hidden" name="old" value="">
+<input type="hidden" name="country_id" value=""/>
+<input type="hidden" name="df_id" value=""/>
+<input type="hidden" name="parse_id" value=""/>
+<input type="hidden" name="mode" value="loaded"/>
+<input type="hidden" name="inactive" value=""/>
+  <input type="hidden" name="cat" value=""/>
+<input type="hidden" name="fld" value=""/>
+<div class="lang_select_row">
+  <input type="submit" name="edit" value="Get"/>
+</div>
+</form>
+</div>
+<style>
+  .lang_select_container {
+    text-align: left;
+  }
+  .lang_select_container .lang_select_row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .lang_select_container .lang_select_label {
+    width: 180px;
+    flex-shrink: 0;
+    font-weight: 700;
+    text-align: left;
+  }
+  .lang_select_container .lang_select_checkbox {
+    font-weight: normal;
+  }
+</style>
+<script>
+    $(() => {
+        const ALL = '__all__';
+        const NONE = '__none__';
+        const SENTINELS = [ALL, NONE];
+
+        const realValuesOf = ($select) => $select
+            .find('option')
+            .map((index, option) => option.value)
+            .get()
+            .filter((value) => !SENTINELS.includes(value));
+
+        const realSelectionOf = ($select) => ($select.val() || [])
+            .filter((value) => !SENTINELS.includes(value));
+
+        // :not(...) guards against a second include on the same page.
+        $('select.lang-multiselect:not(.select2-hidden-accessible)').each((index, element) => {
+            const $select = $(element);
+
+            if (realSelectionOf($select).length === 0) {
+                $select.val([NONE]);
+            }
+
+            $select.select2({width: '220px'});
+
+            $select.on('select2:selecting', (evt) => {
+                const selectedId = evt.params.args.data.id;
+                if (SENTINELS.includes(selectedId)) {
+                    $select.val([selectedId]);
+                    return;
+                }
+                $select.val(realSelectionOf($select));
+            }).on('change', () => {
+                const values = $select.val() || [];
+                if (!values.length) {
+                    $select.val([NONE]).trigger('change.select2');
+                    return;
+                }
+                if (values.includes(ALL)) {
+                    $select.val(realValuesOf($select)).trigger('change.select2');
+                }
+            });
+
+            $select.trigger('change.select2');
+
+            $select.closest('form').on('submit', () => {
+                $select.find('option').each((optionIndex, option) => {
+                    if (SENTINELS.includes(option.value)) {
+                        option.selected = false;
+                    }
+                });
+            });
+        });
+    });
+</script>
+
+
+<table width="100%">
+    <tr><td><hr></td></tr></table>
+
+<center>
+    <form method="post" action="shop_front_overlay.php" enctype="multipart/form-data">
+        <table align="center" width="100%" border="0">
+            <tr><td width="145"><b>Title (for system only)</b></td><td><input type="text" name="name" value="2024.05 Subscribe Pop Up Mobile"></td></tr>
+            <tr>
+                <td width="145"><b>Type</b></td>
+                <td>
+                    <select name="overlay_type">
+                        <option value="subscription" selected>subscription</option>
+                        <option value="general" >general</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td><b>Show after</b></td>
+                <td>
+                    <input type="text" name="delay" value="2" size="5">
+                    <select name="delay_unit">
+                        <option value="s" >sec</option>
+                        <option value="min" selected>min</option>
+                        <option value="hour" >h</option>
+                    </select>
+                </td>
+            </tr>
+			<tr>
+				<td><b>Show</b></td>
+				<td>
+					<form>
+                        <input type="radio" name="overlay_position" value="center" checked>Central<input type="radio" name="overlay_position" value="bottomright" >Bottom right corner<input type="radio" name="overlay_position" value="centralcorner" >Central+Corner pause <input type="text" name="pause_centralcorner" value="180" size="5"> sec
+					</form>
+				</td>
+			</tr>
+            <tr>
+                <td><b>Don't show to subscribed customers</b></td>
+                <td>
+                    <input type="radio" name="dont_show_to_subscriber" value="0" checked>Dont<input type="radio" name="dont_show_to_subscriber" value="1" >Show
+                </td>
+            </tr>
+            <tr>
+                <td><b>Show on All pages</b></td>
+                <td>
+                    <input type="radio" name="show_on_all_pages" value="0" >Dont<input type="radio" name="show_on_all_pages" value="1" checked>Show
+                </td>
+            </tr>
+            
+            <tr><td width="145"><b>HTML code for NOT REGISTERED<br>german</b></td><td><textarea  id="trnewvalue[336097687]" name="html[german]" style="width:100%;height:200px">&lt;style&gt;
+  :root {
+    --Hones-White: #ffffff;
+    --Midnight-Black: #000000;
+    --Border-Round: 0.625rem;
+    --Card-Padding: 1.5rem;
+    --Padding-Bottom-24: 1.5rem;
+    --Padding-Bottom-12: 0.75rem;
+  }
+
+  .popup_container {
+    background-color: var(--Hones-White);
+    padding: var(--Card-Padding);
+    border-top-left-radius: var(--Border-Round);
+    border-top-right-radius: var(--Border-Round);
+  }
+
+  .popup_container_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--Padding-Bottom-24);
+  }
+
+  .popup_container_description {
+    padding-bottom: var(--Padding-Bottom-12);
+  }
+
+  #newsletter-box-form input,
+  #newsletter-box-form button {
+    border-radius: 0.25rem;
+    flex-grow: 1;
+    font-size: 14px;
+    padding-block: 8px;
+    line-height: 17px;
+    padding-inline-start: 16px;
+  }
+  #newsletter-box-form input {
+    font-weight: 400;
+    padding-inline-end: 0px;
+    text-align: left;
+  }
+  #newsletter-box-form button {
+    box-sizing: border-box;
+    padding-inline: 20px;
+    border: 1px solid #750000;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  @media (hover: hover) {
+    #newsletter-box-form button {
+      background-color: #750000;
+      color: #ffffff;
+    }
+
+    #newsletter-box-form button:hover {
+      background-color: #ffffff;
+      color: #750000;
+    }
+  }
+
+  @media (hover: none) {
+    #newsletter-box-form button {
+      background-color: #750000;
+      color: #ffffff;
+    }
+  }
+&lt;/style&gt;
+&lt;div
+  class=&quot;banner_overlay&quot;
+  style=&quot;opacity: 0.6&quot;
+  onclick=&quot;return true&quot;
+&gt;&lt;/div&gt;
+&lt;div
+  id=&quot;overlay-layer&quot;
+  style=&quot;
+    position: fixed;
+    bottom: 0px;
+    z-index: 10000;
+    transition: 0.65s ease-in-out;
+    box-shadow: #000 1px 1px 1px;
+    right: 0;
+    left: 0;
+  &quot;
+&gt;
+  &lt;!-- id newsletter-box added for validation by beliani script --&gt;
+  &lt;div id=&quot;newsletter-box&quot; style=&quot;position: relative&quot;&gt;
+    &lt;div class=&quot;popup_container&quot;&gt;
+      &lt;div class=&quot;popup_container_header&quot;&gt;
+        &lt;!-- override styles from beliani page added margin on mobile devices for h1-h6 tags --&gt;
+        &lt;h1
+          class=&quot;b-header1_medium&quot;
+          style=&quot;margin: 0&quot;
+          data-property-textContent=&quot;{{Title}}&quot;
+        &gt;Newsletter abonnieren
+        &lt;/h1&gt;
+        &lt;svg
+          id=&quot;newsletter-box-close&quot;
+          width=&quot;24&quot;
+          height=&quot;24&quot;
+          viewBox=&quot;0 0 24 24&quot;
+          fill=&quot;none&quot;
+          xmlns=&quot;http://www.w3.org/2000/svg&quot;
+        &gt;
+          &lt;path
+            d=&quot;M1.99999 22.5C1.90111 22.5 1.80446 22.4707 1.72224 22.4157C1.64003 22.3608 1.57596 22.2827 1.53812 22.1913C1.50028 22.1 1.49038 21.9995 1.50966 21.9025C1.52895 21.8055 1.57656 21.7164 1.64647 21.6465L21.6465 1.64648C21.7408 1.5554 21.8671 1.50501 21.9982 1.50615C22.1293 1.50728 22.2547 1.55987 22.3474 1.65257C22.4401 1.74528 22.4927 1.87068 22.4938 2.00178C22.4949 2.13288 22.4446 2.25918 22.3535 2.35348L2.35347 22.3535C2.30711 22.4 2.25202 22.4369 2.19136 22.462C2.13069 22.4872 2.06566 22.5001 1.99999 22.5Z&quot;
+            fill=&quot;#242222&quot;
+          /&gt;
+          &lt;path
+            d=&quot;M22 22.5C21.9343 22.5001 21.8693 22.4872 21.8086 22.462C21.7479 22.4369 21.6928 22.4 21.6465 22.3535L1.64647 2.35352C1.5554 2.25922 1.505 2.13292 1.50614 2.00182C1.50728 1.87072 1.55986 1.74532 1.65257 1.65261C1.74527 1.55991 1.87068 1.50732 2.00177 1.50618C2.13287 1.50504 2.25917 1.55544 2.35347 1.64652L22.3535 21.6465C22.4234 21.7164 22.471 21.8055 22.4902 21.9025C22.5095 21.9995 22.4996 22.1 22.4618 22.1913C22.424 22.2827 22.3599 22.3607 22.2777 22.4157C22.1955 22.4706 22.0989 22.5 22 22.5Z&quot;
+            fill=&quot;#242222&quot;
+          /&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+      &lt;p
+        class=&quot;popup_container_description&quot;
+        data-property-textContent=&quot;{{Subtitle}}&quot;
+      &gt;Profitiere von unseren exklusiven Gutscheinangeboten &lt;/p&gt;
+      &lt;!-- id newsletter-box-form responsible for form submitting --&gt;
+      &lt;div id=&quot;newsletter-box-form&quot;&gt;
+        &lt;form
+          id=&quot;technology_overlay&quot;
+          method=&quot;POST&quot;
+          class=&quot;newsletter-form&quot;
+          style=&quot;
+            margin-block: 0px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+          &quot;
+        &gt;
+          &lt;input
+            data-property-placeholder=&quot;{{Email}}&quot;
+            type=&quot;text&quot;
+            inputmode=&quot;email&quot;
+            placeholder=&quot;E-Mail Adresse &quot;
+            name=&quot;news_email&quot;
+            id=&quot;email&quot;
+            data-rule-email=&quot;true&quot;
+             data-msg-email=&quot;Bitte eine g&uuml;ltige E-Mail Adresse eintippen.&quot;
+            data-rule-required=&quot;true&quot;
+             data-msg-required=&quot;Dies ist ein Pflichtfeld. Bitte ausf&uuml;llen.&quot;
+          /&gt;
+          &lt;button
+            style=&quot;&quot;
+            type=&quot;submit&quot;
+            name=&quot;btn_news_add&quot;
+            id=&quot;green-button-center&quot;
+            data-property-placeholder=&quot;{{Subscribe}}&quot;
+          &gt;&nbsp;Absenden &lt;/button&gt;
+        &lt;/form&gt;
+&lt;div class=&quot;b-header1_medium&quot; style=&quot;margin: 24px 0 12px&quot;&gt;[[subscribe_with_partners]]&lt;/div&gt;
+&lt;div style=&quot;display: flex; gap: 48px;&quot;&gt;
+			&lt;a
+				class=&quot;google-login-button&quot;
+				href=&quot;https://accounts.google.com/o/oauth2/auth?redirect_uri=https://www.beliani.ch/shop_catalogue.php?login_gp=1&amp;amp;response_type=code&amp;amp;client_id=325173884325-ghdd4c4oelnkc4rnkr2qop40a2lrol4g.apps.googleusercontent.com&amp;amp;scope=https://www.googleapis.com/auth/userinfo.email&amp;state=eyJzdWJzY3JpcHRpb25fb25seSI6MX0=&quot;
+			&gt;
+				&lt;img alt=&quot;Google Plus&quot; src=&quot;https://pictureserver.net/pic_storage/pic/6c/fb/german_src_shop_shop_id_1_picid_login-gp_image.svg?ver=1768322540&quot; 
+					style=&quot;width: 40px;&quot;
+				/&gt;
+			&lt;/a&gt;
+&lt;a 
+				href=&quot;https://www.facebook.com/dialog/oauth?client_id=187170311468067&amp;redirect_uri=https://www.beliani.ch/shop_catalogue.php?login_fb=1&amp;response_type=code&amp;scope=email&amp;state=eyJzdWJzY3JpcHRpb25fb25seSI6MX0=&quot;
+			&gt;
+				&lt;img alt=&quot;Facebook&quot; src=&quot;https://pictureserver.net/pic_storage/pic/ad/9a/german_src_shop_shop_id_1_picid_login-fb_image.svg?ver=1768388569&quot;
+					style=&quot;width: 40px;&quot;
+				/&gt;
+			&lt;/a&gt;
+			&lt;a href=&quot;https://www.paypal.com/connect/?client_id=AXaPMUIL-Y4tNEI8I_RNh4ar5BHwwmGi3r5cCo7jMmINACing55JbrqDh68VXuwQOwSFI6w2l2ddKDQ4&amp;redirect_uri=https://www.beliani.ch/shop_catalogue.php?login_pp=1&amp;response_type=code&amp;scope=profile+email+address&amp;state=eyJzdWJzY3JpcHRpb25fb25seSI6MX0=&quot;&gt;
+				&lt;img alt=&quot;Paypal&quot; src=&quot;https://pictureserver.net/pic_storage/pic/9e/05/german_src_shop_shop_id_1_picid_login-pp_image.svg?ver=1768388569&quot; 
+					style=&quot;width: 40px;&quot;
+				/&gt;
+			&lt;/a&gt;
+
+&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</textarea>		<br><div id="trdiv[336097687]"><a target="_blank" href="change_log.php?table_name=translation&field_name=Value&tableid=336097687&show_diff">Was changed by Dmytro Krapyvianskyi on 2026-11-20 15:33:43</a></div><br></td></tr>
+            <tr><td width="145"><b>HTML code for CUSTOMERS<br>german</b></td><td><textarea  id="trnewvalue[336097691]" name="html_customer[german]" style="width:100%;height:200px">&lt;style&gt;
+  :root {
+    --Hones-White: #ffffff;
+    --Midnight-Black: #000000;
+    --Border-Round: 0.625rem;
+    --Card-Padding: 1.5rem;
+    --Padding-Bottom-24: 1.5rem;
+    --Padding-Bottom-12: 0.75rem;
+  }
+
+  .popup_container {
+    background-color: var(--Hones-White);
+    padding: var(--Card-Padding);
+    border-top-left-radius: var(--Border-Round);
+    border-top-right-radius: var(--Border-Round);
+  }
+
+  .popup_container_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--Padding-Bottom-24);
+  }
+
+  .popup_container_description {
+    padding-bottom: var(--Padding-Bottom-24);
+  }
+
+  #newsletter-box-form input,
+  #newsletter-box-form button {
+    border-radius: 0.25rem;
+    flex-grow: 1;
+    font-size: 14px;
+    padding-block: 8px;
+    line-height: 17px;
+    padding-inline-start: 16px;
+  }
+  #newsletter-box-form input {
+    font-weight: 400;
+    padding-inline-end: 0px;
+    text-align: left;
+  }
+  #newsletter-box-form button {
+    box-sizing: border-box;
+    padding-inline: 20px;
+    border: 1px solid #750000;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  @media (hover: hover) {
+    #newsletter-box-form button {
+      background-color: #750000;
+      color: #ffffff;
+    }
+
+    #newsletter-box-form button:hover {
+      background-color: #ffffff;
+      color: #750000;
+    }
+  }
+
+  @media (hover: none) {
+    #newsletter-box-form button {
+      background-color: #750000;
+      color: #ffffff;
+    }
+  }
+&lt;/style&gt;
+&lt;div
+  class=&quot;banner_overlay&quot;
+  style=&quot;opacity: 0.6&quot;
+  onclick=&quot;return true&quot;
+&gt;&lt;/div&gt;
+&lt;div
+  id=&quot;overlay-layer&quot;
+  style=&quot;
+    position: fixed;
+    bottom: 0px;
+    z-index: 10000;
+    transition: 0.65s ease-in-out;
+    box-shadow: #000 1px 1px 1px;
+    right: 0;
+    left: 0;
+  &quot;
+&gt;
+  &lt;!-- id newsletter-box added for validation by beliani script --&gt;
+  &lt;div id=&quot;newsletter-box&quot; style=&quot;position: relative&quot;&gt;
+    &lt;div class=&quot;popup_container&quot;&gt;
+      &lt;div class=&quot;popup_container_header&quot;&gt;
+        &lt;!-- override styles from beliani page added margin on mobile devices for h1-h6 tags --&gt;
+        &lt;h1
+          class=&quot;b-header1_medium&quot;
+          style=&quot;margin: 0&quot;
+          data-property-textContent=&quot;{{Title}}&quot;
+        &gt;Newsletter abonnieren
+        &lt;/h1&gt;
+        &lt;svg
+          id=&quot;newsletter-box-close&quot;
+          width=&quot;24&quot;
+          height=&quot;24&quot;
+          viewBox=&quot;0 0 24 24&quot;
+          fill=&quot;none&quot;
+          xmlns=&quot;http://www.w3.org/2000/svg&quot;
+        &gt;
+          &lt;path
+            d=&quot;M1.99999 22.5C1.90111 22.5 1.80446 22.4707 1.72224 22.4157C1.64003 22.3608 1.57596 22.2827 1.53812 22.1913C1.50028 22.1 1.49038 21.9995 1.50966 21.9025C1.52895 21.8055 1.57656 21.7164 1.64647 21.6465L21.6465 1.64648C21.7408 1.5554 21.8671 1.50501 21.9982 1.50615C22.1293 1.50728 22.2547 1.55987 22.3474 1.65257C22.4401 1.74528 22.4927 1.87068 22.4938 2.00178C22.4949 2.13288 22.4446 2.25918 22.3535 2.35348L2.35347 22.3535C2.30711 22.4 2.25202 22.4369 2.19136 22.462C2.13069 22.4872 2.06566 22.5001 1.99999 22.5Z&quot;
+            fill=&quot;#242222&quot;
+          /&gt;
+          &lt;path
+            d=&quot;M22 22.5C21.9343 22.5001 21.8693 22.4872 21.8086 22.462C21.7479 22.4369 21.6928 22.4 21.6465 22.3535L1.64647 2.35352C1.5554 2.25922 1.505 2.13292 1.50614 2.00182C1.50728 1.87072 1.55986 1.74532 1.65257 1.65261C1.74527 1.55991 1.87068 1.50732 2.00177 1.50618C2.13287 1.50504 2.25917 1.55544 2.35347 1.64652L22.3535 21.6465C22.4234 21.7164 22.471 21.8055 22.4902 21.9025C22.5095 21.9995 22.4996 22.1 22.4618 22.1913C22.424 22.2827 22.3599 22.3607 22.2777 22.4157C22.1955 22.4706 22.0989 22.5 22 22.5Z&quot;
+            fill=&quot;#242222&quot;
+          /&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+      &lt;p
+        class=&quot;popup_container_description&quot;
+        data-property-textContent=&quot;{{Subtitle}}&quot;
+      &gt;Du bist schon angemeldet, bitte logge dich ein.&lt;/p&gt;
+      &lt;!-- id newsletter-box-form responsible for form submitting --&gt;
+      &lt;div id=&quot;newsletter-box-form&quot;&gt;
+        &lt;form
+          id=&quot;technology_overlay&quot;
+          method=&quot;POST&quot;
+          class=&quot;newsletter-form&quot;
+          style=&quot;
+            margin-block: 0px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+          &quot;
+        &gt;
+          &lt;button
+			  class=&quot;button button_primary button_fullwidth newsletter-subscribed-user&quot;
+			  id=&quot;green-button-center&quot;
+			  name=&quot;btn_news_add&quot;
+			  type=&quot;submit&quot;
+          &gt;&nbsp;Anmelden &lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+    $(document).on(&#039;click touchend&#039;, &#039;#green-button-center.newsletter-subscribed-user&#039;, (event) =&gt; {
+    event.preventDefault();
+    $(&#039;#overlay-layer,.banner_overlay&#039;).remove();
+    const $loginButton = $(&#039;.account-menu-item, .account-link&#039;);
+    $loginButton.trigger(&#039;touchend&#039;);
+  });
+&lt;/script&gt;</textarea>		<br><div id="trdiv[336097691]"><a target="_blank" href="change_log.php?table_name=translation&field_name=Value&tableid=336097691&show_diff">Was changed by Dmytro Krapyvianskyi on 2026-11-20 15:33:43</a></div><br></td></tr>
+        </table>
+        <table align="center" width="100%" border="0" class="corner_overlay_section" style="display: none;">
+            <tr><td width="145"><b>HTML code of corner overlay for NOT REGISTERED<br>german</b></td><td><textarea  id="trnewvalue[]" name="html_corner[german]" style="width:100%;height:200px"></textarea><br></td></tr>
+            <tr><td width="145"><b>HTML code of corner overlay for CUSTOMERS<br>german</b></td><td><textarea  id="trnewvalue[]" name="html_corner_customer[german]" style="width:100%;height:200px"></textarea><br></td></tr>
+</td></tr></table>
+</body>
+</html>
