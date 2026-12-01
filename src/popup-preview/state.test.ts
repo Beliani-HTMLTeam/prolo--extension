@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
 import type { OverlayRecord } from './overlay';
-import { emptyState, fromRecord, toPayload } from './state';
+import { emptyState, fromRecord, type PreviewState, startPlan, toPayload } from './state';
 
 const record: OverlayRecord = {
   id: '174',
@@ -66,5 +66,34 @@ describe('fromRecord', () => {
     const s = fromRecord(emptyState(), record, 'italian');
     expect(s.lang).toBe('french');
     expect(s.code.html).toBe('fr main');
+  });
+});
+
+describe('startPlan', () => {
+  const q = { env: 'dev' as const, id: '174', shopId: '1', lang: 'german' };
+  const stored = fromRecord(emptyState(), record, 'french');
+
+  test('opened from Prolo (hash with an overlay) always loads fresh from Prolo', () => {
+    const plan = startPlan({ ...q, id: '174', lang: 'french' }, stored);
+    expect(plan.kind).toBe('load');
+    expect(plan.state.overlayId).toBe('174');
+    expect(plan.state.lang).toBe('french');
+    expect(plan.state.record).toBeNull();
+  });
+
+  test('bare #popup-preview restores the last session', () => {
+    const plan = startPlan(null, stored);
+    expect(plan.kind).toBe('restore');
+    expect(plan.state.code.html).toBe('fr main');
+  });
+
+  test('restore of an older stored shape is merged with the defaults', () => {
+    const plan = startPlan(null, { overlayId: '9' } as unknown as PreviewState);
+    expect(plan.state.overlayId).toBe('9');
+    expect(plan.state.code).toEqual({ html: '', html_customer: '', html_corner: '', html_corner_customer: '' });
+  });
+
+  test('nothing stored', () => {
+    expect(startPlan(null, null)).toEqual({ kind: 'restore', state: emptyState() });
   });
 });

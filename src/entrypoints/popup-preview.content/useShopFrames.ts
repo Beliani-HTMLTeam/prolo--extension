@@ -46,32 +46,49 @@ export function useShopFrames({ getPayload, getCustomer, onError }: Options) {
     return () => window.removeEventListener('message', onMessage);
   }, [getPayload, getCustomer, onError, send]);
 
-  const loadOne = (role: FrameRole, url: string) =>
-    new Promise<void>(resolve => {
+  /** Bumped by every fire(); an older fire() still waiting for a frame stops without touching anything. */
+  const generation = useRef(0);
+  const pending = useRef<Partial<Record<FrameRole, ReturnType<typeof setTimeout>>>>({});
+
+  /** Loads one frame; resolves on its `ready`, on timeout, or when a newer fire() takes over. */
+  const loadOne = (role: FrameRole, url: string, gen: number) =>
+    new Promise<boolean>(resolve => {
       const frame = frames.current[role];
-      if (!frame) return resolve();
-      const timer = setTimeout(() => {
+      if (!frame) return resolve(false);
+      clearTimeout(pending.current[role]);
+      waiters.current[role]?.();
+      pending.current[role] = setTimeout(() => {
+        if (gen !== generation.current) return resolve(false);
+        delete waiters.current[role];
         setOne(role, 'error');
         onError(role, 'the shop page did not start within 20 s');
-        resolve();
+        resolve(false);
       }, READY_TIMEOUT_MS);
       waiters.current[role] = () => {
-        clearTimeout(timer);
+        clearTimeout(pending.current[role]);
         delete waiters.current[role];
-        resolve();
+        resolve(gen === generation.current);
       };
       setOne(role, 'loading');
       const src = `${url}${frameHash(role)}`;
-      // same URL with only a hash would not reload the document
-      if (frame.src === src && frame.contentWindow) frame.contentWindow.location.reload();
-      else frame.src = src;
+      // replace() always loads the shop page, also after the user navigated inside the frame; a hash-only
+      // change of the same URL would not reload the document, hence the explicit reload in that case
+      const win = frame.contentWindow;
+      if (win && frame.getAttribute('src')) {
+        if (win.location.href === new URL(src, location.href).href) win.location.reload();
+        else win.location.replace(src);
+      } else {
+        frame.src = src;
+      }
     });
 
-  /** (Re)load both frames with `url` (a shop page on the editor's origin). */
+  /** (Re)load both frames with `url` (a shop page on the editor's origin), mobile first (off_mobile=0 then 1). */
   const fire = useCallback(async (url: string) => {
+    const gen = ++generation.current;
     for (const role of FRAME_ROLES) {
+      if (gen !== generation.current) return;
       document.cookie = `off_mobile=${role === 'mobile' ? '0' : '1'}; path=/`;
-      await loadOne(role, url);
+      await loadOne(role, url, gen);
     }
   }, []);
 

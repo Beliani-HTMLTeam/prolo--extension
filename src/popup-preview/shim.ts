@@ -59,8 +59,13 @@ export function installShim(win: Window, role: FrameRole): void {
       Object.defineProperty(nav, key, { get: () => value, configurable: true });
     }
   }
-  // off_mobile is shared by both frames: re-assert this frame's value before it navigates
-  win.addEventListener('pagehide', () => setCookie('off_mobile', role === 'mobile' ? '0' : '1'));
+  // off_mobile is shared by both frames: re-assert this frame's value before the next request leaves. pagehide is
+  // too late (the request is already sent); the Navigation API `navigate` event and beforeunload come first.
+  const ownDevice = () => setCookie('off_mobile', role === 'mobile' ? '0' : '1');
+  const nav = (win as Window & { navigation?: EventTarget }).navigation;
+  nav?.addEventListener('navigate', ownDevice);
+  win.addEventListener('beforeunload', ownDevice);
+  doc.addEventListener('click', ownDevice, true);
 
   let real: SendToJsBackend | undefined;
   const wrapped: SendToJsBackend = (url, data, cb) => {

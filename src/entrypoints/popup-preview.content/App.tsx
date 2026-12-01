@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LoadOverlayResult } from '@/background/popupPreview';
 import { findPlaceholders, VARIANTS, type Variant } from '@/popup-preview/overlay';
 import type { FrameRole } from '@/popup-preview/protocol';
-import { emptyState, fromRecord, type PreviewState, STORAGE_KEY, toPayload } from '@/popup-preview/state';
-import { langPath, parsePreviewHash, previewUrl, shopBaseUrl } from '@/popup-preview/urls';
+import { PREVIEW_COOKIES, readCookies, restoreCookieStrings } from '@/popup-preview/cookies';
+import { emptyState, fromRecord, type PreviewState, STORAGE_KEY, startPlan, toPayload } from '@/popup-preview/state';
+import { langPath, parsePreviewHash, PREVIEW_HASH, previewUrl, shopBaseUrl } from '@/popup-preview/urls';
 import { Editor } from './components/Editor';
 import { Placeholders } from './components/Placeholders';
 import { Settings } from './components/Settings';
@@ -68,33 +69,28 @@ export default function App() {
     [requestFire],
   );
 
-  // start: overlay from the URL hash (Prolo button) or the last session
+  // the preview changes shop cookies on the real shop origin: put the user's values back when the editor closes
+  useEffect(() => {
+    const snapshot = readCookies(document.cookie, PREVIEW_COOKIES);
+    const restore = () => restoreCookieStrings(snapshot).forEach(c => (document.cookie = c));
+    window.addEventListener('pagehide', restore);
+    return () => {
+      window.removeEventListener('pagehide', restore);
+      restore();
+    };
+  }, []);
+
+  // start: Prolo button (hash names an overlay) → always fresh from Prolo; bare #popup-preview → last session
   useEffect(() => {
     void (async () => {
-      const q = parsePreviewHash(location.hash);
-      const stored = await readState();
-      if (q) {
-        const same =
-          stored?.record &&
-          stored.env === q.env &&
-          stored.overlayId === q.id &&
-          stored.shopId === q.shopId &&
-          stored.lang === q.lang;
-        if (same) {
-          setState(stored);
-          stateRef.current = stored;
-          requestFire();
-        } else {
-          const fresh = emptyState({ env: q.env, overlayId: q.id, shopId: q.shopId, lang: q.lang });
-          setState(fresh);
-          await load(fresh);
-        }
-      } else {
-        const s = stored ?? emptyState();
-        setState(s);
-        stateRef.current = s;
-        if (Object.values(s.code).some(Boolean)) requestFire();
-      }
+      const plan = startPlan(parsePreviewHash(location.hash), await readState());
+      setState(plan.state);
+      stateRef.current = plan.state;
+      if (plan.kind === 'load') {
+        // a later F5 must keep the user's edits: drop the overlay from the address, so it restores the session
+        history.replaceState(null, '', `${location.pathname}${PREVIEW_HASH}`);
+        await load(plan.state);
+      } else if (Object.values(plan.state.code).some(Boolean)) requestFire();
     })();
   }, []);
 
@@ -107,6 +103,8 @@ export default function App() {
     timer.current = setTimeout(() => {
       void saveState(state);
       const shown: Variant = state.customer ? 'html_customer' : 'html';
+      // keep the frames' payload current, so a popup the bundle renders later still gets the latest code
+      broadcast({ kind: 'payload', payload: toPayload(state), customer: state.customer });
       if (lastEdited.current === shown) broadcast({ kind: 'update', html: state.code[shown] });
       lastEdited.current = null;
     }, DEBOUNCE_MS);

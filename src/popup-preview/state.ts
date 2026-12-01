@@ -1,5 +1,6 @@
 import type { OverlayRecord, ProloEnv, Showplace, Variant } from './overlay';
 import type { PreviewPayload } from './rewrite';
+import type { PreviewQuery } from './urls';
 
 export interface PreviewState {
   env: ProloEnv;
@@ -55,4 +56,18 @@ export function toPayload(s: PreviewState): PreviewPayload {
     corner: s.customer ? s.code.html_corner_customer : s.code.html_corner,
     cornerDelaySeconds: s.record?.cornerPauseSeconds ?? DEFAULT_CORNER_PAUSE,
   };
+}
+
+export type StartPlan = { kind: 'load' | 'restore'; state: PreviewState };
+
+/**
+ * Opened from Prolo (hash names an overlay): always load fresh from Prolo — the overlay may have been saved
+ * since the last preview. Bare `#popup-preview`: restore the last local session (merged with the defaults, so an
+ * older stored shape cannot break the editor).
+ */
+export function startPlan(q: PreviewQuery | null, stored: PreviewState | null): StartPlan {
+  if (q) return { kind: 'load', state: emptyState({ env: q.env, overlayId: q.id, shopId: q.shopId, lang: q.lang }) };
+  if (!stored) return { kind: 'restore', state: emptyState() };
+  const base = emptyState();
+  return { kind: 'restore', state: { ...base, ...stored, code: { ...base.code, ...(stored.code ?? {}) } } };
 }

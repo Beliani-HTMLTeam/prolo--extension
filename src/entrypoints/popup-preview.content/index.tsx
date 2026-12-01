@@ -28,6 +28,13 @@ export default defineContentScript({
       });
       ui.mount();
       document.getElementById('popup-preview-status')?.remove();
+      // extension updated / reloaded (also every rebuild under `bun run dev`): the UI is gone, say so
+      ctx.onInvalidated(() => {
+        const note = document.createElement('p');
+        note.style.cssText = 'font:14px system-ui,sans-serif;color:#c41e3a;margin:24px';
+        note.textContent = 'The extension was reloaded. Reload this tab (F5) to continue - your code is saved.';
+        document.body.replaceChildren(note);
+      });
       return { ok: true };
     } catch (err) {
       // returned to the background (executeScript result), which hands it to the boot script's status line
