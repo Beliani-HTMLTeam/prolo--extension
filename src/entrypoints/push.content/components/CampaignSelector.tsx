@@ -1,16 +1,33 @@
 import { Icon } from '@iconify/react';
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
+import {
+  type CampaignTabItem,
+  groupCampaignTabs,
+  TAB_WEEK_RANGE_DAYS,
+  type TabFilter,
+} from '../helpers/campaignTabs';
 import { type CustomDateProps, formatIsoDate } from '../helpers/customDate';
 import {
   generateImageUrl,
   generateLpPath,
-  getCurrentDate,
   getDefaultImageName,
+  getUtmCampaign,
   normalizeImageName,
+  normalizeUtmCampaign,
   parseCampaignName,
 } from '../helpers/slugMapper';
 import styles from '../push.module.scss';
 import { type CampaignSelectorProps } from '../types/push';
+
+const TAB_FILTERS: { value: TabFilter; label: string; title: string }[] = [
+  {
+    value: 'week',
+    label: `±${TAB_WEEK_RANGE_DAYS} days`,
+    title: `Campaigns dated up to ${TAB_WEEK_RANGE_DAYS} days back or forward`,
+  },
+  { value: 'undated', label: 'No date', title: 'Campaigns without a date in the name (e.g. AdventPush_Deal)' },
+  { value: 'all', label: 'All', title: 'All campaigns' },
+];
 
 type Props = CampaignSelectorProps &
   CustomDateProps & {
@@ -33,6 +50,10 @@ export const CampaignSelector = memo(
     imageName = '',
     isImageNamePending = false,
     onSetImageName,
+    utmCampaign = '',
+    adventUtmCampaign = '',
+    isUtmCampaignPending = false,
+    onSetUtmCampaign,
     onSetCampaignName,
     isGenerating = false,
     customDate = '',
@@ -60,28 +81,80 @@ export const CampaignSelector = memo(
 
     const isImageNameActive = !!normalizeImageName(imageName);
 
-    const sortedTabs = useMemo(() => {
-      const today = getCurrentDate();
-      return availableTabs
-        .map((tab, index) => {
-          const { date, hasDate } = parseCampaignName(tab);
-          return { tab, index, date: hasDate ? date : '', isToday: hasDate && date === today };
-        })
-        .sort((a, b) => (a.date === b.date ? a.index - b.index : a.date < b.date ? 1 : -1));
-    }, [availableTabs]);
+    // utm_campaign doesn't depend on the date, so it follows the real tab name.
+    const defaultUtmCampaign = useMemo(() => (campaignName ? getUtmCampaign(campaignName) : ''), [campaignName]);
+    const isUtmCampaignActive = !!normalizeUtmCampaign(utmCampaign);
+    const shownUtmCampaign = normalizeUtmCampaign(utmCampaign) || defaultUtmCampaign;
+
+    const [tabFilter, setTabFilter] = useState<TabFilter>('week');
+    const [tabSearch, setTabSearch] = useState('');
+
+    const tabGroups = useMemo(
+      () => groupCampaignTabs(availableTabs, tabFilter, tabSearch),
+      [availableTabs, tabFilter, tabSearch],
+    );
+    const isSearching = !!tabSearch.trim();
+    const visibleTabCount = tabGroups.dated.length + tabGroups.undated.length;
+    // The selected campaign stays in the list even when the filter hides it (else the select shows nothing).
+    const isSelectedHidden =
+      !!campaignName &&
+      !tabGroups.dated.some(item => item.tab === campaignName) &&
+      !tabGroups.undated.some(item => item.tab === campaignName);
+    const useOptGroups = tabGroups.dated.length > 0 && tabGroups.undated.length > 0;
 
     const showDateField = !!campaignName && !!onSetCustomDate;
     const isBusy = isGenerating || isLoadingTranslations;
     const hasTabs = availableTabs.length > 0;
     const showRetry = !!onReloadTabs && !hasTabs && (isLoadingTabs || !!tabsError);
 
-    const placeholder = isLoadingTabs ? 'Loading campaigns...' : hasTabs ? 'Select a campaign' : 'No campaigns loaded';
+    const placeholder = isLoadingTabs
+      ? 'Loading campaigns...'
+      : !hasTabs
+        ? 'No campaigns loaded'
+        : visibleTabCount === 0
+          ? 'No campaigns match'
+          : `Select a campaign (${visibleTabCount})`;
+
+    const renderTabOption = ({ tab, isToday }: CampaignTabItem) => (
+      <option key={tab} value={tab} className={isToday ? styles.todayOption : undefined}>
+        {isToday ? `${tab} (today)` : tab}
+      </option>
+    );
 
     const exampleImageName = `pl${normalizeImageName(imageName) || meta?.defaultImageName || 'YYYYMMDDpush'}.png`;
 
     return (
       <div className={styles.fieldGroup}>
         <label htmlFor="push-campaign-select">Campaign Name:</label>
+        {hasTabs && (
+          <div className={styles.tabFilterBar}>
+            <input
+              type="search"
+              value={tabSearch}
+              onChange={e => setTabSearch(e.target.value)}
+              placeholder="Search all campaigns..."
+              className={styles.inputSmall}
+              aria-label="Search campaigns"
+            />
+            <div className={styles.tabFilterChips} role="group" aria-label="Campaign filter">
+              {TAB_FILTERS.map(({ value, label, title }) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => {
+                    setTabFilter(value);
+                    setTabSearch('');
+                  }}
+                  className={`${styles.tabFilterChip} ${!isSearching && tabFilter === value ? styles.tabFilterChipActive : ''}`}
+                  aria-pressed={!isSearching && tabFilter === value}
+                  title={title}
+                >
+                  {label} <span className={styles.tabFilterCount}>{tabGroups.counts[value]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className={styles.campaignSelectRow}>
           <select
             id="push-campaign-select"
@@ -92,11 +165,15 @@ export const CampaignSelector = memo(
             aria-busy={isLoadingTabs}
           >
             <option value="">{placeholder}</option>
-            {sortedTabs.map(({ tab, isToday }) => (
-              <option key={tab} value={tab} className={isToday ? styles.todayOption : undefined}>
-                {isToday ? `${tab} (today)` : tab}
-              </option>
-            ))}
+            {isSelectedHidden && <option value={campaignName}>{campaignName}</option>}
+            {useOptGroups ? (
+              <>
+                <optgroup label="With date">{tabGroups.dated.map(renderTabOption)}</optgroup>
+                <optgroup label="No date">{tabGroups.undated.map(renderTabOption)}</optgroup>
+              </>
+            ) : (
+              [...tabGroups.dated, ...tabGroups.undated].map(renderTabOption)
+            )}
           </select>
           {showRetry && (
             <button
@@ -172,6 +249,49 @@ export const CampaignSelector = memo(
           <div className={styles.dateWarning}>Image name changed — click "Generate All" to apply it.</div>
         )}
 
+        {campaignName && onSetUtmCampaign && (
+          <div className={styles.customDateRow}>
+            <label className={styles.customDateLabel} htmlFor="push-utm-campaign">
+              UTM campaign:
+            </label>
+            <input
+              id="push-utm-campaign"
+              type="text"
+              value={utmCampaign}
+              onChange={e => onSetUtmCampaign(e.target.value)}
+              placeholder={defaultUtmCampaign}
+              title="Overrides utm_campaign in every click_action. Leave empty to use the one from the campaign name."
+              className={styles.inputSmall}
+              disabled={isBusy}
+            />
+            {adventUtmCampaign && (
+              <button
+                type="button"
+                onClick={() => onSetUtmCampaign(adventUtmCampaign)}
+                className={styles.presetButton}
+                title={`Set utm_campaign=${adventUtmCampaign} (today's day, or the custom date if set)`}
+                disabled={isBusy || utmCampaign === adventUtmCampaign}
+              >
+                Advent
+              </button>
+            )}
+            {utmCampaign && (
+              <button
+                type="button"
+                onClick={() => onSetUtmCampaign('')}
+                className={styles.iconCancel}
+                title="Reset to the utm_campaign from the campaign name"
+                disabled={isBusy}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        )}
+        {isUtmCampaignPending && (
+          <div className={styles.dateWarning}>UTM campaign changed — click "Generate All" to apply it.</div>
+        )}
+
         {showDateField && (
           <div className={styles.customDateRow}>
             <label className={styles.customDateLabel} htmlFor="push-custom-date">
@@ -222,6 +342,10 @@ export const CampaignSelector = memo(
             <span className={styles.metaWide}>
               Image: {meta.imageUrl}
               {isImageNameActive && <span className={styles.customDateBadge}>custom</span>}
+            </span>
+            <span className={styles.metaWide}>
+              UTM campaign: {shownUtmCampaign}
+              {isUtmCampaignActive && <span className={styles.customDateBadge}>custom</span>}
             </span>
             {!meta.parsed.hasDate && <span>No date in name</span>}
           </div>

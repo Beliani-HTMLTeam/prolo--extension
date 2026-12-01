@@ -34,6 +34,10 @@ export const DashboardContent = ({
   imageName,
   isImageNamePending,
   onSetImageName,
+  utmCampaign,
+  adventUtmCampaign,
+  isUtmCampaignPending,
+  onSetUtmCampaign,
   onAddCustomTemplate,
   onRemoveCustomTemplate,
   onHideOverlay,
@@ -100,6 +104,10 @@ export const DashboardContent = ({
           imageName={imageName}
           isImageNamePending={isImageNamePending}
           onSetImageName={onSetImageName}
+          utmCampaign={utmCampaign}
+          adventUtmCampaign={adventUtmCampaign}
+          isUtmCampaignPending={isUtmCampaignPending}
+          onSetUtmCampaign={onSetUtmCampaign}
           onSetCampaignName={onSetCampaignName}
           onSetChdeTemplateId={onSetChdeTemplateId}
           onGenerateAll={onGenerateAll}

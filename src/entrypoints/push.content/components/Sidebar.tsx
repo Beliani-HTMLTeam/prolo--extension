@@ -135,6 +135,10 @@ export const Sidebar = memo(
     imageName,
     isImageNamePending,
     onSetImageName,
+    utmCampaign,
+    adventUtmCampaign,
+    isUtmCampaignPending,
+    onSetUtmCampaign,
     customTemplates,
     oldNewsletterFamilyIds,
     useOldNewsletterFamily = false,
@@ -176,6 +180,10 @@ export const Sidebar = memo(
           imageName={imageName}
           isImageNamePending={isImageNamePending}
           onSetImageName={onSetImageName}
+          utmCampaign={utmCampaign}
+          adventUtmCampaign={adventUtmCampaign}
+          isUtmCampaignPending={isUtmCampaignPending}
+          onSetUtmCampaign={onSetUtmCampaign}
           isLoadingTranslations={isLoadingTranslations}
           dateWarning={dateWarning}
           onSetCampaignName={onSetCampaignName}

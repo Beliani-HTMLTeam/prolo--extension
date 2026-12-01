@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import { showErrorAlert } from '../Alerts';
-import { BASE_SLUG_CONFIG } from '../../helpers/slugMapper';
+import { BASE_SLUG_CONFIG, getUtmCampaignFromUrl } from '../../helpers/slugMapper';
 import { type CustomFieldState, type CustomImageState, type StoredCampaign } from '../../types/push';
 
 const F = {
@@ -30,8 +30,14 @@ export const extractCampaignName = (fullName: string): string => {
 export const getUtmCampaign = (fullName: string): string =>
   extractCampaignName(fullName).toLowerCase().replace(/\s+/g, '+');
 
-const buildClickAction = (domain: string, lpPath: string, campaignName: string) =>
-  `https://www.beliani.${domain}/content/${lpPath}/?utm_source=PUSH&utm_medium=${lpPath}&utm_campaign=${getUtmCampaign(campaignName)}`;
+/**
+ * Rebuilds click_action for a new LP path. Keeps the utm_campaign already in the row
+ * (e.g. the Advent Calendar one); falls back to the one derived from the campaign name.
+ */
+const buildClickAction = (domain: string, lpPath: string, campaignName: string, currentClickAction?: string) => {
+  const utmCampaign = getUtmCampaignFromUrl(currentClickAction) ?? getUtmCampaign(campaignName);
+  return `https://www.beliani.${domain}/content/${lpPath}/?utm_source=PUSH&utm_medium=${lpPath}&utm_campaign=${utmCampaign}`;
+};
 
 /** Non-blocking confirmation (the old modal froze the dashboard for 1.5 s after every save). */
 const toast = Swal.mixin({
@@ -209,7 +215,12 @@ export function useCustomOverrides(
       commitCampaign(
         patchRow(current, slug, {
           [F.lpPath]: lpValue,
-          [F.clickAction]: buildClickAction(baseConfig.domain, lpValue, campaignName),
+          [F.clickAction]: buildClickAction(
+            baseConfig.domain,
+            lpValue,
+            campaignName,
+            current.data[slug]?.[F.clickAction],
+          ),
         }),
       );
       setCustomLpPaths(prev => ({ ...prev, [slug]: { value: lpValue, isEditing: false } }));
@@ -242,7 +253,7 @@ export function useCustomOverrides(
         if (lpVal) {
           patch[F.lpPath] = lpVal;
           const domain = BASE_SLUG_CONFIG[slug]?.domain || '';
-          if (domain) patch[F.clickAction] = buildClickAction(domain, lpVal, campaignName);
+          if (domain) patch[F.clickAction] = buildClickAction(domain, lpVal, campaignName, row[F.clickAction]);
         }
 
         result[slug] = Object.keys(patch).length ? { ...row, ...patch } : row;

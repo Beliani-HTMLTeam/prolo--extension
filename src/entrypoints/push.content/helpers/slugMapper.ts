@@ -192,19 +192,41 @@ const extractCampaignName = (fullName: string): string => {
   return fullName;
 };
 
-const getUtmCampaign = (fullName: string): string => {
+export const getUtmCampaign = (fullName: string): string => {
   const campaign = extractCampaignName(fullName);
   return campaign.toLowerCase().replace(/\s+/g, '+');
 };
 
+/** Cleans a user-entered utm_campaign: trims, spaces become "+" (same as the derived one). '' = no override. */
+export function normalizeUtmCampaign(value = ''): string {
+  return value.trim().replace(/\s+/g, '+');
+}
+
+/** True for the Advent Calendar campaign tab (e.g. "01.12.26 - Advent Calendar"). */
+export function isAdventCampaign(campaignName = ''): boolean {
+  return /advent/i.test(campaignName);
+}
+
+/** utm_campaign for the Advent Calendar pushes, e.g. "advent_calendar_day_4". */
+export function getAdventUtmCampaign(day: string | number): string {
+  return `advent_calendar_day_${Number(day)}`;
+}
+
+/** Reads the raw (not decoded) utm_campaign value from a click_action URL. null = not present. */
+export function getUtmCampaignFromUrl(url = ''): string | null {
+  const match = url.match(/[?&]utm_campaign=([^&#]*)/);
+  return match ? match[1] : null;
+}
+
 export function generateClickAction(
-  slug: string, 
-  domain: string, 
-  campaignName: string, 
-  lpPath?: string
+  slug: string,
+  domain: string,
+  campaignName: string,
+  lpPath?: string,
+  utmCampaignOverride = ''
 ): string {
   const path = lpPath || generateLpPath(campaignName);
-  const utmCampaign = getUtmCampaign(campaignName);
+  const utmCampaign = normalizeUtmCampaign(utmCampaignOverride) || getUtmCampaign(campaignName);
   return `https://www.beliani.${domain}/content/${path}/?utm_source=PUSH&utm_medium=${path}&utm_campaign=${utmCampaign}`;
 }
 
@@ -280,7 +302,8 @@ export function getSlugConfig(
   customLpPath?: string,
   oldNewsletterFamilyIds?: Record<string, string>,
   appendSlugToImage = false,
-  imageNameOverride = ''
+  imageNameOverride = '',
+  utmCampaignOverride = ''
 ): SlugConfig | null {
   const upperSlug = slug.toUpperCase();
   const baseConfig = BASE_SLUG_CONFIG[upperSlug];
@@ -296,7 +319,13 @@ export function getSlugConfig(
     template: templateId,
     language: baseConfig.language,
     ctaLang: baseConfig.ctaLang,
-    clickAction: generateClickAction(upperSlug.toLowerCase(), baseConfig.domain, campaignName, customLpPath),
+    clickAction: generateClickAction(
+      upperSlug.toLowerCase(),
+      baseConfig.domain,
+      campaignName,
+      customLpPath,
+      utmCampaignOverride
+    ),
     icon: generateIconUrl(),
     image: generateImageUrl(campaignName, appendSlugToImage ? upperSlug : '', imageNameOverride),
     lpPath: lpPath,
@@ -369,7 +398,8 @@ export function generateCampaignData(
   customConfigs?: Record<string, Partial<SlugConfig>>,
   oldNewsletterFamilyIds?: Record<string, string>,
   appendSlugToImage = false,
-  imageNameOverride = ''
+  imageNameOverride = '',
+  utmCampaignOverride = ''
 ): Record<string, Record<string, string>> {
   const data: Record<string, Record<string, string>> = {};
   
@@ -392,7 +422,8 @@ export function generateCampaignData(
       customLpPath,
       oldNewsletterFamilyIds,
       appendSlugToImage,
-      imageNameOverride
+      imageNameOverride,
+      utmCampaignOverride
     );
     
     if (!config) continue;

@@ -1824,6 +1824,31 @@
     border-radius: 6px;
     font-size: 12px;
   }
+
+  .presetButton {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 10px;
+    border: 1.5px solid $grey-border-dark;
+    border-radius: 6px;
+    background: $pure-white;
+    color: $cozy-brown;
+    font-family: $font-family;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: $cozy-brown;
+      background: $subtle-peach;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
 }
 
 .customDateLabel {
@@ -1865,6 +1890,55 @@
     flex: 1 1 auto;
     min-width: 0;
   }
+}
+
+.tabFilterBar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+
+  input[type='search'] {
+    height: 28px;
+  }
+}
+
+.tabFilterChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tabFilterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 1.5px solid $grey-border-dark;
+  border-radius: 12px;
+  background: $pure-white;
+  color: $dawn-grey;
+  font-family: $font-family;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    border-color: $cozy-brown;
+  }
+}
+
+.tabFilterChipActive {
+  border-color: $cozy-brown;
+  background: $subtle-peach;
+  color: $cozy-brown;
+  font-weight: 700;
+}
+
+.tabFilterCount {
+  color: $medium-grey;
+  font-weight: 400;
 }
 
 .retryButton {
@@ -1940,4 +2014,10 @@
 .appendSlugHint {
   font-weight: 400;
   color: $grey-dark;
+}
+
+// SweetAlert2 dialogs and toasts are appended to <body>, under the full-screen overlay (z-index 2137420).
+// Without this, e.g. the "No Date Found" confirm in Generate All is invisible and generation hangs.
+:global(.swal2-container) {
+  z-index: 2137421 !important;
 }

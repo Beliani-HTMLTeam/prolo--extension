@@ -16,12 +16,15 @@ type GenerateCampaignProps = Omit<UseGenerateCampaignProps, 'fetchTranslations'>
   appendSlugToImage?: boolean;
   /** Global image file name override ('' = default from the campaign name). */
   imageName?: string;
+  /** utm_campaign override for every click_action ('' = derived from the campaign name). */
+  utmCampaign?: string;
   /** Called after a successful generation. */
   onGenerated?: (info: {
     campaignName: string;
     effectiveCampaignName: string;
     appendSlugToImage: boolean;
     imageName: string;
+    utmCampaign: string;
   }) => void;
 };
 
@@ -42,6 +45,7 @@ export function useGenerateCampaign({
   effectiveCampaignName,
   appendSlugToImage = false,
   imageName = '',
+  utmCampaign = '',
   onGenerated,
 }: GenerateCampaignProps) {
   const handleGenerateAllSlugs = useCallback(async () => {
@@ -124,6 +128,7 @@ export function useGenerateCampaign({
         oldIds,
         appendSlugToImage,
         imageName,
+        utmCampaign,
       );
 
       campaignData = applyOverridesToData(campaignData);
@@ -145,7 +150,7 @@ export function useGenerateCampaign({
       setActiveSlug(null);
 
       bumpVersion();
-      onGenerated?.({ campaignName, effectiveCampaignName: dateSourceName, appendSlugToImage, imageName });
+      onGenerated?.({ campaignName, effectiveCampaignName: dateSourceName, appendSlugToImage, imageName, utmCampaign });
 
       generating.setIsGenerating(false);
 
@@ -176,6 +181,7 @@ export function useGenerateCampaign({
     effectiveCampaignName,
     appendSlugToImage,
     imageName,
+    utmCampaign,
     onGenerated,
     onShowSuccess,
   ]);

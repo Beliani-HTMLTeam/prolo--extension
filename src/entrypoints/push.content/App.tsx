@@ -13,7 +13,13 @@ import { useAvailableTabs } from './components/hooks/useAvailableTabs';
 import { useHideAlertifyLogs } from './components/hooks/useHideAlertifyLogs';
 import { useCustomOverrides } from './components/hooks/useCustomOverrides';
 import { useCustomDate } from './components/hooks/useCustomDate';
-import { normalizeImageName } from './helpers/slugMapper';
+import {
+  getAdventUtmCampaign,
+  isAdventCampaign,
+  normalizeImageName,
+  normalizeUtmCampaign,
+  parseCampaignName,
+} from './helpers/slugMapper';
 
 const NEWSLETTER_SPREADSHEET =
   'https://docs.google.com/spreadsheets/d/1RcsQspit0B3b3xX1NwZ9RWnUzZrkoVDULu2cnPMZ04U/edit?gid=337547236#gid=337547236';
@@ -32,6 +38,9 @@ export default function App() {
   // Global image name override; belongs to one campaign (cleared when the campaign changes).
   const [imageName, setImageName] = useState('');
   const [generatedImageName, setGeneratedImageName] = useState<string | null>(null);
+  // Global utm_campaign override; belongs to one campaign (cleared when the campaign changes).
+  const [utmCampaign, setUtmCampaign] = useState('');
+  const [generatedUtmCampaign, setGeneratedUtmCampaign] = useState<string | null>(null);
   const [oldNewsletterFamilyIds, setOldNewsletterFamilyIds] = useState<Record<string, string>>({});
 
   const {
@@ -59,6 +68,7 @@ export default function App() {
   const handleSetCampaignName = useCallback(
     (name: string) => {
       setImageName('');
+      setUtmCampaign('');
       handleCampaignNameChange(name);
     },
     [handleCampaignNameChange],
@@ -111,11 +121,27 @@ export default function App() {
   const customDate = useCustomDate(campaignName);
   const { markGenerated } = customDate;
 
+  // The Advent tab covers the whole month, so its name always carries 01.12 — the day comes from
+  // today, or from the custom date when one is set.
+  const adventDay = customDate.isCustomDateActive
+    ? parseCampaignName(customDate.effectiveCampaignName).day
+    : new Date().getDate();
+  // "Advent" preset button is shown only for the Advent campaign tab.
+  const adventUtmCampaign = isAdventCampaign(campaignName) ? getAdventUtmCampaign(adventDay) : '';
+  const utmCampaignOverride = normalizeUtmCampaign(utmCampaign);
+
   const handleGenerated = useCallback(
-    (info: { campaignName: string; effectiveCampaignName: string; appendSlugToImage: boolean; imageName: string }) => {
+    (info: {
+      campaignName: string;
+      effectiveCampaignName: string;
+      appendSlugToImage: boolean;
+      imageName: string;
+      utmCampaign: string;
+    }) => {
       markGenerated(info);
       setGeneratedAppendSlug(info.appendSlugToImage);
       setGeneratedImageName(normalizeImageName(info.imageName));
+      setGeneratedUtmCampaign(normalizeUtmCampaign(info.utmCampaign));
     },
     [markGenerated],
   );
@@ -123,6 +149,8 @@ export default function App() {
   const isAppendSlugPending = !!campaign && generatedAppendSlug !== null && generatedAppendSlug !== appendSlugToImage;
   const isImageNamePending =
     !!campaign && generatedImageName !== null && generatedImageName !== normalizeImageName(imageName);
+  const isUtmCampaignPending =
+    !!campaign && generatedUtmCampaign !== null && generatedUtmCampaign !== utmCampaignOverride;
 
   const { handleGenerateAllSlugs } = useGenerateCampaign({
     campaignName,
@@ -141,6 +169,7 @@ export default function App() {
     effectiveCampaignName: customDate.effectiveCampaignName,
     appendSlugToImage,
     imageName,
+    utmCampaign: utmCampaignOverride,
     onGenerated: handleGenerated,
   });
 
@@ -181,6 +210,10 @@ export default function App() {
             imageName={imageName}
             isImageNamePending={isImageNamePending}
             onSetImageName={setImageName}
+            utmCampaign={utmCampaign}
+            adventUtmCampaign={adventUtmCampaign}
+            isUtmCampaignPending={isUtmCampaignPending}
+            onSetUtmCampaign={setUtmCampaign}
             onHideOverlay={hideOverlay}
             onSetCampaignName={handleSetCampaignName}
             onSetChdeTemplateId={setChdeTemplateId}

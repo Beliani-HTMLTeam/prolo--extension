@@ -1,5 +1,5 @@
 import { type Dispatch, memo, type SetStateAction, useMemo } from 'react';
-import { BASE_SLUG_CONFIG } from '../helpers/slugMapper';
+import { BASE_SLUG_CONFIG, getUtmCampaignFromUrl } from '../helpers/slugMapper';
 import { useStableCallback } from '../helpers/useStableCallback';
 import { ImagePreview } from './ImagePreview';
 import { InlineEdit } from './InlineEdit';
@@ -201,7 +201,9 @@ const CampaignRow = memo(
         case FIELD.clickAction: {
           const domain = BASE_SLUG_CONFIG[slug]?.domain || '';
           const lpPath = customLpPath?.value || rowData[FIELD.lpPath] || campaignName;
-          const fullUrl = `https://www.beliani.${domain}/content/${lpPath}/?utm_source=PUSH&utm_medium=${lpPath}&utm_campaign=${utmCampaign}`;
+          // Show the utm_campaign that was actually generated (e.g. Advent Calendar override).
+          const rowUtmCampaign = getUtmCampaignFromUrl(value) ?? utmCampaign;
+          const fullUrl = `https://www.beliani.${domain}/content/${lpPath}/?utm_source=PUSH&utm_medium=${lpPath}&utm_campaign=${rowUtmCampaign}`;
           return (
             <td key={key} className={className}>
               <a href={fullUrl} target="_blank" rel="noopener noreferrer" className={styles.linkAction} title={fullUrl}>
