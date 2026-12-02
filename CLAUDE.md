@@ -41,7 +41,25 @@ Everything under `src/entrypoints/*.content/` is a **separate WXT content script
 | `updater.content` | whole domain | Background update checker (`checkForUpdate`) |
 | `newtab` | new tab page | Custom new-tab override |
 | `popup` | extension toolbar popup | Popup UI |
+| `shop_front_overlay.content` | `shop_front_overlay.php*` | "Preview on shop" button → Popup Preview |
+| `popup-preview-boot.content` | every `beliani.*` shop (tiny) | Takes over `https://<shop>/robots.txt#popup-preview…` (shop pages with that hash are redirected there), asks background to inject the editor |
+| `popup-preview.content` | runtime only (`registration: 'runtime'`) | Popup Preview editor (React + CodeMirror, shadow root) on the shop origin |
+| `popup-preview-frame.content` | every `beliani.*` shop, all frames, `world: "MAIN"` | Inside preview frames only: fakes a phone UA (mobile frame), traps `SendToJsBackend` and puts the editor's code into the `collect_blocks` overlay answer |
 | `background.ts` | service worker | See below |
+
+Popup Preview: shared code (parser, rewriter, protocol, state, tests) in `src/popup-preview/`; design and spike results in
+`docs/superpowers/specs/2026-12-01-popup-preview-design.md`. The editor must live on the shop origin — frames inside a
+`chrome-extension://` page are cross-site and the shop's JS then sees no `SameSite=Lax` cookies. It lives on the shop's
+`robots.txt` (no shop scripts); stopping a shop page with `window.stop()` left the tab unpainted. Shop phrases
+`[[key]]` come from Prolo Settings → Shop Translation (`/api/rest/translation/list?table=translate_shop&languages[]=…`);
+the key is assumed to be the master (English) text in snake case.
+Checked 2026-12-01 on prod (232 overlays, 21 shops): only `[[subscribe_with_partners]]` and `[[email]]` are used, both
+resolve in all 19 languages; for duplicate keys the first row wins. Frames load the overlay language's path
+(`langPath`: every prod language has one, CH German `/de/`, germanDE `/dede/`; dev is CH only). Preview frames do not
+count as traffic: `_attStatus='denied'` (the shop's own consent gate for GTM / PageSense / lgtrk templates) plus
+tracker scripts added at runtime (Google tag gateway `/sumj/`, Meta proxy `/<8>/sdk.js`, GTM, Reddit, OpenAI, …) are
+never inserted, and the `/rum_collect.php` beacon is dropped. Shop facts: the mobile bundle shows only subscription
+overlays (always as a bottom sheet, in `#front_overlay`), general overlays desktop only.
 
 Root-level `src/entrypoints/index.content.tsx` is a boilerplate/example content script (placeholder React overlay) — treat as reference scaffolding, not a load-bearing feature. Product fetching lives only in `saved_details.content` (button on the SA details page); the popup no longer fetches products.
 

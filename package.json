@@ -19,9 +19,11 @@
     "zip:firefox": "wxt zip -b firefox"
   },
   "dependencies": {
+    "@codemirror/lang-html": "^6.4.12",
     "@stacksjs/bumpx": "0.2.30",
     "@types/papaparse": "^5.5.2",
     "@types/react-datepicker": "^7.0.0",
+    "@uiw/react-codemirror": "^4.25.14",
     "apexcharts": "^8.5.0",
     "chart.js": "^4.6.1",
     "clsx": "^2.1.1",
