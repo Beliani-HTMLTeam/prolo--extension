@@ -1,5 +1,5 @@
 export const shopLanguageMap: Record<string, string[]> = {
-  "1": ["german", "french"],
+  "1": ["german", "french", "italian"], // italian = CHIT (LP only)
   "2": ["english"],
   "3": ["germanDE"],
   "7": ["french"],

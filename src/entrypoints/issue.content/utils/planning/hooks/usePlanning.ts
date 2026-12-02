@@ -3,7 +3,7 @@ import { preparePlanningEntries } from '../preparePlanningEntries';
 import { groupEntriesBySlug } from '../groupEntriesBySlug';
 import { sendNewslettersToSpam } from '../sendNewslettersToSpam';
 import { aggregateCustomerCounts } from '../aggregateCustomerCounts';
-import { sendToSpam } from '@/entrypoints/issue.content/api/planning';
+import { readSendToSpamCounts, sendToSpam } from '@/entrypoints/issue.content/api/planning';
 
 export const usePlanning = (newsletterIdMap: NewsletterIdMap, concurrency: number = 5) => {
   const [loading, setLoading] = useState(false);
@@ -52,7 +52,7 @@ export const usePlanning = (newsletterIdMap: NewsletterIdMap, concurrency: numbe
         );
 
         // Resend only the specific newsletter (single ID)
-        await sendToSpam(
+        const response = await sendToSpam(
           {
             usernameReg: entry.username,
             shopId: entry.shopId,
@@ -63,12 +63,26 @@ export const usePlanning = (newsletterIdMap: NewsletterIdMap, concurrency: numbe
           { signal: resendController.signal },
         );
 
+        // A single-ID resend of an A/B slug only covers half of it, so let the fallback sum it
+        const isABSlug = (groupedBySlugRef.current.get(slug)?.length ?? 0) === 2;
+        const counts = await readSendToSpamCounts(response);
+        const countFromResponse = counts.customers !== null && !isABSlug;
+
+        const patchResult = (r: PlanningResult): PlanningResult =>
+          r.slug === slug && r.type === type
+            ? {
+                ...r,
+                status: 'success',
+                failed: false,
+                error: undefined,
+                countFromResponse,
+                customers: countFromResponse ? (counts.customers as number) : r.customers,
+                subjectLine: counts.subjectLine ?? r.subjectLine,
+              }
+            : r;
+
         // Update status to success
-        setResults(prev =>
-          prev.map(r =>
-            r.slug === slug && r.type === type ? { ...r, status: 'success', failed: false, error: undefined } : r,
-          ),
-        );
+        setResults(prev => prev.map(patchResult));
 
         console.log(`✅ Resent ${slug} ${type} successfully`);
 
@@ -76,10 +90,11 @@ export const usePlanning = (newsletterIdMap: NewsletterIdMap, concurrency: numbe
         if (groupedBySlugRef.current.size > 0) {
           setAggregating(true);
           try {
-            const allNewsletterIds = results.map(r => r.newsletterId);
+            const patchedResults = results.map(patchResult);
+            const allNewsletterIds = patchedResults.map(r => r.newsletterId);
             const updatedResults = await aggregateCustomerCounts(
               allNewsletterIds,
-              results,
+              patchedResults,
               groupedBySlugRef.current,
               resendController.signal,
             );

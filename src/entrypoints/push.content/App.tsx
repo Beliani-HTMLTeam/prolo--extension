@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import 'sweetalert2/dist/sweetalert2.min.css';
 import Overlay from '@/components/overlay/Overlay';
 import { OverlayToggleButton } from './components/OverlayToggleButton';
+import { PackageCheckButton } from './components/PackageCheckButton';
 import { DashboardContent } from './components/DashboardContent';
 import { useCampaignPush } from './components/hooks/useCampaignPush';
 import { useGenerateCampaign } from './components/hooks/useGenerateCampaign';
@@ -179,6 +180,7 @@ export default function App() {
   return (
     <>
       {!visible && <OverlayToggleButton onClick={showOverlay} />}
+      {!visible && <PackageCheckButton />}
       <Overlay visible={visible}>
         {visible && (
           <DashboardContent
