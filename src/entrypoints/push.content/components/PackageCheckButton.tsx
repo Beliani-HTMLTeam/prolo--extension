@@ -10,33 +10,53 @@ const list = (items: string[]) => (items.length ? items.map(escapeHtml).join(', 
 
 export const PackageCheckButton = () => {
   const handleClick = () => {
-    const { date, total, missing, duplicates, shopCounts } = checkTodayPackages();
+    const { date, total, loaded, rows, missing, duplicates, shopCounts } = checkTodayPackages();
     const ok = missing.length === 0 && duplicates.length === 0;
 
-    console.log(`all packages: ${total}`);
+    console.log(`Push notification log | ${date} | ${total} matching rows out of ${loaded} loaded`);
+    console.table(rows);
     console.log(`missing (${missing.length}):`, missing);
     console.log(`double packages (${duplicates.length}):`, duplicates);
     console.log('details:', shopCounts);
 
-    const details = Object.entries(shopCounts)
+    // group today's packages by send time (HH:MM) -> domains sent at that time
+    const domainsByTime = new Map<string, string[]>();
+    rows.forEach(row => {
+      const time = row.Date.slice(11, 16) || '—';
+      const domains = domainsByTime.get(time) ?? [];
+      domains.push(row.Shop.toLowerCase());
+      domainsByTime.set(time, domains);
+    });
+
+    const details = [...domainsByTime.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([shop, count]) => {
-        const flag = count >= 2 ? ' style="color:#c00;font-weight:600"' : '';
-        return `<tr${flag}><td style="text-align:left;padding:1px 8px">${escapeHtml(shop)}</td><td style="padding:1px 8px">${count}</td></tr>`;
+      .map(([time, domains]) => {
+        const domainList = [...domains]
+          .sort((a, b) => a.localeCompare(b))
+          .map(domain =>
+            (shopCounts[domain] || 0) >= 2
+              ? `<span style="color:#c00;font-weight:600">${escapeHtml(domain)}</span>`
+              : escapeHtml(domain),
+          )
+          .join(', ');
+        return `<tr>
+          <td style="text-align:left;vertical-align:top;padding:3px 10px;font-weight:600;white-space:nowrap">${escapeHtml(time)} (${domains.length})</td>
+          <td style="text-align:left;padding:3px 10px">${domainList}</td>
+        </tr>`;
       })
       .join('');
 
     void Swal.fire({
       icon: ok ? 'success' : 'warning',
       title: `Packages ${date}: ${total} / ${EXPECTED_PUSH_DOMAINS.length}`,
+      width: 720,
       html: `
         <div style="text-align:left;font-size:14px;line-height:1.5">
           <div><b>Missing (${missing.length}):</b> ${list(missing)}</div>
           <div><b>Double (${duplicates.length}):</b> ${list(duplicates)}</div>
           ${details ? `<table style="margin:10px auto 0;font-size:13px">${details}</table>` : ''}
         </div>`,
-      timer: 5000,
-      timerProgressBar: true,
+      showCloseButton: true,
       showConfirmButton: false,
       didOpen: () => {
         const container = Swal.getContainer();
