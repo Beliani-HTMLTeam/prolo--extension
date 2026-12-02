@@ -1,5 +1,5 @@
 import { fetchCustomerCountsForNewsletters } from '@/entrypoints/issue.content/api/planning';
-import { type PlanningEntry, type PlanningResult } from '../../types/Planning';
+import { type PlanningEntry, type PlanningResult, type SpamPlanEntry } from '../../types/Planning';
 
 export const aggregateCustomerCounts = async (
   allNewsletterIds: number[],
@@ -11,15 +11,36 @@ export const aggregateCustomerCounts = async (
     throw new DOMException('Cancelled', 'AbortError');
   }
 
-  await new Promise(resolve => setTimeout(resolve, 3000));
+  // Primary source: count from the sendToSpam response. Fallback: newsmail_spam page,
+  // only fetched when some result has no response count (or no subject line).
+  const needsFallback = results.some(r => !r.countFromResponse || !r.subjectLine);
+  let spamPlanMap = new Map<number, SpamPlanEntry>();
 
-  if (signal?.aborted) {
-    throw new DOMException('Cancelled', 'AbortError');
+  if (needsFallback) {
+    await new Promise(resolve => setTimeout(resolve, 3000));
+
+    if (signal?.aborted) {
+      throw new DOMException('Cancelled', 'AbortError');
+    }
+
+    try {
+      spamPlanMap = await fetchCustomerCountsForNewsletters(allNewsletterIds, { signal });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') throw err;
+      // Only fatal if some count can't be taken from the response
+      if (results.some(r => !r.countFromResponse)) throw err;
+      console.warn('newsmail_spam fallback failed, keeping response counts:', err);
+    }
   }
 
-  const spamPlanMap = await fetchCustomerCountsForNewsletters(allNewsletterIds, { signal });
-
   let updatedResults = results.map(result => {
+    if (result.countFromResponse) {
+      return {
+        ...result,
+        subjectLine: result.subjectLine || spamPlanMap.get(result.newsletterId)?.subjectLine || '',
+      };
+    }
+
     const entry = spamPlanMap.get(result.newsletterId);
     if (entry) {
       return {
@@ -42,7 +63,8 @@ export const aggregateCustomerCounts = async (
         const aResult = updatedResults.find(r => r.newsletterId === aEntry.newsletterId);
         const bResult = updatedResults.find(r => r.newsletterId === bEntry.newsletterId);
 
-        if (aResult && bResult) {
+        // Response counts are already the slug total (A+B), don't sum twice
+        if (aResult && bResult && !aResult.countFromResponse && !bResult.countFromResponse) {
           const totalCustomers = (aResult.customers || 0) + (bResult.customers || 0);
           const subjectLine = aResult.subjectLine || bResult.subjectLine || '';
 

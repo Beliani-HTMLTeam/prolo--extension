@@ -34,6 +34,11 @@
   }
 }
 
+.packageCheckButton {
+  @extend .overlayToggleButton;
+  top: 64px;
+}
+
 .dashboardOverlay {
   position: fixed;
   right: 0;

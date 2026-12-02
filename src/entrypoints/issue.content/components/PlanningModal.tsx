@@ -172,7 +172,12 @@ const PlanningModal = ({ issueId, mode, chdeId, onClose, onSuccess, tableData, i
   };
 
   const copyResultsToClipboard = () => {
-    const text = formatResultsForClipboard(results);
+    const text = formatResultsForClipboard(
+      results,
+      availableSlugs,
+      normalizeSlugForSlug,
+      slug => (fullNewsletterIdMap.get(slug) ?? fullNewsletterIdMap.get(normalizeSlugForSlug(slug)))?.length ?? 1,
+    );
     void navigator.clipboard.writeText(text);
   };
 

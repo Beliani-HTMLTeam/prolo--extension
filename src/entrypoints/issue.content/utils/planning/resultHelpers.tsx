@@ -14,8 +14,35 @@ export const getSuccessfulCount = (results: PlanningResult[]): number => {
   return results.filter(r => r.status === 'success').length;
 };
 
-export const formatResultsForClipboard = (results: PlanningResult[]): string => {
-  return results.map(r => r.customers).join('\n');
+/**
+ * One line per result. When `slugs` is given, every slug gets its rows in that order
+ * and slugs without results (not planned) become empty lines, so pasting into the
+ * sheet keeps each country on its own row.
+ */
+export const formatResultsForClipboard = (
+  results: PlanningResult[],
+  slugs?: string[],
+  normalize: (slug: string) => string = s => s,
+  rowsPerSlug: (slug: string) => number = () => 1,
+): string => {
+  if (!slugs || slugs.length === 0) {
+    return results.map(r => r.customers).join('\n');
+  }
+
+  const lines: string[] = [];
+  for (const slug of slugs) {
+    const normalized = normalize(slug);
+    const slugResults = results
+      .filter(r => r.slug === slug || r.slug === normalized)
+      .sort((a, b) => a.type.localeCompare(b.type));
+
+    if (slugResults.length > 0) {
+      lines.push(...slugResults.map(r => String(r.customers)));
+    } else {
+      lines.push(...Array.from({ length: Math.max(1, rowsPerSlug(slug)) }, () => ''));
+    }
+  }
+  return lines.join('\n');
 };
 
 export const formatShopTotalsForClipboard = (results: PlanningResult[]): string => {

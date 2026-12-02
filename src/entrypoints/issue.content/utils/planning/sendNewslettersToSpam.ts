@@ -1,4 +1,4 @@
-import { sendToSpam } from '@/entrypoints/issue.content/api/planning';
+import { readSendToSpamCounts, sendToSpam } from '@/entrypoints/issue.content/api/planning';
 import { type PlanningEntry, type PlanningResult } from '../../types/Planning';
 import pLimit from 'p-limit';
 import { NEWSLETTER_SHOP_ORDER } from '@/entrypoints/issue.content/lib/shopConfig';
@@ -40,7 +40,7 @@ export const sendNewslettersToSpam = async (
       const slugResults: PlanningResult[] = [];
 
       try {
-        await sendToSpam(
+        const response = await sendToSpam(
           {
             usernameReg: username,
             shopId: shopId,
@@ -51,15 +51,23 @@ export const sendNewslettersToSpam = async (
           { signal },
         );
 
+        const counts = await readSendToSpamCounts(response);
+        const countFromResponse = counts.customers !== null;
+
         for (const entry of entries) {
           slugResults.push({
             ...entry,
-            customers: 0,
+            customers: counts.customers ?? 0,
+            subjectLine: counts.subjectLine ?? undefined,
+            countFromResponse,
             status: 'success',
             failed: false,
           });
         }
-        console.log(`✅ ${slug}: sent successfully`);
+        console.log(
+          `✅ ${slug}: sent successfully` +
+            (countFromResponse ? ` (${counts.customers} customers from response)` : ' (count via newsmail_spam fallback)'),
+        );
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') {
           throw err;

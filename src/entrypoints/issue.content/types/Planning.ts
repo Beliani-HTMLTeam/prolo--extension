@@ -10,6 +10,8 @@ export interface PlanningResult {
   subjectLine?: string;
   aggregated?: boolean;
   failed?: boolean;
+  /** true when `customers` came from the sendToSpam response (slug total, A/B already summed) */
+  countFromResponse?: boolean;
 }
 
 export interface PlanningModalProps {

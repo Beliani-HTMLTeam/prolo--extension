@@ -25,6 +25,35 @@ export async function sendToSpam(params: SendToSpamParams, options?: { signal?: 
   return response;
 }
 
+export type SendToSpamCounts = {
+  customers: number | null;
+  subjectLine: string | null;
+};
+
+const toCount = (value: unknown): number | null => {
+  const n = typeof value === 'string' ? parseInt(value, 10) : value;
+  return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+/**
+ * Reads the customer count straight from the sendToSpam response
+ * (`debug.customers["5_deduplicated"]`). Returns nulls when the response
+ * doesn't carry it, so the caller can fall back to the newsmail_spam page.
+ */
+export async function readSendToSpamCounts(response: Response): Promise<SendToSpamCounts> {
+  try {
+    const json = await response.clone().json();
+    const customers = json?.debug?.customers;
+    const count = toCount(customers?.['5_deduplicated']);
+    const spamList = json?.debug?.spam_list;
+    const subjectLine = Array.isArray(spamList) && typeof spamList[0] === 'string' ? spamList[0].trim() : null;
+    return { customers: count, subjectLine: subjectLine || null };
+  } catch (err) {
+    console.warn('planning: could not read customer count from sendToSpam response', err);
+    return { customers: null, subjectLine: null };
+  }
+}
+
 export async function fetchCustomerCountsForNewsletters(
   targetNewsletterIds: number[],
   options?: { signal?: AbortSignal },
