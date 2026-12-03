@@ -3,7 +3,7 @@ import 'sweetalert2/dist/sweetalert2.min.css';
 import styles from '../push.module.scss';
 import {
   checkTodayPackages,
-  EXPECTED_PUSH_DOMAINS,
+  EXPECTED_PACKAGE_TOTAL,
   summarizePackages,
   type NotificationLogRow,
 } from '../helpers/packageCheck';
@@ -39,11 +39,11 @@ const filterByUser = (rows: NotificationLogRow[], user: string) =>
 const buildTitle = (date: string, rows: NotificationLogRow[]) => {
   const { total, missing, duplicates } = summarizePackages(rows);
   const ok = missing.length === 0 && duplicates.length === 0;
-  return `${ok ? '✅' : '⚠️'} Packages ${date}: ${total} / ${EXPECTED_PUSH_DOMAINS.length}`;
+  return `${ok ? '✅' : '⚠️'} Packages ${date}: ${total} / ${EXPECTED_PACKAGE_TOTAL}`;
 };
 
 const buildResultsHtml = (rows: NotificationLogRow[]) => {
-  const { missing, duplicates, shopCounts } = summarizePackages(rows);
+  const { missing, duplicates, doubleDomains } = summarizePackages(rows);
 
   // group packages by send time (HH:MM) -> domains sent at that time
   const domainsByTime = new Map<string, string[]>();
@@ -60,7 +60,7 @@ const buildResultsHtml = (rows: NotificationLogRow[]) => {
       const domainList = [...domains]
         .sort((a, b) => a.localeCompare(b))
         .map(domain =>
-          (shopCounts[domain] || 0) >= 2
+          doubleDomains.includes(domain)
             ? `<span style="color:#c00;font-weight:600">${escapeHtml(domain)}</span>`
             : escapeHtml(domain),
         )

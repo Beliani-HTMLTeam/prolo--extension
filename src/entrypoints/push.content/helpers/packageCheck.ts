@@ -1,26 +1,19 @@
-export const EXPECTED_PUSH_DOMAINS = [
-  'beliani.ch',
-  'beliani.co.uk',
-  'beliani.de',
-  'beliani.at',
-  'beliani.es',
-  'beliani.pl',
-  'beliani.nl',
-  'beliani.it',
-  'beliani.pt',
-  'beliani.hu',
-  'beliani.dk',
-  'beliani.cz',
-  'beliani.fi',
-  'beliani.no',
-  'beliani.sk',
-  'beliani.se',
-  'beliani.fr',
-  'beliani.be',
-  'beliani.ro',
-  'beliani.si',
-  'beliani.hr',
-] as const;
+import { BASE_SLUG_CONFIG, SLUG_ORDER } from './slugMapper';
+
+/**
+ * Expected packages per shop domain: one per push slug. Bilingual shops get two
+ * (beliani.ch = CHDE + CHFR, beliani.be = BENL + BEFR), so two packages there are not a double.
+ */
+export const EXPECTED_PACKAGES: Readonly<Record<string, number>> = SLUG_ORDER.reduce<Record<string, number>>(
+  (acc, slug) => {
+    const domain = `beliani.${BASE_SLUG_CONFIG[slug].domain}`;
+    acc[domain] = (acc[domain] || 0) + 1;
+    return acc;
+  },
+  {},
+);
+
+export const EXPECTED_PACKAGE_TOTAL = Object.values(EXPECTED_PACKAGES).reduce((sum, n) => sum + n, 0);
 
 export type NotificationLogRow = {
   Date: string;
@@ -32,8 +25,12 @@ export type NotificationLogRow = {
 
 export type PackageSummary = {
   total: number;
+  /** Display labels, e.g. "beliani.de" or "beliani.ch (1/2)" for a bilingual shop with one package. */
   missing: string[];
+  /** Display labels, e.g. "beliani.de (2)" or "beliani.ch (template 123 ×2)". */
   duplicates: string[];
+  /** Plain domains with a double package (for highlighting). */
+  doubleDomains: string[];
   shopCounts: Record<string, number>;
 };
 
@@ -47,23 +44,47 @@ export type PackageCheckResult = PackageSummary & {
   users: string[];
 };
 
-/** Counts per shop, missing and double packages for the given rows. */
+/**
+ * Counts per shop, missing and double packages for the given rows.
+ * Missing = fewer packages than expected, double = more than expected, or the same template
+ * sent twice to one shop (e.g. CHDE twice instead of CHDE + CHFR - the count alone looks fine).
+ */
 export const summarizePackages = (rows: NotificationLogRow[]): PackageSummary => {
   const shopCounts: Record<string, number> = {};
+  const templateCounts: Record<string, Record<string, number>> = {};
   rows.forEach(row => {
     const shop = row.Shop.toLowerCase();
     shopCounts[shop] = (shopCounts[shop] || 0) + 1;
+    const template = row.Template.trim();
+    if (template) {
+      const perShop = (templateCounts[shop] ??= {});
+      perShop[template] = (perShop[template] || 0) + 1;
+    }
   });
 
   const missing: string[] = [];
   const duplicates: string[] = [];
-  for (const domain of EXPECTED_PUSH_DOMAINS) {
+  const doubleDomains: string[] = [];
+  for (const [domain, expected] of Object.entries(EXPECTED_PACKAGES)) {
     const count = shopCounts[domain] || 0;
-    if (count === 0) missing.push(domain);
-    if (count >= 2) duplicates.push(domain);
+    const ratio = expected > 1 ? ` (${count}/${expected})` : '';
+
+    if (count < expected) missing.push(count > 0 ? `${domain}${ratio}` : domain);
+
+    if (count > expected) {
+      duplicates.push(expected > 1 ? `${domain}${ratio}` : `${domain} (${count})`);
+      doubleDomains.push(domain);
+      continue;
+    }
+
+    const repeated = Object.entries(templateCounts[domain] ?? {}).filter(([, n]) => n > 1);
+    if (repeated.length) {
+      duplicates.push(`${domain} (${repeated.map(([template, n]) => `template ${template} ×${n}`).join(', ')})`);
+      doubleDomains.push(domain);
+    }
   }
 
-  return { total: rows.length, missing, duplicates, shopCounts };
+  return { total: rows.length, missing, duplicates, doubleDomains, shopCounts };
 };
 
 /** YYYY-MM-DD for today in Warsaw time (the push log dates are Polish time, whatever the browser's time zone). */
