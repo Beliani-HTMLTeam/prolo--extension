@@ -34,6 +34,9 @@ export const DashboardContent = ({
   imageName,
   isImageNamePending,
   onSetImageName,
+  imageVersion,
+  isImageVersionPending,
+  onSetImageVersion,
   utmCampaign,
   adventUtmCampaign,
   isUtmCampaignPending,
@@ -104,6 +107,9 @@ export const DashboardContent = ({
           imageName={imageName}
           isImageNamePending={isImageNamePending}
           onSetImageName={onSetImageName}
+          imageVersion={imageVersion}
+          isImageVersionPending={isImageVersionPending}
+          onSetImageVersion={onSetImageVersion}
           utmCampaign={utmCampaign}
           adventUtmCampaign={adventUtmCampaign}
           isUtmCampaignPending={isUtmCampaignPending}

@@ -135,6 +135,9 @@ export const Sidebar = memo(
     imageName,
     isImageNamePending,
     onSetImageName,
+    imageVersion,
+    isImageVersionPending,
+    onSetImageVersion,
     utmCampaign,
     adventUtmCampaign,
     isUtmCampaignPending,
@@ -180,6 +183,9 @@ export const Sidebar = memo(
           imageName={imageName}
           isImageNamePending={isImageNamePending}
           onSetImageName={onSetImageName}
+          imageVersion={imageVersion}
+          isImageVersionPending={isImageVersionPending}
+          onSetImageVersion={onSetImageVersion}
           utmCampaign={utmCampaign}
           adventUtmCampaign={adventUtmCampaign}
           isUtmCampaignPending={isUtmCampaignPending}

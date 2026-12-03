@@ -72,6 +72,10 @@ export type CampaignSourceProps = {
   imageName?: string;
   isImageNamePending?: boolean;
   onSetImageName?: (value: string) => void;
+  /** Global image ?ver= override. '' = version from the campaign name. Random 5 digits on every page load. */
+  imageVersion?: string;
+  isImageVersionPending?: boolean;
+  onSetImageVersion?: (value: string) => void;
   /** Global utm_campaign override for every click_action. '' = derived from the campaign name. */
   utmCampaign?: string;
   /** advent_calendar_day_[day] for the "Advent" button. '' = button hidden (not an Advent campaign). */

@@ -9,10 +9,12 @@ import {
 import { type CustomDateProps, formatIsoDate } from '../helpers/customDate';
 import {
   generateImageUrl,
+  generateImageVersion,
   generateLpPath,
   getDefaultImageName,
   getUtmCampaign,
   normalizeImageName,
+  normalizeImageVersion,
   normalizeUtmCampaign,
   parseCampaignName,
 } from '../helpers/slugMapper';
@@ -50,6 +52,9 @@ export const CampaignSelector = memo(
     imageName = '',
     isImageNamePending = false,
     onSetImageName,
+    imageVersion = '',
+    isImageVersionPending = false,
+    onSetImageVersion,
     utmCampaign = '',
     adventUtmCampaign = '',
     isUtmCampaignPending = false,
@@ -73,13 +78,14 @@ export const CampaignSelector = memo(
       if (!parsed) return null;
       return {
         parsed,
-        imageUrl: generateImageUrl(sourceName, appendSlugToImage ? '{slug}' : '', imageName),
+        imageUrl: generateImageUrl(sourceName, appendSlugToImage ? '{slug}' : '', imageName, imageVersion),
         defaultImageName: getDefaultImageName(sourceName),
         lpPath: generateLpPath(sourceName),
       };
-    }, [sourceName, appendSlugToImage, imageName]);
+    }, [sourceName, appendSlugToImage, imageName, imageVersion]);
 
     const isImageNameActive = !!normalizeImageName(imageName);
+    const isImageVersionActive = !!normalizeImageVersion(imageVersion);
 
     // utm_campaign doesn't depend on the date, so it follows the real tab name.
     const defaultUtmCampaign = useMemo(() => (campaignName ? getUtmCampaign(campaignName) : ''), [campaignName]);
@@ -249,6 +255,47 @@ export const CampaignSelector = memo(
           <div className={styles.dateWarning}>Image name changed — click "Generate All" to apply it.</div>
         )}
 
+        {campaignName && onSetImageVersion && (
+          <div className={styles.customDateRow}>
+            <label className={styles.customDateLabel} htmlFor="push-image-version">
+              Image version:
+            </label>
+            <input
+              id="push-image-version"
+              type="text"
+              value={imageVersion}
+              onChange={e => onSetImageVersion(e.target.value)}
+              placeholder={meta?.parsed.version ?? '1'}
+              title="?ver= of every image URL. A new random value is set on every page load. Leave empty to use the version from the campaign name."
+              className={styles.inputSmall}
+              disabled={isBusy}
+            />
+            <button
+              type="button"
+              onClick={() => onSetImageVersion(generateImageVersion())}
+              className={styles.presetButton}
+              title="New random 5-digit version"
+              disabled={isBusy}
+            >
+              Random
+            </button>
+            {imageVersion && (
+              <button
+                type="button"
+                onClick={() => onSetImageVersion('')}
+                className={styles.iconCancel}
+                title="Reset to the version from the campaign name"
+                disabled={isBusy}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        )}
+        {isImageVersionPending && (
+          <div className={styles.dateWarning}>Image version changed — click "Generate All" to apply it.</div>
+        )}
+
         {campaignName && onSetUtmCampaign && (
           <div className={styles.customDateRow}>
             <label className={styles.customDateLabel} htmlFor="push-utm-campaign">
@@ -337,7 +384,10 @@ export const CampaignSelector = memo(
                 </span>
               )}
             </span>
-            <span>Version: {meta.parsed.version}</span>
+            <span>
+              Version: {normalizeImageVersion(imageVersion) || meta.parsed.version}
+              {isImageVersionActive && <span className={styles.customDateBadge}>custom</span>}
+            </span>
             <span>LP Path: {meta.lpPath}</span>
             <span className={styles.metaWide}>
               Image: {meta.imageUrl}

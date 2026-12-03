@@ -245,12 +245,31 @@ export function normalizeImageName(imageName = ''): string {
   return imageName.trim().replace(/^\/+|\/+$/g, '').replace(/\.png$/i, '').trim();
 }
 
-export function generateImageUrl(campaignName: string, slugPrefix = '', imageNameOverride = ''): string {
+/** Random 5-digit image version (cache buster), e.g. "48213". */
+export function generateImageVersion(): string {
+  return String(Math.floor(10000 + Math.random() * 90000));
+}
+
+/** Cleans a user-entered image version: trims, drops a leading "?ver=" / "ver=", keeps only URL-safe characters. '' = use the campaign's version. */
+export function normalizeImageVersion(imageVersion = ''): string {
+  return imageVersion
+    .trim()
+    .replace(/^\??ver=/i, '')
+    .replace(/[^A-Za-z0-9._-]/g, '');
+}
+
+export function generateImageUrl(
+  campaignName: string,
+  slugPrefix = '',
+  imageNameOverride = '',
+  imageVersionOverride = ''
+): string {
   const { date, version } = parseCampaignName(campaignName);
   const year = date.substring(0, 4);
   const prefix = slugPrefix.toLowerCase();
   const imageName = normalizeImageName(imageNameOverride) || getDefaultImageName(campaignName);
-  return `https://pictureserver.net/static/${year}/${prefix}${imageName}.png?ver=${version}`;
+  const ver = normalizeImageVersion(imageVersionOverride) || version;
+  return `https://pictureserver.net/static/${year}/${prefix}${imageName}.png?ver=${ver}`;
 }
 
 export function generateCustomImageUrl(
@@ -303,7 +322,8 @@ export function getSlugConfig(
   oldNewsletterFamilyIds?: Record<string, string>,
   appendSlugToImage = false,
   imageNameOverride = '',
-  utmCampaignOverride = ''
+  utmCampaignOverride = '',
+  imageVersionOverride = ''
 ): SlugConfig | null {
   const upperSlug = slug.toUpperCase();
   const baseConfig = BASE_SLUG_CONFIG[upperSlug];
@@ -327,7 +347,7 @@ export function getSlugConfig(
       utmCampaignOverride
     ),
     icon: generateIconUrl(),
-    image: generateImageUrl(campaignName, appendSlugToImage ? upperSlug : '', imageNameOverride),
+    image: generateImageUrl(campaignName, appendSlugToImage ? upperSlug : '', imageNameOverride, imageVersionOverride),
     lpPath: lpPath,
   };
 }
@@ -399,7 +419,8 @@ export function generateCampaignData(
   oldNewsletterFamilyIds?: Record<string, string>,
   appendSlugToImage = false,
   imageNameOverride = '',
-  utmCampaignOverride = ''
+  utmCampaignOverride = '',
+  imageVersionOverride = ''
 ): Record<string, Record<string, string>> {
   const data: Record<string, Record<string, string>> = {};
   
@@ -423,7 +444,8 @@ export function generateCampaignData(
       oldNewsletterFamilyIds,
       appendSlugToImage,
       imageNameOverride,
-      utmCampaignOverride
+      utmCampaignOverride,
+      imageVersionOverride
     );
     
     if (!config) continue;

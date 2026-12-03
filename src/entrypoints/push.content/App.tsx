@@ -17,7 +17,9 @@ import { useCustomDate } from './components/hooks/useCustomDate';
 import {
   getAdventUtmCampaign,
   isAdventCampaign,
+  generateImageVersion,
   normalizeImageName,
+  normalizeImageVersion,
   normalizeUtmCampaign,
   parseCampaignName,
 } from './helpers/slugMapper';
@@ -39,6 +41,9 @@ export default function App() {
   // Global image name override; belongs to one campaign (cleared when the campaign changes).
   const [imageName, setImageName] = useState('');
   const [generatedImageName, setGeneratedImageName] = useState<string | null>(null);
+  // Global image ?ver= override: new random value on every page load, so pushes never reuse a cached image.
+  const [imageVersion, setImageVersion] = useState(generateImageVersion);
+  const [generatedImageVersion, setGeneratedImageVersion] = useState<string | null>(null);
   // Global utm_campaign override; belongs to one campaign (cleared when the campaign changes).
   const [utmCampaign, setUtmCampaign] = useState('');
   const [generatedUtmCampaign, setGeneratedUtmCampaign] = useState<string | null>(null);
@@ -137,11 +142,13 @@ export default function App() {
       effectiveCampaignName: string;
       appendSlugToImage: boolean;
       imageName: string;
+      imageVersion: string;
       utmCampaign: string;
     }) => {
       markGenerated(info);
       setGeneratedAppendSlug(info.appendSlugToImage);
       setGeneratedImageName(normalizeImageName(info.imageName));
+      setGeneratedImageVersion(normalizeImageVersion(info.imageVersion));
       setGeneratedUtmCampaign(normalizeUtmCampaign(info.utmCampaign));
     },
     [markGenerated],
@@ -150,6 +157,8 @@ export default function App() {
   const isAppendSlugPending = !!campaign && generatedAppendSlug !== null && generatedAppendSlug !== appendSlugToImage;
   const isImageNamePending =
     !!campaign && generatedImageName !== null && generatedImageName !== normalizeImageName(imageName);
+  const isImageVersionPending =
+    !!campaign && generatedImageVersion !== null && generatedImageVersion !== normalizeImageVersion(imageVersion);
   const isUtmCampaignPending =
     !!campaign && generatedUtmCampaign !== null && generatedUtmCampaign !== utmCampaignOverride;
 
@@ -170,6 +179,7 @@ export default function App() {
     effectiveCampaignName: customDate.effectiveCampaignName,
     appendSlugToImage,
     imageName,
+    imageVersion,
     utmCampaign: utmCampaignOverride,
     onGenerated: handleGenerated,
   });
@@ -212,6 +222,9 @@ export default function App() {
             imageName={imageName}
             isImageNamePending={isImageNamePending}
             onSetImageName={setImageName}
+            imageVersion={imageVersion}
+            isImageVersionPending={isImageVersionPending}
+            onSetImageVersion={setImageVersion}
             utmCampaign={utmCampaign}
             adventUtmCampaign={adventUtmCampaign}
             isUtmCampaignPending={isUtmCampaignPending}
