@@ -2021,6 +2021,16 @@
   color: $grey-dark;
 }
 
+// Final image URL (name + slug + version), full width under the checkbox.
+.imageUrlPreview {
+  margin: 2px 0 0;
+  font-family: monospace;
+  font-size: 11px;
+  color: $grey-dark;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
 // SweetAlert2 dialogs and toasts are appended to <body>, under the full-screen overlay (z-index 2137420).
 // Without this, e.g. the "No Date Found" confirm in Generate All is invisible and generation hangs.
 :global(.swal2-container) {

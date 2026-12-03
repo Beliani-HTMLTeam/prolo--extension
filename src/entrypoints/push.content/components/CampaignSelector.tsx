@@ -6,16 +6,13 @@ import {
   TAB_WEEK_RANGE_DAYS,
   type TabFilter,
 } from '../helpers/campaignTabs';
-import { type CustomDateProps, formatIsoDate } from '../helpers/customDate';
+import { type CustomDateProps } from '../helpers/customDate';
 import {
   generateImageUrl,
   generateImageVersion,
   generateLpPath,
   getDefaultImageName,
   getUtmCampaign,
-  normalizeImageName,
-  normalizeImageVersion,
-  normalizeUtmCampaign,
   parseCampaignName,
 } from '../helpers/slugMapper';
 import styles from '../push.module.scss';
@@ -84,13 +81,8 @@ export const CampaignSelector = memo(
       };
     }, [sourceName, appendSlugToImage, imageName, imageVersion]);
 
-    const isImageNameActive = !!normalizeImageName(imageName);
-    const isImageVersionActive = !!normalizeImageVersion(imageVersion);
-
     // utm_campaign doesn't depend on the date, so it follows the real tab name.
     const defaultUtmCampaign = useMemo(() => (campaignName ? getUtmCampaign(campaignName) : ''), [campaignName]);
-    const isUtmCampaignActive = !!normalizeUtmCampaign(utmCampaign);
-    const shownUtmCampaign = normalizeUtmCampaign(utmCampaign) || defaultUtmCampaign;
 
     const [tabFilter, setTabFilter] = useState<TabFilter>('week');
     const [tabSearch, setTabSearch] = useState('');
@@ -127,7 +119,14 @@ export const CampaignSelector = memo(
       </option>
     );
 
-    const exampleImageName = `pl${normalizeImageName(imageName) || meta?.defaultImageName || 'YYYYMMDDpush'}.png`;
+    // One notice for every override that differs from the generated campaign.
+    const pendingChanges = [
+      isAppendSlugPending && 'append slug',
+      isImageNamePending && 'image name',
+      isImageVersionPending && 'image version',
+      isUtmCampaignPending && 'UTM campaign',
+      isCustomDatePending && 'date',
+    ].filter(Boolean);
 
     return (
       <div className={styles.fieldGroup}>
@@ -207,22 +206,7 @@ export const CampaignSelector = memo(
           </div>
         )}
 
-        {onSetAppendSlugToImage && (
-          <label className={styles.appendSlugRow}>
-            <input
-              type="checkbox"
-              checked={appendSlugToImage}
-              onChange={e => onSetAppendSlugToImage(e.target.checked)}
-              disabled={isBusy}
-            />
-            <span>Append slug to image name</span>
-            <span className={styles.appendSlugHint}>e.g. {exampleImageName}</span>
-          </label>
-        )}
-        {isAppendSlugPending && (
-          <div className={styles.dateWarning}>Image name option changed — click "Generate All" to apply it.</div>
-        )}
-
+        {/* Overrides: the input shows the value in use, the placeholder the default from the campaign name. */}
         {campaignName && onSetImageName && (
           <div className={styles.customDateRow}>
             <label className={styles.customDateLabel} htmlFor="push-image-name">
@@ -250,9 +234,6 @@ export const CampaignSelector = memo(
               </button>
             )}
           </div>
-        )}
-        {isImageNamePending && (
-          <div className={styles.dateWarning}>Image name changed — click "Generate All" to apply it.</div>
         )}
 
         {campaignName && onSetImageVersion && (
@@ -292,9 +273,21 @@ export const CampaignSelector = memo(
             )}
           </div>
         )}
-        {isImageVersionPending && (
-          <div className={styles.dateWarning}>Image version changed — click "Generate All" to apply it.</div>
+
+        {campaignName && onSetAppendSlugToImage && (
+          <label className={styles.appendSlugRow}>
+            <input
+              type="checkbox"
+              checked={appendSlugToImage}
+              onChange={e => onSetAppendSlugToImage(e.target.checked)}
+              disabled={isBusy}
+            />
+            <span>Append slug to image name</span>
+          </label>
         )}
+
+        {/* The only place the final image URL is shown: name + slug + version combined. */}
+        {meta && <div className={styles.imageUrlPreview}>{meta.imageUrl}</div>}
 
         {campaignName && onSetUtmCampaign && (
           <div className={styles.customDateRow}>
@@ -335,9 +328,6 @@ export const CampaignSelector = memo(
             )}
           </div>
         )}
-        {isUtmCampaignPending && (
-          <div className={styles.dateWarning}>UTM campaign changed — click "Generate All" to apply it.</div>
-        )}
 
         {showDateField && (
           <div className={styles.customDateRow}>
@@ -367,37 +357,21 @@ export const CampaignSelector = memo(
         )}
 
         {customDateError && <div className={styles.dateWarning}>{customDateError}</div>}
-        {isCustomDatePending && (
-          <div className={styles.dateWarning}>Date changed — click "Generate All" to apply it.</div>
+        {pendingChanges.length > 0 && (
+          <div className={styles.dateWarning}>
+            Changed: {pendingChanges.join(', ')} — click "Generate All" to apply.
+          </div>
         )}
 
         {/* The "no date in name" warning is irrelevant once a custom date is in use. */}
         {dateWarning && !isCustomDateActive && <div className={styles.dateWarning}>{dateWarning}</div>}
 
+        {/* Only what has no field of its own: the date (when not overridden) and the LP path. */}
         {meta && (
           <div className={styles.metaRowInfo}>
-            <span>
-              Date: {meta.parsed.date}
-              {isCustomDateActive && (
-                <span className={styles.customDateBadge} title={`Overridden: ${formatIsoDate(customDate)}`}>
-                  custom
-                </span>
-              )}
-            </span>
-            <span>
-              Version: {normalizeImageVersion(imageVersion) || meta.parsed.version}
-              {isImageVersionActive && <span className={styles.customDateBadge}>custom</span>}
-            </span>
+            {!isCustomDateActive && <span>Date: {meta.parsed.date}</span>}
             <span>LP Path: {meta.lpPath}</span>
-            <span className={styles.metaWide}>
-              Image: {meta.imageUrl}
-              {isImageNameActive && <span className={styles.customDateBadge}>custom</span>}
-            </span>
-            <span className={styles.metaWide}>
-              UTM campaign: {shownUtmCampaign}
-              {isUtmCampaignActive && <span className={styles.customDateBadge}>custom</span>}
-            </span>
-            {!meta.parsed.hasDate && <span>No date in name</span>}
+            {!meta.parsed.hasDate && !dateWarning && <span>No date in name</span>}
           </div>
         )}
         {isLoadingTranslations && <div className={styles.loadingIndicator}>Loading translations...</div>}
