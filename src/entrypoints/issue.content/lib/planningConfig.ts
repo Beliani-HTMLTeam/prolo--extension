@@ -51,6 +51,7 @@ export const USERNAME_ID_MAP: Record<string, string> = {
 export const SLUG_ID_MAP: Record<string, string> = {
   CHDE: '1',
   CHFR: '1',
+  CHIT: '1', // LP only (no newsletter): italian language of the CH LP
   UK: '2',
   DE: '3',
   FR: '7',

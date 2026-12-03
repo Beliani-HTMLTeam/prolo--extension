@@ -3,6 +3,7 @@ import { config } from '@/config/prolo';
 export const SELLER_TO_SLUG = {
   "CHDE": "Beliani",
   "CHFR": "Beliani",
+  "CHIT": "Beliani",
   "AT": "Beliani AT",
   "BENL": "Beliani BE",
   "BEFR": "Beliani BE",
@@ -29,6 +30,7 @@ export const SELLER_TO_SLUG = {
 export const LANG_TO_SLUG = {
   "CHDE": "german",
   "CHFR": "french",
+  "CHIT": "italian",
   "AT": "germanDE",
   "BENL": "dutch",
   "BEFR": "french",

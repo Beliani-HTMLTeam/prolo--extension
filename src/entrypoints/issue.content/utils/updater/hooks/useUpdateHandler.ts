@@ -12,8 +12,9 @@ import {
 } from '@/entrypoints/issue.content/api/shopContentService';
 
 // Shops that only have landing pages (no newsletters). They never get a subject line
-// update and must never pick up an NSLT ID from their LP (it would point to another shop's newsletter).
-export const SLUGS_WITHOUT_NEWSLETTER = new Set(['HR', 'SI']);
+// update and must never pick up an NSLT ID from their LP (it would point to another shop's newsletter;
+// for CHIT that is CHDE's newsletter, whose subject would get overwritten with the Italian one).
+export const SLUGS_WITHOUT_NEWSLETTER = new Set(['HR', 'SI', 'CHIT']);
 export const hasNoNewsletter = (slug: string) => SLUGS_WITHOUT_NEWSLETTER.has(slug.toUpperCase());
 
 export interface UpdateRunSummary {

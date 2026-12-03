@@ -34,6 +34,7 @@ Everything under `src/entrypoints/*.content/` is a **separate WXT content script
 | `cgb-banners.content` | `shop_banners.php*` | Banner upload buttons/UI |
 | `news_email.content` | `news_email.php*` | Newsletter email tooling |
 | `push.content` | `push_notifications.php` | Push notification tooling |
+| `newsletter_planning.content` | `/react/reports_page/newsletter_planning*` | Planning tool (packs grouped by newsletter family and named after the CHDE newsletter, date always 07:00, START arms in one go only when the QA sheet issue of that date has the newsletter ticked in "Newsletter Testing approved", else one confirm per pack; remove old rows) via the page's `/api/newsletterPlanning/*` JSON API — successor of the old `spam_plan.php` scripts |
 | `purge.content` / `purge_date.content` | `purge.php*` / `<all_urls>` | Cache purge helpers |
 | `saved_details.content` | `saved_details.php*` | Download/fetch saved product details |
 | `paste_button.content` | `news_email.php*`, `shop_content.php*` (`world: "MAIN"`) | Injects a paste-helper button into page (MAIN world, not isolated) |

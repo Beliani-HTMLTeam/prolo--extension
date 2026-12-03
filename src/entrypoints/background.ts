@@ -3,7 +3,9 @@ import { registerBannerQueue } from '@/background/bannerQueue';
 import { createMessageRouter } from '@/background/messageRouter';
 
 export default defineBackground(() => {
-  initUpdateChecker();
+  // setTimeout(() => {
+  //   initUpdateChecker();
+  // }, 50);
 
   browser.action.onClicked.addListener(tab => {
     console.log('Extension icon clicked');
