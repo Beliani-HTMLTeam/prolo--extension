@@ -382,9 +382,10 @@ export default function App() {
           title: cancelled ? `${label}: stopped` : `${label}: done`,
           text: `${ok} ok${failed ? `, ${failed} failed` : ''}${skipped ? `, ${skipped} skipped` : ''}${
             cancelled ? `, ${notDone} not done` : ''
-          }.${reload ? ' Reloading the page…' : ''}`,
-          timer: failed || cancelled ? undefined : reload ? 1200 : 2000,
-          showConfirmButton: Boolean(failed || cancelled),
+          }.${reload ? (skipped ? ' The page reloads after OK.' : ' Reloading the page…') : ''}`,
+          // Skipped packs: keep the summary until OK so the count isn't missed before the reload.
+          timer: failed || cancelled || skipped ? undefined : reload ? 1200 : 2000,
+          showConfirmButton: Boolean(failed || cancelled || skipped),
           didOpen: swalOnTop,
         }).then(() => {
           if (reload) location.reload();
@@ -481,14 +482,16 @@ export default function App() {
     const intro = unverified.size
       ? `<p><b>${unverified.size}</b> of ${rowsToArm.length} packs are not confirmed for their date — you will confirm each of them in its own popup.</p>`
       : `<p>All <b>${rowsToArm.length}</b> packs match the approved newsletter of their date and are armed in one go.</p>`;
+    const reloadNote = reloadAfterSet ? '<p>The page reloads when done.</p>' : '';
     const ok = await confirmDialog(
       'START sending?',
-      `${intro}${listHtml(lines)}`,
+      `${intro}${listHtml(lines)}${reloadNote}`,
       unverified.size ? 'Continue' : 'START',
       true,
     );
     if (!ok) return;
     await runBatch('Start', rowsToArm, r => setFinished(r.id, false), {
+      reloadOnSuccess: reloadAfterSet,
       confirmEach: async (r, index) => {
         if (!unverified.has(r.id)) return 'arm';
         const shop = families.get(r.spam_id)?.shop;
@@ -603,7 +606,7 @@ export default function App() {
               onChange={e => setReloadAfterSet(e.target.checked)}
               disabled={busy}
             />
-            Reload the page after setting dates
+            Reload the page after Set date / START
           </label>
 
           {checking && <p className={styles.summary}>Checking the QA sheet and the approved checklists…</p>}

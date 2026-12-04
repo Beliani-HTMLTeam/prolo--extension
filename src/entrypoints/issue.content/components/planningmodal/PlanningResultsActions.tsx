@@ -36,7 +36,7 @@ export const PlanningResultsActions = ({
             isPrimary={false}
             onClick={() => {
               window.open(
-                `${window.location.origin}${config.paths.spamPlan}`,
+                `${window.location.origin}${config.paths.newsletterPlanning}`,
                 '_blank',
               );
             }}

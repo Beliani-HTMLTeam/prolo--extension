@@ -20,6 +20,7 @@ export const config = {
     newsEmail: '/news_email.php',
     shopContent: '/shop_content.php',
     spamPlan: '/spam_plan.php',
+    newsletterPlanning: '/react/reports_page/newsletter_planning/',
     issueLogList: '/api/issueLog/list/',
   },
 };
