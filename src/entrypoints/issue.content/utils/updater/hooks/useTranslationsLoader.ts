@@ -17,6 +17,7 @@ export const useTranslationsLoader = ({ issueId, rows, isSundayNewsletter = fals
   const [error, setError] = useState<string | null>(null);
   const [globalLP, setGlobalLP] = useState('');
   const [deactivateDate, setDeactivateDate] = useState<Date | null>(null);
+  const [newsletterDate, setNewsletterDate] = useState<Date | null>(null);
   const [isRefreshed, setIsRefreshed] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const refreshInProgressRef = useRef(false);
@@ -69,14 +70,15 @@ export const useTranslationsLoader = ({ issueId, rows, isSundayNewsletter = fals
         }
 
         setDeactivateDate(calculatedDate);
+        setNewsletterDate(lpResult.date);
 
         const availableSlugsSet = new Set(rows.map(row => row.shop));
 
         const filteredTranslations: LineTitleTranslations = {
           subjectLine: rawTranslations.subjectLine
             ? Object.entries(rawTranslations.subjectLine)
-                // HR / SI have no newsletters -> no subject line to update (page title only)
-                .filter(([slug]) => availableSlugsSet.has(slug) && !hasNoNewsletter(slug))
+                // SI / CHIT (and HR before 27.12.2026) have no newsletters -> no subject line to update (page title only)
+                .filter(([slug]) => availableSlugsSet.has(slug) && !hasNoNewsletter(slug, lpResult.date))
                 .reduce(
                   (acc, [slug, content]) => ({
                     ...acc,
@@ -125,6 +127,7 @@ export const useTranslationsLoader = ({ issueId, rows, isSundayNewsletter = fals
     globalLP,
     setGlobalLP,
     deactivateDate,
+    newsletterDate,
     retry,
     isRefreshed,
     isRefreshing,

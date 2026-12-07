@@ -59,6 +59,7 @@ const UpdaterModal = ({ rows, issueId, newsletterIds, landingPageIds, onClose }:
     error,
     globalLP: initialGlobalLP,
     deactivateDate,
+    newsletterDate,
     retry,
     isRefreshed,
     isRefreshing,
@@ -163,6 +164,7 @@ const UpdaterModal = ({ rows, issueId, newsletterIds, landingPageIds, onClose }:
     newsletterIds,
     landingPageIds,
     onClearSelections: handleClearAll,
+    newsletterDate,
   });
 
   useEffect(() => {
@@ -355,9 +357,9 @@ const UpdaterModal = ({ rows, issueId, newsletterIds, landingPageIds, onClose }:
   const handleUpdateAllSL = () => {
     if (!translations?.subjectLine) return;
 
-    // skip shops without newsletters (HR/SI); missing translations keep the current subject in the update
+    // skip shops without newsletters (SI/CHIT, HR before 27.12.2026); missing translations keep the current subject
     const allSLItems: UpdaterSelectedItem[] = Object.entries(translations.subjectLine)
-      .filter(([slug]) => !hasNoNewsletter(slug))
+      .filter(([slug]) => !hasNoNewsletter(slug, newsletterDate))
       .map(([slug, content]) => ({ slug, type: 'subjectLine', content }));
 
     handleUpdateSelected(allSLItems);

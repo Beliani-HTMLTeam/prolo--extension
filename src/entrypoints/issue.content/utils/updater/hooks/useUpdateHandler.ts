@@ -11,11 +11,9 @@ import {
   fetchNsltIdFromLandingPage,
 } from '@/entrypoints/issue.content/api/shopContentService';
 
-// Shops that only have landing pages (no newsletters). They never get a subject line
-// update and must never pick up an NSLT ID from their LP (it would point to another shop's newsletter;
-// for CHIT that is CHDE's newsletter, whose subject would get overwritten with the Italian one).
-export const SLUGS_WITHOUT_NEWSLETTER = new Set(['HR', 'SI', 'CHIT']);
-export const hasNoNewsletter = (slug: string) => SLUGS_WITHOUT_NEWSLETTER.has(slug.toUpperCase());
+import { hasNoNewsletter } from '../newsletterAvailability';
+
+export { hasNoNewsletter, SLUGS_WITHOUT_NEWSLETTER } from '../newsletterAvailability';
 
 export interface UpdateRunSummary {
   /** false when nothing was sent (no items / no valid updates) */
@@ -49,6 +47,8 @@ interface UseUpdateHandlerProps {
   newsletterIds?: Record<string, { aId?: string; bId?: string }>;
   landingPageIds?: Record<string, { aId?: string; bId?: string }>;
   onClearSelections?: () => void;
+  /** newsletter date from the spreadsheet tab name, decides if HR has a newsletter yet */
+  newsletterDate?: Date | null;
 }
 
 export const TRANSLATION_NOT_FOUND = 'TRANSLATION NOT FOUND';
@@ -69,6 +69,7 @@ const enrichMissingNsltIds = async (
     }
   >,
   existingNewsletterIds: Record<string, { aId?: string; bId?: string }> = {},
+  newsletterDate?: Date | null,
 ): Promise<Record<string, { aId?: string; bId?: string }>> => {
   const enrichedIds: Record<string, { aId?: string; bId?: string }> = {};
 
@@ -78,7 +79,7 @@ const enrichMissingNsltIds = async (
   }
 
   for (const [slug, update] of Object.entries(updatesBySlug)) {
-    if (hasNoNewsletter(slug)) continue;
+    if (hasNoNewsletter(slug, newsletterDate)) continue;
 
     const existingNsltData = enrichedIds[slug] || {};
 
@@ -125,6 +126,7 @@ export const useUpdateHandler = ({
   newsletterIds,
   landingPageIds,
   onClearSelections,
+  newsletterDate,
 }: UseUpdateHandlerProps) => {
   const [updateProgress, setUpdateProgress] = useState({ completed: 0, total: 0 });
   const [updateResults, setUpdateResults] = useState<UpdateResult[]>([]);
@@ -189,13 +191,14 @@ export const useUpdateHandler = ({
         }
 
         if (item.type === 'subjectLine') {
+          if (hasNoNewsletter(item.slug, newsletterDate)) return;
           updatesBySlug[item.slug].subjectLine = item.content;
         } else if (item.type === 'pageTitle') {
           updatesBySlug[item.slug].pageTitle = item.content;
         }
       });
 
-      const enrichedNewsletterIds = await enrichMissingNsltIds(updatesBySlug, newsletterIds);
+      const enrichedNewsletterIds = await enrichMissingNsltIds(updatesBySlug, newsletterIds, newsletterDate);
 
       Object.values(updatesBySlug).forEach(update => {
         const nsltData = enrichedNewsletterIds?.[update.slug] || newsletterIds?.[update.slug];
@@ -283,7 +286,7 @@ export const useUpdateHandler = ({
   if (update.pageTitle !== undefined) record.pageTitle = trimAllLineBreaks(update.pageTitle);
   formattedUpdates.push(record);
 } else {
-  // No NSLT ID exists (e.g. HR/SI have no newsletters) - still allow page title update.
+  // No NSLT ID exists (e.g. SI, or HR before its first newsletter) - still allow page title update.
   // In an A/B test the LP exists in both groups, so update LP A and LP B.
   const record: FormattedUpdateRecord = {
     slug: update.slug,
@@ -587,7 +590,7 @@ export const useUpdateHandler = ({
     if (translations.subjectLine) {
       Object.entries(translations.subjectLine).forEach(([slug, content]) => {
         // "TRANSLATION NOT FOUND" stays in: the update keeps the current subject and still sets dates/LP
-        if (hasNoNewsletter(slug)) return;
+        if (hasNoNewsletter(slug, newsletterDate)) return;
         allItems.push({
           slug,
           type: 'subjectLine',
