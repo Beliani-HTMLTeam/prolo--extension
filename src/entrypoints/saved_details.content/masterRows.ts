@@ -14,6 +14,6 @@ export const pickOwnProductRow = (
   matchesSeller: (row: ProductRaw) => boolean,
 ): ProductRaw | undefined => {
   const own = rows.filter(row => matchesSeller(row) && belongsToMaster(productMasterSa(row), masterId));
-  
+
   return own.find(row => row.data?.inactive !== '1') ?? own[0];
 };

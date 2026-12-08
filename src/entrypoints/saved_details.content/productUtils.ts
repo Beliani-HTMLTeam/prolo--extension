@@ -1,15 +1,4 @@
-import type { FilteredProduct, ProductRaw, SaId } from './types';
-
-export function getAllSAId(): SaId[] {
-  const nodes = document.querySelectorAll("tr[id^='row-']");
-  if (!nodes.length) {
-    throw new Error('SA Nodes not found.');
-  }
-
-  return [...nodes].map(item => ({
-    main_id: item.getAttribute('id')!.split('-')[1],
-  }));
-}
+import type { FilteredProduct, ProductRaw } from './types';
 
 export function downloadJSON({ data, name }: { data: unknown; name: string }): void {
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -22,24 +11,6 @@ export function downloadJSON({ data, name }: { data: unknown; name: string }): v
   a.remove();
 
   URL.revokeObjectURL(urlBlob);
-}
-
-export function isActive(products: ProductRaw[]): {
-  isInactiveProducts: boolean;
-  inActiveProducts: ProductRaw[];
-} {
-  const inActiveProducts: ProductRaw[] = [];
-
-  for (const product of products) {
-    if (product.data?.inactive === '1') {
-      inActiveProducts.push(product);
-    }
-  }
-
-  return {
-    isInactiveProducts: inActiveProducts.length > 0,
-    inActiveProducts,
-  };
 }
 
 export class ProductListFilter {
@@ -88,8 +59,7 @@ export class ProductListFilter {
           master_sa: savedParams.master_sa,
           username: savedParams.username,
           ShopPrice: savedParams.ShopPrice,
-          ShopHPrice:
-            savedParams.username !== 'Beliani PL' ? savedParams.ShopHPrice : null,
+          ShopHPrice: savedParams.username !== 'Beliani PL' ? savedParams.ShopHPrice : null,
         },
         data: {
           id: data.id,

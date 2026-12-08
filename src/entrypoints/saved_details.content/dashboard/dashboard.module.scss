@@ -1,0 +1,812 @@
+@use 'sass:color';
+@use '@/assets/styles/variables' as *;
+
+// saved_details.php is an old PHP page with global table / input / link styles: everything here is explicit.
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  font-family: $font-family;
+  font-size: 12px;
+  line-height: 1.45;
+  color: $dawn-grey;
+  -webkit-font-smoothing: antialiased;
+
+  // the page sets `td { font-family: verdana }` and `input, select { font-family: Arial }` directly on the
+  // elements, which beats inheritance: every element here takes the font from .root instead
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+// ---------- header ----------
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  background: $soft-peach;
+}
+
+.headerTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: $dawn-grey;
+  }
+}
+
+.subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: $grey-dark;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: color.adjust($status-missing, $lightness: 38%);
+  color: color.adjust($status-missing, $lightness: -15%);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: $pure-white;
+  border: 1px solid $status-missing;
+  color: color.adjust($status-missing, $lightness: -15%);
+  font-weight: 500;
+}
+
+.statStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  background: $pure-white;
+  border: 1px solid $grey-border-dark;
+  border-radius: 8px;
+
+  > * + * {
+    border-left: 1px solid $grey-border;
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 14px;
+  min-width: 90px;
+
+  strong {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: $grey-text;
+  }
+}
+
+.statOk strong {
+  color: $status-done;
+}
+
+.statFail strong {
+  color: $status-missing;
+}
+
+.statWarn strong {
+  color: $status-pending;
+}
+
+// ---------- settings popover ----------
+
+.popoverRoot {
+  position: relative;
+  display: inline-flex;
+}
+
+.popoverPanel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 260px;
+  padding: 12px;
+  background: $pure-white;
+  border: 1.5px solid $grey-border-dark;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  select {
+    padding: 4px 6px;
+    border: 1px solid $grey-border-dark;
+    border-radius: 6px;
+    background: $pure-white;
+    font-size: 12px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 11px;
+    color: $grey-dark;
+  }
+}
+
+// ---------- layout ----------
+
+.body {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.main {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.side {
+  flex: 0 0 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: $pure-white;
+  border: 1px solid $grey-border-dark;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.cardGrow {
+  flex: 1;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid $grey-border;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: $dawn-grey;
+  }
+}
+
+.cardHeaderMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: $dawn-grey;
+
+  .muted {
+    font-weight: 400;
+  }
+}
+
+.percent {
+  min-width: 36px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: $grey-dark;
+}
+
+.cardBody {
+  padding: 12px 14px;
+}
+
+// .root prefix: beats the page's element rules (`div`, `table td`) whatever their order
+.root .empty {
+  padding: 18px 14px;
+  color: $grey-text;
+  text-align: center;
+}
+
+.count {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: $grey-border;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.countFail {
+  background: color.adjust($status-missing, $lightness: 35%);
+  color: color.adjust($status-missing, $lightness: -15%);
+}
+
+.countWarn {
+  background: color.adjust($status-pending, $lightness: 35%);
+  color: color.adjust($status-pending, $lightness: -20%);
+}
+
+// ---------- progress + live feed ----------
+
+.progressTrack {
+  height: 8px;
+  border-radius: 4px;
+  background: $grey-lighter;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 4px;
+  background: $happy-red;
+  transition: width 0.2s ease;
+}
+
+.progressDone {
+  background: $status-done;
+}
+
+.progressText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: $grey-dark;
+
+  b {
+    color: $dawn-grey;
+  }
+}
+
+.log {
+  max-height: 260px;
+  margin: 0;
+  padding: 0 0 6px;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid $grey-border;
+}
+
+.logItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 14px;
+  font-size: 11px;
+  line-height: 1.5;
+
+  svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+}
+
+.tone-ok svg {
+  color: $status-done;
+}
+
+.tone-retry svg {
+  color: $status-pending;
+}
+
+.tone-fail {
+  color: color.adjust($status-missing, $lightness: -15%);
+}
+
+.tone-info {
+  color: $grey-dark;
+}
+
+.logTime {
+  flex: 0 0 auto;
+  color: $grey-text;
+  font-variant-numeric: tabular-nums;
+}
+
+// ---------- table toolbar ----------
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid $grey-border;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 280px;
+  padding: 6px 10px;
+  border: 1px solid $grey-border-dark;
+  border-radius: 6px;
+  background: $pure-white;
+  color: $grey-text;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 12px;
+    color: $dawn-grey;
+    box-shadow: none;
+  }
+
+  &:focus-within {
+    border-color: $happy-red;
+    box-shadow: 0 0 0 2px rgba(255, 45, 14, 0.1);
+  }
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 6px;
+  background: $grey-border;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: $grey-dark;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    color: $dawn-grey;
+    background: rgba(255, 255, 255, 0.5);
+  }
+}
+
+.tabActive {
+  background: $pure-white !important;
+  color: $dawn-grey;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: $grey-dark;
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: $grey-dark;
+  font-size: 11px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $soft-peach;
+    color: $happy-red;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ---------- product table ----------
+
+.tableScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: $pure-white;
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 6px 10px;
+    border: none;
+    border-bottom: 1px solid $grey-border;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 12px;
+    background: transparent;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: $grey-lightest;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: $grey-text;
+    white-space: nowrap;
+  }
+}
+
+.row {
+  cursor: pointer;
+
+  &:hover td {
+    background: $grey-surface;
+  }
+}
+
+.rowExpanded td {
+  background: $grey-surface;
+  border-bottom-color: transparent;
+}
+
+.num {
+  color: $grey-text;
+  font-variant-numeric: tabular-nums;
+  width: 32px;
+}
+
+.thumb {
+  position: relative;
+  width: 72px;
+  height: 54px;
+  border-radius: 6px;
+  background: $grey-lighter;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $grey-text;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: $pure-white;
+    transition: opacity 0.15s ease;
+  }
+
+  .thumbAlt {
+    opacity: 0;
+    object-fit: cover;
+  }
+
+  &:hover .thumbAlt {
+    opacity: 1;
+  }
+}
+
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
+.cellActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copyInline {
+  margin-left: 0 !important;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+.muted {
+  color: $grey-text;
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: $grey-lighter;
+  color: $grey-dark;
+}
+
+.chip-ok {
+  background: $status-corrective-bg;
+  color: color.adjust($status-done, $lightness: -15%);
+}
+
+.chip-failed {
+  background: color.adjust($status-missing, $lightness: 38%);
+  color: color.adjust($status-missing, $lightness: -15%);
+}
+
+.chip-incomplete,
+.chip-inactive {
+  background: color.adjust($status-pending, $lightness: 40%);
+  color: color.adjust($status-pending, $lightness: -20%);
+}
+
+.chip-loading {
+  background: $soft-peach;
+  color: $happy-red;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.countryChip {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  background: color.adjust($status-pending, $lightness: 40%);
+  color: color.adjust($status-pending, $lightness: -20%);
+}
+
+.countryChipMuted {
+  background: $grey-lighter;
+  color: $grey-text;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: $grey-dark;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $soft-peach;
+    color: $happy-red;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ---------- expanded sellers ----------
+
+.detailCell {
+  padding: 0 10px 12px 52px !important;
+  background: $grey-surface !important;
+  cursor: default;
+}
+
+.sellerTable {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  background: $pure-white;
+  border: 1px solid $grey-border;
+  border-radius: 8px;
+  overflow: hidden;
+
+  th,
+  td {
+    padding: 4px 10px;
+    border: none;
+    border-bottom: 1px solid $grey-lighter;
+    font-size: 11px;
+    text-align: left;
+    background: transparent;
+  }
+
+  th {
+    position: static;
+    background: $grey-lightest;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.sellerOther td {
+  color: $grey-text;
+}
+
+.skippedNote {
+  margin-top: 6px;
+  font-size: 11px;
+  color: $grey-text;
+}
+
+// ---------- side lists ----------
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid $grey-lighter;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.listItemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.failLine {
+  display: flex;
+  gap: 6px;
+  font-size: 11px;
+  color: $grey-dark;
+
+  b {
+    font-weight: 600;
+    color: $dawn-grey;
+  }
+}
+
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: $grey-dark;
+  cursor: pointer;
+
+  input {
+    margin: 0;
+  }
+}

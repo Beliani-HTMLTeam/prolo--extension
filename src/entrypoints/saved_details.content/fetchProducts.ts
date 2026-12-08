@@ -1,104 +1,40 @@
+import { startFetchRun } from './engine/fetchSaList';
 import type { ProductRaw, SaId } from './types';
 
-const apiRoutes = {
-  getProductName: (masterId: string) =>
-    `${window.location.origin}/api/condensedSA/get/?id=${masterId}&block=article_name`,
-  getShopDescription: (masterId: string) =>
-    `${window.location.origin}/api/condensedSA/get/?id=${masterId}&block=ShopDesription`,
-  getSlavesForMasterId: (masterId: string) =>
-    `${window.location.origin}/api/condensedList/getList?saved_id=${masterId}`,
-  getPrice: (slaveId: string) =>
-    `${window.location.origin}/api/condensedSA/getSlave/?id=${slaveId}&block=saved_params`,
-  getShopAliases: (masterId: string) =>
-    `${window.location.origin}/api/condensedSA/get/?id=${masterId}&block=ShopSAAlias`,
-  getPriceAndIsActive: (slaveId: string) =>
-    `${window.location.origin}/api/condensedSA/getSlave/?id=${slaveId}&block=buttons`,
-};
-
-async function parseResponse<T>(
-  responses: PromiseSettledResult<Response>[],
-  cbs: ((json: any) => T) | Array<(json: any) => T>,
-): Promise<T[]> {
-  const out: T[] = [];
-
-  for (let i = 0; i < responses.length; i++) {
-    const response = responses[i];
-    if (response.status !== 'fulfilled') {
-      console.log('Rejected response');
-      continue;
-    }
-    if (!response.value.ok) {
-      console.log('Response not ok while parsing.');
-      continue;
-    }
-    const json = await response.value.json();
-    const cb = Array.isArray(cbs) ? cbs[i] : cbs;
-    out.push(cb(json));
-  }
-
-  return out;
-}
-
-async function parseResponsePrices(
-  slaveResponses: PromiseSettledResult<Response>[],
-): Promise<any[]> {
-  const jsonData: any[] = [];
-
-  for (const slaveResponse of slaveResponses) {
-    if (slaveResponse.status === 'fulfilled') {
-      if (slaveResponse.value.ok) {
-        const responseJson = await slaveResponse.value.json();
-        jsonData.push(responseJson.sa);
-      } else {
-        jsonData.push(slaveResponse.value);
-      }
-    } else {
-      jsonData.push(slaveResponse.reason);
-    }
-  }
-
-  return jsonData;
-}
-
-async function getProductData(product: SaId): Promise<ProductRaw[]> {
-  const { getProductName, getSlavesForMasterId, getShopDescription, getPriceAndIsActive } =
-    apiRoutes;
-
-  const [name, slavesIds] = await parseResponse(
-    await Promise.allSettled([
-      fetch(getProductName(product.main_id)),
-      fetch(getSlavesForMasterId(product.main_id)),
-    ]),
-    [
-      (response: any) => response.sa.article_name,
-      (response: any) => response.saCollection.list,
-    ],
-  );
-
-  const shopDescription = await parseResponse(
-    await Promise.allSettled([fetch(getShopDescription(product.main_id))]),
-    (response: any) => response.sa,
-  );
-
-  const slavesPrices = await parseResponsePrices(
-    await Promise.allSettled(
-      (slavesIds as any[]).map((slave: { id: string }) =>
-        fetch(getPriceAndIsActive(slave.id)),
-      ),
-    ),
-  );
-
-  return slavesPrices.map(item => ({
-    ...item,
-    article_name: name,
-    shop_description: shopDescription[0],
-  }));
-}
-
+/**
+ * Simple wrapper over the fetch engine for callers that only need the rows (news_email timer).
+ * Rows come in SA list / slave list order. Only rows that really came back are returned, never
+ * placeholders; it throws when nothing came back at all, so callers can retry instead of caching
+ * an empty result.
+ */
 export async function fetchProducts(ids: SaId[]): Promise<ProductRaw[]> {
-  const idsResponse = await Promise.allSettled(ids.map(product => getProductData(product)));
+  const order = new Map<string, string[]>();
+  const rows = new Map<string, ProductRaw>();
+  const failed: string[] = [];
 
-  return idsResponse
-    .map(item => (item.status === 'fulfilled' ? item.value : []))
-    .flat();
+  const run = startFetchRun(
+    ids.map((id, index) => ({ masterId: id.main_id, index })),
+    {
+      onEvent: event => {
+        if (event.type === 'meta')
+          order.set(
+            event.masterId,
+            event.meta.slaves.map(slave => slave.id),
+          );
+        if (event.type === 'meta-failed') failed.push(`${event.masterId} (${event.kind})`);
+        if (event.type === 'slave' && event.result.ok)
+          rows.set(`${event.masterId}:${event.slave.id}`, event.result.value);
+      },
+    },
+  );
+
+  const outcome = await run.promise;
+  if (outcome === 'session-expired') throw new Error('Prologistics session expired: log in again.');
+  if (ids.length > 0 && failed.length === ids.length) {
+    throw new Error(`Could not load products: ${failed.join(', ')}`);
+  }
+
+  return ids.flatMap(({ main_id }) =>
+    (order.get(main_id) ?? []).flatMap(slaveId => rows.get(`${main_id}:${slaveId}`) ?? []),
+  );
 }

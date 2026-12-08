@@ -36,7 +36,7 @@ Everything under `src/entrypoints/*.content/` is a **separate WXT content script
 | `push.content` | `push_notifications.php` | Push notification tooling |
 | `newsletter_planning.content` | `/react/reports_page/newsletter_planning*` | Planning tool (packs grouped by newsletter family and named after the CHDE newsletter, date always 07:00, START arms in one go only when the QA sheet issue of that date has the newsletter ticked in "Newsletter Testing approved", else one confirm per pack; page reloads after a clean Set date / START; remove old rows) via the page's `/api/newsletterPlanning/*` JSON API — successor of the old `spam_plan.php` scripts |
 | `purge.content` / `purge_date.content` | `purge.php*` / `<all_urls>` | Cache purge helpers |
-| `saved_details.content` | `saved_details.php*` | Download/fetch saved product details |
+| `saved_details.content` | `saved_details.php*` | Products dashboard for the SA list (overlay): names load on open, sellers / prices / status only after "Fetch details"; fetch engine in `engine/` (one queue: concurrency + rate limit + global 429/5xx backoff, retry, typed results, our 21 shops only: `OUR_MARKETS` in `engine/sellers.ts` + master, same as the constructor's `allowedSellers`), state in `model.ts`, cache per list in `storage.local`; outputs `products.json` for the constructor. `fetchProducts` is reused by `news_email` |
 | `paste_button.content` | `news_email.php*`, `shop_content.php*` (`world: "MAIN"`) | Injects a paste-helper button into page (MAIN world, not isolated) |
 | `sidemenu.content` | `<all_urls>` on the domain | Side menu injected across all admin pages |
 | `updater.content` | whole domain | Background update checker (`checkForUpdate`) |
@@ -62,7 +62,7 @@ tracker scripts added at runtime (Google tag gateway `/sumj/`, Meta proxy `/<8>/
 never inserted, and the `/rum_collect.php` beacon is dropped. Shop facts: the mobile bundle shows only subscription
 overlays (always as a bottom sheet, in `#front_overlay`), general overlays desktop only.
 
-Root-level `src/entrypoints/index.content.tsx` is a boilerplate/example content script (placeholder React overlay) — treat as reference scaffolding, not a load-bearing feature. Product fetching lives only in `saved_details.content` (button on the SA details page); the popup no longer fetches products.
+Root-level `src/entrypoints/index.content.tsx` is a boilerplate/example content script (placeholder React overlay) — treat as reference scaffolding, not a load-bearing feature. Product fetching lives only in `saved_details.content` (Products dashboard on the SA details page); the popup no longer fetches products.
 
 ### Background service worker (`src/entrypoints/background.ts`)
 

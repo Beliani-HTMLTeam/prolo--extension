@@ -5,9 +5,17 @@ import clsx from 'clsx';
 
 interface CopyButtonProps {
   textToCopy: string;
+  label?: string;
+  title?: string;
+  className?: string;
 }
 
-export const CopyButton = ({ textToCopy }: CopyButtonProps) => {
+export const CopyButton = ({
+  textToCopy,
+  label = 'Copy ID',
+  title = 'Click to copy productID',
+  className,
+}: CopyButtonProps) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -26,12 +34,13 @@ export const CopyButton = ({ textToCopy }: CopyButtonProps) => {
 
   return (
     <button
-      className={clsx(styles.copyBtn, copied && styles.copied)}
+      type="button"
+      className={clsx(styles.copyBtn, copied && styles.copied, className)}
       onClick={handleCopy}
-      title="Click to copy productID"
+      title={title}
     >
-      <Icon icon={copied ? 'lucide:check' : 'lucide:copy'} width="12" height="12" />
-      {copied ? 'Copied!' : 'Copy ID'}
+      <Icon icon={copied ? 'mdi:check' : 'mdi:content-copy'} width="12" height="12" />
+      {copied ? 'Copied!' : label}
     </button>
   );
 };

@@ -34,12 +34,6 @@ export type FilteredProduct = {
   };
   id?: string;
   article_name?: string;
-  ShopSAAlias?: Record<
-    string,
-    { language: string; id: string | null; value?: string }
-  >;
-  shop_description?: Record<
-    string,
-    { language: string; id: string | null; title: string }
-  >;
+  ShopSAAlias?: Record<string, { language: string; id: string | null; value?: string }>;
+  shop_description?: Record<string, { language: string; id: string | null; title: string }>;
 };
