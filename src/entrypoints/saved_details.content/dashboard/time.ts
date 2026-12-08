@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-/** `75_000` → `1:15`, `3_725_000` → `1:02:05`. */
 export const formatDuration = (ms: number): string => {
   const total = Math.max(0, Math.round(ms / 1000));
   const hours = Math.floor(total / 3600);
@@ -18,7 +17,6 @@ export const relativeTime = (at: number, now: number): string => {
   return new Date(at).toLocaleString();
 };
 
-/** Current time, re-rendered every `intervalMs` (paused when `active` is false). */
 export const useNow = (intervalMs: number, active = true): number => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

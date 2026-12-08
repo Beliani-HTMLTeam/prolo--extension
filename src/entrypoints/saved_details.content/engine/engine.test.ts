@@ -57,7 +57,6 @@ describe('RequestQueue', () => {
       active--;
     };
 
-    // 0 and 1 start right away, the rest waits and is sorted by priority
     await Promise.all([5, 4, 3, 2, 1, 0].map(n => queue.run(n, task(n))));
     expect(maxActive).toBe(2);
     expect(order.slice(2)).toEqual([0, 1, 2, 3]);

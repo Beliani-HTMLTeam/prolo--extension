@@ -1,9 +1,6 @@
 import type { DashboardState } from './model';
 
-/** Last fetch result per SA list in browser.storage.local, plus the fetch settings. */
-
 const CACHE_PREFIX = 'productsDashboard:list:';
-// v3: defaults measured on prod (HTTP/2): ~160 req/s without errors at 128 in flight; older saved settings are not carried over
 const SETTINGS_KEY = 'productsDashboard:settings:v3';
 const MAX_CACHED_LISTS = 15;
 
@@ -22,7 +19,6 @@ export const DEFAULT_SETTINGS: FetchSettings = { concurrency: 128, ratePerSecond
 
 const sameIds = (a: string[], b: string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
 
-/** Only a cache of the same list with the same masters in the same order counts. */
 export async function loadCachedState(listKey: string, masterIds: string[]): Promise<DashboardState | null> {
   const key = CACHE_PREFIX + listKey;
   const stored = await browser.storage.local.get(key);

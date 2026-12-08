@@ -20,7 +20,6 @@ type FetchProgressProps = {
   running: RunMode | null;
   runStartedAt: number | null;
   lastRun: RunEnd | null;
-  /** A details run has finished at least once (else the bar shows the names). */
   hasDetails: boolean;
   log: LogEntry[];
 };
@@ -32,7 +31,6 @@ const FetchProgress = ({ progress, running, runStartedAt, lastRun, hasDetails, l
   const now = useNow(1000, busy);
   const namesView = running === 'names' || (!busy && !hasDetails);
 
-  // until every slave list is known, the master count is the honest measure
   const ratio = namesView
     ? mastersTotal
       ? namesDone / mastersTotal
@@ -45,7 +43,6 @@ const FetchProgress = ({ progress, running, runStartedAt, lastRun, hasDetails, l
   const finished = !busy && ratio >= 1 && failed === 0;
 
   const elapsedMs = busy && runStartedAt ? now - runStartedAt : (lastRun?.tookMs ?? null);
-  // estimate only once there is something to extrapolate from
   const etaMs = busy && elapsedMs !== null && ratio > 0.05 && ratio < 1 ? (elapsedMs * (1 - ratio)) / ratio : null;
 
   return (

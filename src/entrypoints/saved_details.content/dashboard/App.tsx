@@ -46,7 +46,6 @@ const ProductsDashboard = () => {
   const inactive = useMemo(() => selectInactive(state, fallbackName), [state]);
   const outputRows = useMemo(() => selectOutputRows(state), [state]);
 
-  // only the names load on their own (one request per product); details wait for "Fetch details"
   const autoStarted = useRef(false);
   useEffect(() => {
     if (!visible || !ready || autoStarted.current) return;

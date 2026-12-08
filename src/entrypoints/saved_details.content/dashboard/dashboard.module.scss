@@ -1,7 +1,6 @@
 @use 'sass:color';
 @use '@/assets/styles/variables' as *;
 
-// saved_details.php is an old PHP page with global table / input / link styles: everything here is explicit.
 .root {
   display: flex;
   flex-direction: column;
@@ -13,8 +12,6 @@
   color: $dawn-grey;
   -webkit-font-smoothing: antialiased;
 
-  // the page sets `td { font-family: verdana }` and `input, select { font-family: Arial }` directly on the
-  // elements, which beats inheritance: every element here takes the font from .root instead
   *,
   *::before,
   *::after {
@@ -27,8 +24,6 @@
     text-decoration: none;
   }
 }
-
-// ---------- header ----------
 
 .header {
   display: flex;
@@ -144,8 +139,6 @@
   color: $status-pending;
 }
 
-// ---------- settings popover ----------
-
 .popoverRoot {
   position: relative;
   display: inline-flex;
@@ -188,8 +181,6 @@
     color: $grey-dark;
   }
 }
-
-// ---------- layout ----------
 
 .body {
   flex: 1;
@@ -281,7 +272,6 @@
   padding: 12px 14px;
 }
 
-// .root prefix: beats the page's element rules (`div`, `table td`) whatever their order
 .root .empty {
   padding: 18px 14px;
   color: $grey-text;
@@ -308,8 +298,6 @@
   background: color.adjust($status-pending, $lightness: 35%);
   color: color.adjust($status-pending, $lightness: -20%);
 }
-
-// ---------- progress + live feed ----------
 
 .progressTrack {
   height: 8px;
@@ -387,8 +375,6 @@
   color: $grey-text;
   font-variant-numeric: tabular-nums;
 }
-
-// ---------- table toolbar ----------
 
 .toolbar {
   display: flex;
@@ -493,8 +479,6 @@
     cursor: not-allowed;
   }
 }
-
-// ---------- product table ----------
 
 .tableScroll {
   flex: 1;
@@ -705,8 +689,6 @@
   }
 }
 
-// ---------- expanded sellers ----------
-
 .detailCell {
   padding: 0 10px 12px 52px !important;
   background: $grey-surface !important;
@@ -751,8 +733,6 @@
   font-size: 11px;
   color: $grey-text;
 }
-
-// ---------- side lists ----------
 
 .list {
   display: flex;

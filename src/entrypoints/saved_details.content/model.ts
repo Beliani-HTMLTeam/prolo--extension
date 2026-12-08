@@ -5,8 +5,6 @@ import { belongsToMaster, productMasterSa } from './masterRows';
 import { ProductListFilter } from './productUtils';
 import type { FilteredProduct, ProductRaw } from './types';
 
-/** Dashboard state: pure reducer over engine events + selectors. Serialisable (cached in storage). */
-
 export type SlaveStatus = 'pending' | 'loading' | 'ok' | 'failed';
 
 export type RetryState = { attempt: number; maxRetries: number; message: string };
@@ -16,12 +14,10 @@ export type SlaveState = {
   seller: string;
   country: string;
   status: SlaveStatus;
-  /** The row exactly as it goes into products.json. */
   product?: FilteredProduct;
   inactive?: boolean;
   price?: string;
   oldPrice?: string;
-  /** false = an old slave of another master that getList also returns. */
   ownMaster?: boolean;
   aliasCount?: number;
   failure?: Failure;
@@ -31,7 +27,6 @@ export type SlaveState = {
 export type MasterState = {
   id: string;
   index: number;
-  /** From the quick names run (or the details run); kept across refetches. */
   name?: string;
   meta?: MasterMeta;
   metaFailure?: Failure & { kind: RequestKind };
@@ -42,9 +37,7 @@ export type MasterState = {
 
 export type DashboardState = {
   masters: MasterState[];
-  /** Last finished details run (sellers, prices, status). */
   fetchedAt?: number;
-  /** Last finished names run. */
   namesFetchedAt?: number;
 };
 
@@ -66,7 +59,6 @@ export const masterName = (master: MasterState): string => master.meta?.name || 
 const toPrice = (value: unknown): string | undefined =>
   value === null || value === undefined || value === '' ? undefined : String(value);
 
-/** Only the part of the description the output uses (keeps the cache small). */
 const trimMeta = (meta: MasterMeta): MasterMeta => ({
   ...meta,
   description: { automatic_titles: meta.description?.automatic_titles ?? {} },
@@ -171,7 +163,6 @@ const applyEvent = (state: DashboardState, event: EngineEvent): DashboardState =
 export const dashboardReducer = (state: DashboardState, action: DashboardAction): DashboardState => {
   switch (action.type) {
     case 'reset': {
-      // a full refetch drops all details, but the names stay on screen
       const names = new Map(state.masters.map(master => [master.id, master.name]));
       const fresh = createState(action.masterIds);
       return {
@@ -214,8 +205,6 @@ export const dashboardReducer = (state: DashboardState, action: DashboardAction)
   }
 };
 
-// ---------- selectors ----------
-
 export type MasterStatus = 'idle' | 'loading' | 'ok' | 'failed' | 'incomplete';
 
 export const masterStatus = (master: MasterState): MasterStatus => {
@@ -228,13 +217,11 @@ export const masterStatus = (master: MasterState): MasterStatus => {
 };
 
 export type Progress = {
-  /** Masters whose name is known (names run). */
   namesDone: number;
   mastersDone: number;
   mastersTotal: number;
   slavesDone: number;
   slavesTotal: number;
-  /** false while some slave lists are still unknown (slavesTotal will grow). */
   slavesTotalFinal: boolean;
   retrying: number;
   failed: number;
@@ -291,7 +278,6 @@ export type FailureItem = {
   attempts?: number;
 };
 
-/** Failed requests, plus what was never fetched (cancelled run, session expired). */
 export const selectFailures = (state: DashboardState, fallbackName: (id: string) => string): FailureItem[] => {
   const items: FailureItem[] = [];
   for (const master of state.masters) {
@@ -336,7 +322,6 @@ export const selectFailures = (state: DashboardState, fallbackName: (id: string)
   return items;
 };
 
-/** Jobs that refetch only what is missing: whole masters without meta, single slaves otherwise. */
 export const selectRetryJobs = (state: DashboardState, onlyMasterId?: string): MasterJob[] => {
   const jobs: MasterJob[] = [];
   for (const master of state.masters) {
@@ -351,7 +336,6 @@ export const selectRetryJobs = (state: DashboardState, onlyMasterId?: string): M
   return jobs;
 };
 
-/** products.json: every fetched row, SA list order, slave list order. */
 export const selectOutputRows = (state: DashboardState): FilteredProduct[] =>
   state.masters.flatMap(master =>
     master.slaves.flatMap(slave => (slave.status === 'ok' && slave.product ? [slave.product] : [])),
@@ -361,16 +345,10 @@ export type InactiveItem = {
   masterId: string;
   name: string;
   everywhere: boolean;
-  /** Countries where every own row of that seller is inactive. */
   countries: string[];
-  /** Countries other products of this list have but this one does not. */
   notListed: string[];
 };
 
-/**
- * Countries of the master's own rows, our shops only (old slaves of other masters and markets like
- * IE / USA from an older cache don't count), active wins.
- */
 export const countryActivity = (master: MasterState): Map<string, boolean> => {
   const activity = new Map<string, boolean>();
   for (const slave of master.slaves) {

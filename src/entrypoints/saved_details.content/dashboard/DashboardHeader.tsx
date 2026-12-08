@@ -110,7 +110,6 @@ const DashboardHeader = ({
   const hasRows = rowCount > 0;
   const hasFailures = failedCount > 0;
   const hasDetails = Boolean(fetchedAt);
-  // output only at the end of a details run
   const showOutput = hasDetails && !busy && hasRows;
   const showStats = hasDetails || (busy && running !== 'names');
 

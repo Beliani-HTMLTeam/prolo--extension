@@ -1,12 +1,6 @@
 import { startFetchRun } from './engine/fetchSaList';
 import type { ProductRaw, SaId } from './types';
 
-/**
- * Simple wrapper over the fetch engine for callers that only need the rows (news_email timer).
- * Rows come in SA list / slave list order. Only rows that really came back are returned, never
- * placeholders; it throws when nothing came back at all, so callers can retry instead of caching
- * an empty result.
- */
 export async function fetchProducts(ids: SaId[]): Promise<ProductRaw[]> {
   const order = new Map<string, string[]>();
   const rows = new Map<string, ProductRaw>();

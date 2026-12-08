@@ -20,7 +20,6 @@ import type { PageMaster } from '../pageData';
 
 export type LogTone = 'ok' | 'retry' | 'fail' | 'info';
 export type LogEntry = { id: number; at: number; tone: LogTone; text: string };
-/** names = quick first view (names only); full / retry = details (sellers, prices, status). */
 export type RunMode = 'names' | 'full' | 'retry';
 export type RunEnd = { outcome: 'done' | 'cancelled' | 'session-expired'; at: number; tookMs: number };
 
@@ -50,7 +49,6 @@ export function useProductsDashboard(pageMasters: PageMaster[], listKey: string)
   const saveOnNextStateRef = useRef(false);
   const logIdRef = useRef(0);
 
-  // cache + settings
   useEffect(() => {
     let alive = true;
     void Promise.all([loadCachedState(listKey, masterIds), loadSettings()])
@@ -66,7 +64,6 @@ export function useProductsDashboard(pageMasters: PageMaster[], listKey: string)
     };
   }, [listKey, masterIds]);
 
-  // a finished run is saved once its final state is rendered
   useEffect(() => {
     if (!saveOnNextStateRef.current) return;
     saveOnNextStateRef.current = false;
@@ -75,7 +72,6 @@ export function useProductsDashboard(pageMasters: PageMaster[], listKey: string)
     );
   }, [state, listKey, masterIds]);
 
-  // stop a run when the page goes away
   useEffect(() => () => runRef.current?.cancel(), []);
 
   const setSettings = useCallback((next: FetchSettings) => {
@@ -214,7 +210,6 @@ export function useProductsDashboard(pageMasters: PageMaster[], listKey: string)
     [masterIds, settings],
   );
 
-  /** Quick first view: only the names that are not known yet. */
   const fetchNames = useCallback(
     () =>
       start(
@@ -226,7 +221,6 @@ export function useProductsDashboard(pageMasters: PageMaster[], listKey: string)
     [start],
   );
 
-  /** Details of every product; known names are not requested again. */
   const fetchAll = useCallback(
     () =>
       start(

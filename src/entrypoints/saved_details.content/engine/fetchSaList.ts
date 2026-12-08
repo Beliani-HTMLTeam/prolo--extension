@@ -11,23 +11,12 @@ import {
 import { CancelledError, RequestQueue } from './requestQueue';
 import { isOurSeller } from './sellers';
 
-/**
- * Fetch engine for an SA list. Per master: name + slave list + description first, then one
- * `getSlave?block=buttons` per slave of our shops. `namesOnly` runs fetch just the names (one request
- * per master) for the quick first view. All requests go through one RequestQueue, prioritised
- * by the master's position, so masters finish roughly in SA list order. Results are typed and
- * streamed as events: a failed request is reported as a failure, never turned into a product.
- */
-
 export type SlaveRef = { id: string; username: string };
 
 export type MasterMeta = {
   name: string;
-  /** `block=ShopDesription` answer (`sa`), only `automatic_titles` is used downstream. */
   description: any;
-  /** Slaves to fetch: our shops only, in list order. */
   slaves: SlaveRef[];
-  /** Slaves of other sellers (Avandeo, FR_Design, Beliani IE / USA, …): never fetched. */
   skipped: SlaveRef[];
 };
 
@@ -35,13 +24,9 @@ export type RequestKind = 'name' | 'slaves' | 'description' | 'slave';
 
 export type MasterJob = {
   masterId: string;
-  /** Position in the SA list, also the queue priority. */
   index: number;
-  /** Already known (names run): skips the name request. */
   name?: string;
-  /** Already known (retry of single slaves): skips the three master requests. */
   meta?: MasterMeta;
-  /** Only these slaves (default: all of `meta.slaves`). */
   slaveIds?: string[];
 };
 
@@ -58,7 +43,6 @@ export type RunOutcome = 'done' | 'cancelled' | 'session-expired';
 
 export type FetchRunOptions = {
   onEvent?: (event: EngineEvent) => void;
-  /** Only the name of every master (no slave list, description or slaves). */
   namesOnly?: boolean;
   concurrency?: number;
   ratePerSecond?: number;
@@ -67,7 +51,6 @@ export type FetchRunOptions = {
   timeoutMs?: number;
   maxRetries?: number;
   baseDelayMs?: number;
-  /** First global pause after a 429 / 5xx (doubles up to 8 s). */
   basePauseMs?: number;
 };
 
@@ -113,7 +96,6 @@ export const pickSlave = (json: any): ProductRaw => {
   return sa as ProductRaw;
 };
 
-/** Our shops are fetched; a slave without a username is fetched too (we can't tell). */
 export const splitSlaves = (slaves: SlaveRef[]): Pick<MasterMeta, 'slaves' | 'skipped'> => {
   const keep: SlaveRef[] = [];
   const skipped: SlaveRef[] = [];

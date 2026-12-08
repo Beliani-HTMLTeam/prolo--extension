@@ -1,12 +1,3 @@
-/**
- * One request queue for a whole fetch run:
- * - concurrency limit (AIMD: halves on overload, +1 after a streak of successes, never above the setting),
- * - token bucket rate limit (max N starts per second),
- * - global pause when the server says it is overloaded (429 / 5xx),
- * - priority: lower number first (= SA list order), FIFO within the same priority,
- * - cancel: queued tasks reject with CancelledError, in-flight tasks get their signal aborted.
- */
-
 export class CancelledError extends Error {
   constructor() {
     super('Cancelled');
@@ -17,7 +8,6 @@ export class CancelledError extends Error {
 export type QueueOptions = {
   concurrency: number;
   ratePerSecond: number;
-  /** Successes in a row before concurrency grows back by one. */
   recoverAfter?: number;
   basePauseMs?: number;
   maxPauseMs?: number;
@@ -94,7 +84,6 @@ export class RequestQueue {
 
     return new Promise<T>((resolve, reject) => {
       const task: Task = { priority, seq: this.seq++, run, resolve, reject };
-      // sorted insert: lower priority first, FIFO for equal priority (tasks are at most a few thousand)
       let at = this.tasks.length;
       while (at > 0 && this.tasks[at - 1].priority > priority) at--;
       this.tasks.splice(at, 0, task);
@@ -102,11 +91,9 @@ export class RequestQueue {
     });
   }
 
-  /** The server answered 429 / 5xx: pause everything, then go on with lower concurrency. */
   reportOverload(): void {
     this.successStreak = 0;
     const now = this.now();
-    // in-flight requests of the same burst report too: count one overload per pause window
     if (now < this.pausedUntil) return;
 
     const pause = this.pauseMs;

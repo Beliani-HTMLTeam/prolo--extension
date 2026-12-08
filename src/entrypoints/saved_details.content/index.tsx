@@ -10,7 +10,6 @@ export default defineContentScript({
   },
 });
 
-/** Products dashboard (replaces the old "Download products" button). */
 function mountDashboard() {
   if (document.getElementById('prolo-products-dashboard-root')) return;
   if (!document.querySelector("tr[id^='row-']")) return;

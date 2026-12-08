@@ -161,7 +161,6 @@ type ProductTableProps = {
   pageById: Map<string, PageMaster>;
   running: boolean;
   onRetry: (masterId: string) => void;
-  /** Set from the side panels: show and expand this master. */
   focus: { id: string; nonce: number } | null;
 };
 

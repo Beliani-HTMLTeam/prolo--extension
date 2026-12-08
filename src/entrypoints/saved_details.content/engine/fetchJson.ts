@@ -1,11 +1,5 @@
 import { CancelledError, type RequestQueue } from './requestQueue';
 
-/**
- * One JSON request through the queue: timeout, retry with exponential backoff + jitter, typed result.
- * Never throws for request problems (they become `{ ok: false }`), except SessionExpiredError, which must
- * stop the whole run, and CancelledError.
- */
-
 export type FailureReason = 'network' | 'timeout' | 'http' | 'invalid-json' | 'bad-shape';
 
 export type Failure = {
@@ -24,7 +18,6 @@ export class SessionExpiredError extends Error {
   }
 }
 
-/** Thrown by a `pick` function when the JSON is not what we expect. */
 export class ShapeError extends Error {
   constructor(message: string) {
     super(message);
@@ -42,9 +35,7 @@ export type FetchJsonOptions<T> = {
   pick: (json: any) => T;
   fetchImpl?: FetchImpl;
   timeoutMs?: number;
-  /** Retries after the first try. */
   maxRetries?: number;
-  /** Backoff before retry n (1-based) = baseDelayMs * 2^(n-1), ± jitter. */
   baseDelayMs?: number;
   onRetry?: (info: RetryInfo) => void;
   random?: () => number;
@@ -181,7 +172,6 @@ export async function fetchJson<T>(url: string, options: FetchJsonOptions<T>): P
     if (outcome.overload) queue.reportOverload();
     if (!outcome.retryable || attempt > maxRetries) return { ok: false, failure };
 
-    // 0.5 s, 1 s, 2 s, each ±25 %
     const base = baseDelayMs * 2 ** (attempt - 1);
     const delayMs = Math.round(base * (0.75 + random() * 0.5));
     onRetry?.({ attempt, maxRetries, failure, delayMs });

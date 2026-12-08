@@ -154,7 +154,6 @@ describe('dashboard model', () => {
     const inactive = selectInactive(state, name);
     expect(inactive).toEqual([
       { masterId: '1', name: 'LYNN', everywhere: false, countries: ['FI'], notListed: [] },
-      // SEUL: UK failed, so the only known market (Master) is inactive
       { masterId: '2', name: 'SEUL', everywhere: true, countries: ['Master'], notListed: ['FI', 'UK'] },
     ]);
   });
