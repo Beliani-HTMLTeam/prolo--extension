@@ -23,6 +23,37 @@
     flex: 0 0 auto;
     align-items: center;
     gap: 8px;
+
+    .closeIssueBtn,
+    .openIssueBtn {
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
+    }
+
+    .closeIssueBtn:not(:disabled):hover {
+      background: $happy-red !important;
+      color: $pure-white !important;
+      border-color: $happy-red;
+      box-shadow: 0 4px 8px rgba(255, 47, 0, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .openIssueBtn {
+      color: $status-done !important;
+      border-color: $status-done;
+
+      &:not(:disabled):hover {
+        background: $status-done !important;
+        color: $pure-white !important;
+        border-color: $status-done;
+        box-shadow: 0 4px 8px rgba(76, 175, 80, 0.25);
+        transform: translateY(-1px);
+      }
+    }
   }
 
   .titleLine {

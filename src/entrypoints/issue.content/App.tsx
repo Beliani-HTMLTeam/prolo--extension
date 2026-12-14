@@ -8,7 +8,7 @@ import Header from './components/Header';
 
 import styles from './styles/layout.module.scss';
 import FamilyTable from './components/FamilyTable';
-import { HeaderLinks, HeaderPlanningButton, HeaderProgress } from './components/DashboardToolbar';
+import { HeaderIssueStateButtons, HeaderLinks, HeaderPlanningButton, HeaderProgress } from './components/DashboardToolbar';
 import ActionsPanel from './components/ActionsPanel';
 import {
   fetchIssueData,
@@ -143,9 +143,11 @@ const IssueAppContent = () => {
             />
           }
           action={
-            getIssueModePlugin(issueInfo.mode).showDashboardActions && isPlanningAllowed(issueInfo.mode, tableData?.rows ?? []) ? (
-              <HeaderPlanningButton />
-            ) : null
+            <>
+              {getIssueModePlugin(issueInfo.mode).showDashboardActions &&
+                isPlanningAllowed(issueInfo.mode, tableData?.rows ?? []) && <HeaderPlanningButton />}
+              <HeaderIssueStateButtons issueId={issueId} status={issueInfo.status} onChanged={loadIssueData} />
+            </>
           }
           progress={
             <HeaderProgress

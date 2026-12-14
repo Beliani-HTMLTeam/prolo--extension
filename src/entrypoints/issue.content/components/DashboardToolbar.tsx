@@ -5,6 +5,8 @@ import { StatusChips } from './familytable/StatusChips';
 import LinksDropdown from './LinkChips';
 import ExtraFieldsMenu from './ExtraFieldsMenu';
 import type { ChecklistTableData, IssueExtraField, IssueLink } from '../lib/types';
+import { useState } from 'react';
+import { changeIssueState, type IssueState } from '../api/issueState';
 
 export const HeaderProgress = ({
   tableData,
@@ -56,3 +58,48 @@ export const HeaderPlanningButton = () => (
     onClick={() => document.dispatchEvent(new CustomEvent(START_PLANNING_EVENT))}
   />
 );
+
+type HeaderIssueStateButtonsProps = {
+  issueId: number;
+  status: string;
+  onChanged?: () => void | Promise<void>;
+};
+
+export const HeaderIssueStateButtons = ({ issueId, status, onChanged }: HeaderIssueStateButtonsProps) => {
+  const [busy, setBusy] = useState<IssueState | null>(null);
+  const isClosed = /^clos/i.test(status); // status is "open" / "close" / "closed"
+
+  const run = async (state: IssueState) => {
+    if (state === 'close' && !window.confirm(`Close issue ${issueId}?`)) return;
+    setBusy(state);
+    try {
+      await changeIssueState(issueId, state);
+      await onChanged?.();
+    } catch (err) {
+      console.error('changeIssueState failed', err);
+      alert(`Could not ${state} the issue: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return isClosed ? (
+    <ActionButton
+      variant="ghost"
+      label={busy === 'open' ? 'Opening...' : 'Open issue'}
+      icon="mdi:lock-open-variant-outline"
+      disabled={busy !== null}
+      additionalClasses={headerStyles.openIssueBtn}
+      onClick={() => void run('open')}
+    />
+  ) : (
+    <ActionButton
+      variant="ghost"
+      label={busy === 'close' ? 'Closing...' : 'Close issue'}
+      icon="mdi:lock-outline"
+      disabled={busy !== null}
+      additionalClasses={headerStyles.closeIssueBtn}
+      onClick={() => void run('close')}
+    />
+  );
+};
