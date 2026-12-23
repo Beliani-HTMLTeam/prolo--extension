@@ -60,7 +60,7 @@ const ActionsPanel = ({
 
   const { newsletterIds, landingPageIds } = useTableDataIds(rows);
 
-  const canPlan = shouldShowActions && isPlanningAllowed(mode, rows);
+  const canPlan = shouldShowActions && isPlanningAllowed(mode, rows, issueDate);
   useEffect(() => {
     if (!canPlan) return;
     const open = () => setShowPlanningModal(true);
@@ -288,6 +288,7 @@ const ActionsPanel = ({
           issueId={issueId}
           mode={mode}
           chdeId={chdeNsltId}
+          issueDate={issueDate}
           onClose={() => setShowPlanningModal(false)}
           onSuccess={() => {
             void onStartPlanning?.(chdeNsltId);

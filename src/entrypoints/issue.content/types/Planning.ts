@@ -18,6 +18,8 @@ export interface PlanningModalProps {
   issueId: number;
   mode: ChecklistMode | undefined;
   chdeId: string | null;
+  /** newsletter date `YYYY.MM.DD` from the issue title */
+  issueDate?: string;
   onClose: () => void;
   onSuccess?: () => void;
   tableData?: ChecklistTableData | null;

@@ -1,9 +1,10 @@
 import { NUMBER_OF_NEWSLETTERS } from '@/entrypoints/issue.content/api/planning';
 import { NEWSLETTER_SLUGS } from '@/entrypoints/issue.content/lib/planningConfig';
 import { type ChecklistTableData } from '@/entrypoints/issue.content/lib/types';
+import { hasPlannableNewsletter } from './hasPlannableNewsletter';
 import { normalizeSlugForSlug } from './slugNormalization';
 
-export const getShopIdsMap = (tableData: ChecklistTableData, startId: number) => {
+export const getShopIdsMap = (tableData: ChecklistTableData, startId: number, issueDate?: string) => {
   const idMap = new Map<string, Array<{ type: 'A' | 'B'; newsletterId: number }>>();
   let currentId = startId;
 
@@ -18,7 +19,7 @@ export const getShopIdsMap = (tableData: ChecklistTableData, startId: number) =>
 
     const row = shopMap.get(slug);
 
-    if (!row) {
+    if (!row || !hasPlannableNewsletter(row, issueDate)) {
       continue;
     }
     

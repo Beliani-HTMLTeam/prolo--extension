@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import formStyles from '@/assets/styles/forms.module.scss';
 import layoutStyles from '../styles/layout.module.scss';
 import planningStyles from '../styles/planning.module.scss';
+import { getCopyOrder } from '@/entrypoints/issue.content/utils/planning/getCopyOrder';
 import { getShopIdsMap } from '@/entrypoints/issue.content/utils/planning/getShopIdsMap';
 import { useNewsletterTitle } from '@/entrypoints/issue.content/utils/planning/hooks/useNewsletterTitle';
 import { type NewsletterIdMap, type PlanningModalProps } from '@/entrypoints/issue.content/types/Planning';
@@ -12,6 +13,7 @@ import { formatResultsForClipboard, getTotalCustomers } from '@/entrypoints/issu
 import { ModalHeader } from './planningmodal/ModalHeader';
 import { isSlugReadyForPlanning } from '@/entrypoints/issue.content/utils/planning/isSlugReadyForPlanning';
 import 'react-loading-skeleton/dist/skeleton.css';
+import { hasPlannableNewsletter } from '@/entrypoints/issue.content/utils/planning/hasPlannableNewsletter';
 import { normalizeSlugForSlug } from '@/entrypoints/issue.content/utils/planning/slugNormalization';
 import { PlanningTable } from './planningmodal/PlanningTable';
 import { PlanningButtons } from './planningmodal/PlanningButtons';
@@ -20,7 +22,7 @@ import { PlanningResultsActions } from './planningmodal/PlanningResultsActions';
 import Skeleton from 'react-loading-skeleton';
 import { NEWSLETTER_SLUGS } from '../lib/planningConfig';
 
-const PlanningModal = ({ issueId, mode, chdeId, onClose, onSuccess, tableData, isABTesting, isTwoLP }: PlanningModalProps) => {
+const PlanningModal = ({ issueId, mode, chdeId, issueDate, onClose, onSuccess, tableData, isABTesting, isTwoLP }: PlanningModalProps) => {
   const { newsletterTitle, loading: newsletterTitleLoading, error: newsletterTitleError } = useNewsletterTitle(issueId);
   const [selectedSlugs, setSelectedSlugs] = useState<Set<string>>(new Set());
   const [planningStarted, setPlanningStarted] = useState(false);
@@ -29,15 +31,16 @@ const PlanningModal = ({ issueId, mode, chdeId, onClose, onSuccess, tableData, i
 
     const originalSlugMap = new Map<string, string>();
     for (const shop of tableData.rows) {
+      if (!hasPlannableNewsletter(shop, issueDate)) continue;
       originalSlugMap.set(normalizeSlugForSlug(shop.shop), shop.shop);
     }
 
     return Object.values(NEWSLETTER_SLUGS).filter(slug => originalSlugMap.has(slug)).map(slug => originalSlugMap.get(slug)!)
-  }, [tableData]);
+  }, [tableData, issueDate]);
 
   const fullNewsletterIdMap: NewsletterIdMap = useMemo(() => {
-    return tableData && chdeId ? getShopIdsMap(tableData, parseInt(chdeId, 10)) : new Map();
-  }, [tableData, chdeId]);
+    return tableData && chdeId ? getShopIdsMap(tableData, parseInt(chdeId, 10), issueDate) : new Map();
+  }, [tableData, chdeId, issueDate]);
 
   const filteredNewsletterIdMap: NewsletterIdMap = useMemo(() => {
     if (selectedSlugs.size === 0) {
@@ -174,7 +177,7 @@ const PlanningModal = ({ issueId, mode, chdeId, onClose, onSuccess, tableData, i
   const copyResultsToClipboard = () => {
     const text = formatResultsForClipboard(
       results,
-      availableSlugs,
+      getCopyOrder(issueDate),
       normalizeSlugForSlug,
       slug => (fullNewsletterIdMap.get(slug) ?? fullNewsletterIdMap.get(normalizeSlugForSlug(slug)))?.length ?? 1,
     );

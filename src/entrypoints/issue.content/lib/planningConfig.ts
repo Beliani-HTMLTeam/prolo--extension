@@ -44,7 +44,7 @@ export const USERNAME_ID_MAP: Record<string, string> = {
   'Beliani NO': '28',
   'Beliani SK': '29',
   'Beliani RO': '30', // 19 shops
-  // "Beliani HR": "33",
+  'Beliani HR': '33',
   // "Beliani SI": "34"
 };
 
@@ -88,17 +88,18 @@ export const NEWSLETTER_SLUGS: Record<number, string> = {
   8: 'DK',
   9: 'FI',
   10: 'FR',
-  11: 'HU',
-  12: 'IT',
-  13: 'NL',
-  14: 'NO',
-  15: 'PL',
-  16: 'PT',
-  17: 'RO',
-  18: 'SE',
-  19: 'SK',
-  20: 'SP',
-  21: 'UK',
+  11: 'HR',
+  12: 'HU',
+  13: 'IT',
+  14: 'NL',
+  15: 'NO',
+  16: 'PL',
+  17: 'PT',
+  18: 'RO',
+  19: 'SE',
+  20: 'SK',
+  21: 'SP',
+  22: 'UK',
 };
 
 export const PLANNING_TEMPLATE_URL = `${window.location.origin}/api/customerSpam/buildTemplate/?filter_id=`;

@@ -145,7 +145,7 @@ const IssueAppContent = () => {
           action={
             <>
               {getIssueModePlugin(issueInfo.mode).showDashboardActions &&
-                isPlanningAllowed(issueInfo.mode, tableData?.rows ?? []) && <HeaderPlanningButton />}
+                isPlanningAllowed(issueInfo.mode, tableData?.rows ?? [], issueInfo.issueDate) && <HeaderPlanningButton />}
               <HeaderIssueStateButtons issueId={issueId} status={issueInfo.status} onChanged={loadIssueData} />
             </>
           }
