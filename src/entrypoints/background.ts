@@ -2,6 +2,7 @@ import { initUpdateChecker } from './updater.content/checker';
 import { registerBannerQueue } from '@/background/bannerQueue';
 import { createMessageRouter } from '@/background/messageRouter';
 import { registerConstructorProducts } from '@/background/constructorProducts';
+import { registerConstructorSaList } from '@/background/constructorSaList';
 
 export default defineBackground(() => {
   // setTimeout(() => {
@@ -15,6 +16,7 @@ export default defineBackground(() => {
   });
 
   registerConstructorProducts();
+  registerConstructorSaList();
   const bannerQueue = registerBannerQueue();
   browser.runtime.onMessage.addListener(createMessageRouter(bannerQueue));
 });
