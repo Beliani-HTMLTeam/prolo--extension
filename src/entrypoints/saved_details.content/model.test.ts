@@ -132,6 +132,15 @@ describe('dashboard model', () => {
     expect(rows[1].shop_description).toBeUndefined();
   });
 
+  test('output says which rows are inactive', () => {
+    expect(selectOutputRows(state).map(row => [row.data.id, row.data.inactive])).toEqual([
+      ['1', false],
+      ['11', false],
+      ['12', true],
+      ['2', true],
+    ]);
+  });
+
   test('failures list slave and master failures', () => {
     const failures = selectFailures(state, name);
     expect(failures.map(item => [item.masterId, item.kind, item.slaveId, item.message])).toEqual([

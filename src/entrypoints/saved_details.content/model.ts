@@ -336,9 +336,14 @@ export const selectRetryJobs = (state: DashboardState, onlyMasterId?: string): M
   return jobs;
 };
 
+const toOutputRow = (product: FilteredProduct, slave: SlaveState): FilteredProduct => ({
+  ...product,
+  data: { ...product.data, inactive: Boolean(slave.inactive) },
+});
+
 export const selectOutputRows = (state: DashboardState): FilteredProduct[] =>
   state.masters.flatMap(master =>
-    master.slaves.flatMap(slave => (slave.status === 'ok' && slave.product ? [slave.product] : [])),
+    master.slaves.flatMap(slave => (slave.status === 'ok' && slave.product ? [toOutputRow(slave.product, slave)] : [])),
   );
 
 export type InactiveItem = {

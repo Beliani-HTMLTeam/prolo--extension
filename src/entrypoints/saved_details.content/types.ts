@@ -31,6 +31,7 @@ export type FilteredProduct = {
     id?: string;
     username?: string;
     master_sa?: string;
+    inactive?: boolean;
   };
   id?: string;
   article_name?: string;

@@ -1,6 +1,7 @@
 import { initUpdateChecker } from './updater.content/checker';
 import { registerBannerQueue } from '@/background/bannerQueue';
 import { createMessageRouter } from '@/background/messageRouter';
+import { registerConstructorProducts } from '@/background/constructorProducts';
 
 export default defineBackground(() => {
   // setTimeout(() => {
@@ -13,6 +14,7 @@ export default defineBackground(() => {
     browser.tabs.sendMessage(tab.id!, { action: 'togglePopup' }).catch(() => {});
   });
 
+  registerConstructorProducts();
   const bannerQueue = registerBannerQueue();
   browser.runtime.onMessage.addListener(createMessageRouter(bannerQueue));
 });
