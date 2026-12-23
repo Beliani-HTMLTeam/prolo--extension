@@ -14,7 +14,7 @@ export const purgeDynamicSpreadsheetData = async (
   year: string,
   tabName: string
 ): Promise<PurgeResult> => {
-  const url = `${config.zrokBase}/dynamic/${year}/${tabName}/force-refresh`;
+  const url = `${config.zrokBase}/dynamic/${year}/${encodeURIComponent(tabName)}/force-refresh`;
 
   try {
     console.log(`Purging dynamic spreadsheet...\nYear: ${year}\nTab: ${tabName}`);
@@ -111,7 +111,7 @@ export const refreshSpreadsheetData = async (
     }
 
     // Fetch fresh data
-    const dynRes = await fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${tabJson.tab}`, {
+    const dynRes = await fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(tabJson.tab)}`, {
       headers: config.zrokHeaders,
       mode: 'cors',
       credentials: 'omit',
