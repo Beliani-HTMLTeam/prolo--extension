@@ -2,6 +2,7 @@ import type { PlanningRow } from './api';
 import type { NewsletterInfo } from './families';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -28,17 +29,22 @@ export function nextSunday(iso: string): string {
   return addDays(iso, day === 0 ? 7 : 7 - day);
 }
 
-/** Every newsletter goes out at 07:00 on its day. */
+/** Send time of every day but today; for today the user picks a time that is still ahead. */
 export const PLAN_TIME = '07:00';
 
-/** Same format the page builds before calling setPlan: `YYYY-MM-DD 07:00`, or null when the date is invalid. */
-export function toPlanValue(date: string): string | null {
+/** Same format the page builds before calling setPlan: `YYYY-MM-DD HH:MM`, or null when date or time is invalid. */
+export function toPlanValue(date: string, time: string = PLAN_TIME): string | null {
   const d = date.trim();
   if (!DATE_RE.test(d)) return null;
   const [y, m, day] = d.split('-').map(Number);
   // Reject impossible dates like 2026-02-31 (Date would roll them over).
   if (toIsoDate(new Date(y, m - 1, day)) !== d) return null;
-  return `${d} ${PLAN_TIME}`;
+  return TIME_RE.test(time) ? `${d} ${time}` : null;
+}
+
+/** Is the plan after `now`? Both `YYYY-MM-DD HH:MM`; the current minute counts as past (it would send at once). */
+export function isFuturePlan(plan: string | null, now: string): plan is string {
+  return plan !== null && plan > now;
 }
 
 /** Trimmed, whitespace-collapsed, NFC — so sheet text and API text compare equal. */
@@ -125,16 +131,23 @@ export function groupTitleNewsletter(
 }
 
 /**
- * The send day all packs already share (`YYYY-MM-DD`), when it is a 07:00 plan after `today`; else null.
- * Fresh packs carry their creation time as plan, which never qualifies.
+ * The plan all packs already share, when it is after `now` (`YYYY-MM-DD HH:MM`) and one this tool sets:
+ * any time today, 07:00 on later days; else null. Fresh packs carry their creation time as plan, which is
+ * past and never qualifies.
  */
-export function sharedPlanDate(packs: readonly PlanningRow[], today: string): string | null {
+export function sharedPlan(packs: readonly PlanningRow[], now: string): { date: string; time: string } | null {
   const plans = new Set(packs.map(r => r.plan));
   if (plans.size !== 1) return null;
   const plan = [...plans][0];
-  if (!plan || !plan.endsWith(` ${PLAN_TIME}`)) return null;
-  const day = plan.slice(0, 10);
-  return DATE_RE.test(day) && day > today ? day : null;
+  if (!isFuturePlan(plan, now)) return null;
+  const [date, time] = plan.split(' ');
+  if (toPlanValue(date, time) !== plan) return null;
+  return date === now.slice(0, 10) || time === PLAN_TIME ? { date, time } : null;
+}
+
+/** Preset send time: 07:00, or empty (the user has to pick one) when that is already past on `date`. */
+export function defaultPlanTime(date: string, now: string): string {
+  return date === now.slice(0, 10) && !isFuturePlan(toPlanValue(date), now) ? '' : PLAN_TIME;
 }
 
 /**

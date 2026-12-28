@@ -4,13 +4,15 @@ import type { PlanningRow } from './api';
 import {
   cleanupCutoff,
   defaultGroupDates,
+  defaultPlanTime,
   extractSundaySubjects,
   groupByFamily,
+  isFuturePlan,
   isStartable,
   nextSunday,
   selectCleanup,
   selectPacks,
-  sharedPlanDate,
+  sharedPlan,
   toPlanValue,
 } from './logic';
 import { parseFamily, shopCode, type NewsletterInfo } from './families';
@@ -35,9 +37,14 @@ const row = (p: Partial<PlanningRow>): PlanningRow => ({
 const info = (family: string, shop = ''): NewsletterInfo => ({ family, shop });
 
 describe('toPlanValue', () => {
-  test('always 07:00', () => {
+  test('07:00 by default', () => {
     expect(toPlanValue('2026-12-04')).toBe('2026-12-04 07:00');
     expect(toPlanValue(' 2026-12-04 ')).toBe('2026-12-04 07:00');
+  });
+  test('own time', () => {
+    expect(toPlanValue('2026-12-04', '15:30')).toBe('2026-12-04 15:30');
+    expect(toPlanValue('2026-12-04', '')).toBeNull();
+    expect(toPlanValue('2026-12-04', '24:00')).toBeNull();
   });
   test('rejects invalid input', () => {
     expect(toPlanValue('04.12.2026')).toBeNull();
@@ -55,15 +62,33 @@ describe('dates', () => {
     expect(cleanupCutoff(new Date(2026, 11, 3))).toBe('2026-11-16'); // 19 Nov (Thu) → Mon 16 Nov
     expect(cleanupCutoff(new Date(2026, 11, 20))).toBe('2026-11-30'); // 6 Dec (Sun) → Mon 30 Nov
   });
-  test('sharedPlanDate: one future 07:00 plan for all packs', () => {
-    const today = '2026-12-03';
-    expect(sharedPlanDate([row({ plan: '2026-12-04 07:00' }), row({ plan: '2026-12-04 07:00' })], today)).toBe(
-      '2026-12-04',
-    );
-    expect(sharedPlanDate([row({ plan: '2026-12-04 07:00' }), row({ plan: '2026-12-05 07:00' })], today)).toBeNull();
-    expect(sharedPlanDate([row({ plan: '2026-12-03 10:15' })], today)).toBeNull(); // fresh pack
-    expect(sharedPlanDate([row({ plan: '2026-12-03 07:00' })], today)).toBeNull(); // not after today
-    expect(sharedPlanDate([row({ plan: null })], today)).toBeNull();
+  test('sharedPlan: one future plan for all packs', () => {
+    const now = '2026-12-03 10:15';
+    const shared = (...plans: (string | null)[]) =>
+      sharedPlan(
+        plans.map(plan => row({ plan })),
+        now,
+      );
+    expect(shared('2026-12-04 07:00', '2026-12-04 07:00')).toEqual({ date: '2026-12-04', time: '07:00' });
+    expect(shared('2026-12-04 07:00', '2026-12-05 07:00')).toBeNull();
+    expect(shared('2026-12-04 15:00')).toBeNull(); // later days are 07:00 only
+    expect(shared('2026-12-03 15:00', '2026-12-03 15:00')).toEqual({ date: '2026-12-03', time: '15:00' });
+    expect(shared('2026-12-03 10:15')).toBeNull(); // fresh pack, created this minute
+    expect(shared('2026-12-03 07:00')).toBeNull(); // already past
+    expect(shared(null)).toBeNull();
+  });
+  test('isFuturePlan: the current minute is past', () => {
+    const now = '2026-12-28 10:15';
+    expect(isFuturePlan('2026-12-28 10:14', now)).toBe(false);
+    expect(isFuturePlan('2026-12-28 10:15', now)).toBe(false);
+    expect(isFuturePlan('2026-12-28 10:16', now)).toBe(true);
+    expect(isFuturePlan('2026-12-27 23:00', now)).toBe(false);
+    expect(isFuturePlan(null, now)).toBe(false);
+  });
+  test('defaultPlanTime: empty only when 07:00 today is past', () => {
+    expect(defaultPlanTime('2026-12-28', '2026-12-28 06:59')).toBe('07:00');
+    expect(defaultPlanTime('2026-12-28', '2026-12-28 07:00')).toBe('');
+    expect(defaultPlanTime('2026-12-29', '2026-12-28 10:15')).toBe('07:00');
   });
 });
 

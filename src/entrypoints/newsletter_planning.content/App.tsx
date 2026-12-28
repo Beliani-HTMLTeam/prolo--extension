@@ -9,13 +9,15 @@ import { QA_SHEET_URL, verifyPacks, type PackCheck } from './approval';
 import {
   cleanupCutoff,
   defaultGroupDates,
+  defaultPlanTime,
   groupByFamily,
   isArmed,
+  isFuturePlan,
   isStartable,
   PLAN_TIME,
   selectCleanup,
   selectPacks,
-  sharedPlanDate,
+  sharedPlan,
   toIsoDate,
   toPlanValue,
   weekdayName,
@@ -35,6 +37,7 @@ const KNOWN_USERS: Record<string, string> = {
 
 const STORAGE = { open: 'prolo-np-open', reload: 'prolo-np-reload-after-set' };
 const STEP_DELAY_MS = 150;
+const CLOCK_MS = 5000;
 
 const store = {
   get(key: string): string | null {
@@ -153,8 +156,12 @@ export default function App() {
   const today = useMemo(serverToday, []);
   const [userName, setUserName] = useState(currentUserName);
   const [createdOn, setCreatedOn] = useState(today);
-  /** Per-family overrides of the default send day, keyed by `FamilyGroup.key`. The time is always 07:00. */
+  /** Per-family overrides of the default send day, keyed by `FamilyGroup.key`. */
   const [groupDates, setGroupDates] = useState<Record<string, string>>({});
+  /** Per-family send times, used only while the family's date is today (other days: 07:00). */
+  const [groupTimes, setGroupTimes] = useState<Record<string, string>>({});
+  /** Current minute, so a time that passes while the panel is open is rejected. */
+  const [now, setNow] = useState(nowPlanValue);
   const [reloadAfterSet, setReloadAfterSet] = useState(() => store.get(STORAGE.reload) !== '0');
   const [checking, setChecking] = useState(false);
   const [cardChecks, setCardChecks] = useState<Record<string, CardCheck>>({});
@@ -202,6 +209,13 @@ export default function App() {
   useEffect(() => store.set(STORAGE.open, open ? '1' : '0'), [open]);
   useEffect(() => store.set(STORAGE.reload, reloadAfterSet ? '1' : '0'), [reloadAfterSet]);
 
+  useEffect(() => {
+    if (!open) return;
+    setNow(nowPlanValue());
+    const timer = setInterval(() => setNow(nowPlanValue()), CLOCK_MS);
+    return () => clearInterval(timer);
+  }, [open]);
+
   // Escape cancels a running batch (old tool behaviour).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -225,8 +239,18 @@ export default function App() {
   const cleanupRows = useMemo(() => selectCleanup(rows, cutoff), [rows, cutoff]);
 
   // Own choice first, then the day the packs are already planned for (e.g. after the reload), then the default.
-  const dateOf = (g: FamilyGroup) => groupDates[g.key] ?? sharedPlanDate(g.packs, today) ?? defaultDates[g.key] ?? '';
-  const planOf = (g: FamilyGroup) => toPlanValue(dateOf(g));
+  const dateOf = (g: FamilyGroup) => groupDates[g.key] ?? sharedPlan(g.packs, now)?.date ?? defaultDates[g.key] ?? '';
+  const isToday = (g: FamilyGroup) => dateOf(g) === now.slice(0, 10);
+  const timeOf = (g: FamilyGroup) => {
+    if (!isToday(g)) return PLAN_TIME;
+    const shared = sharedPlan(g.packs, now);
+    return groupTimes[g.key] ?? (shared?.date === dateOf(g) ? shared.time : defaultPlanTime(dateOf(g), now));
+  };
+  /** Planned start of the card, null when it is incomplete, invalid or not in the future. */
+  const planOf = (g: FamilyGroup) => {
+    const plan = toPlanValue(dateOf(g), timeOf(g));
+    return isFuturePlan(plan, now) ? plan : null;
+  };
   const toReplanIn = (g: FamilyGroup) => {
     const plan = planOf(g);
     return g.pending || !plan ? [] : g.packs.filter(r => r.plan !== plan && !r.started);
@@ -265,8 +289,8 @@ export default function App() {
     })();
   }, [open, packs, families, familyErrors]);
 
-  // Checklist preview per card for the card's date (a hint only — START checks again, fresh).
-  const previewWork = groups.filter(g => !g.pending && planOf(g));
+  // Checklist preview per card for the card's date (a hint only — START checks again, fresh). Time doesn't matter.
+  const previewWork = groups.filter(g => !g.pending && toPlanValue(dateOf(g)));
   const previewKey =
     open && !rowsLoading && !familyProgress
       ? previewWork.map(g => `${g.key}@${dateOf(g)}:${g.packs.map(r => r.spam_id).join(',')}`).join('|')
@@ -274,7 +298,7 @@ export default function App() {
   useEffect(() => {
     if (!previewKey) return;
     let cancelled = false;
-    const work = previewWork.map(g => ({ key: g.key, date: dateOf(g), plan: planOf(g)!, packs: g.packs }));
+    const work = previewWork.map(g => ({ key: g.key, date: dateOf(g), plan: toPlanValue(dateOf(g))!, packs: g.packs }));
     const timer = setTimeout(() => {
       void verifyPacks(work.flatMap(w => w.packs.map(r => ({ ...r, plan: w.plan })))).then(checks => {
         if (cancelled) return;
@@ -397,27 +421,25 @@ export default function App() {
 
   /** Set date for the given families, each to its own planned start. */
   const onSetPlan = async (targets: FamilyGroup[]) => {
-    const invalid = targets.filter(g => !planOf(g));
+    const current = nowPlanValue();
+    const invalid = targets.filter(g => g.packs.some(r => !r.started) && !isFuturePlan(planOf(g), current));
     if (invalid.length) {
-      void Swal.fire({ icon: 'error', title: 'Invalid date', text: invalid.map(groupTitle).join(', ') });
+      void Swal.fire({
+        icon: 'error',
+        title: 'Pick a date and time in the future',
+        text: invalid.map(groupTitle).join(', '),
+        didOpen: swalOnTop,
+      });
       return;
     }
     const work = targets.map(g => ({ g, plan: planOf(g)!, rows: toReplanIn(g) })).filter(w => w.rows.length);
     if (!work.length) return;
-    const now = nowPlanValue();
-    let anyArmedNow = false;
     const lines = work.map(({ g, plan, rows: items }) => {
       const day = weekdayName(dateOf(g));
-      // An armed pack with a past planned start is sent right away.
-      const armedNow = plan <= now ? items.filter(r => !r.finished).length : 0;
-      if (armedNow) anyArmedNow = true;
-      const warnings = [
-        g.sunday && day !== 'Sunday' ? `Sunday family planned for a ${day}!` : '',
-        armedNow ? `${plan} is in the past and ${armedNow} packs are armed — they will be sent immediately!` : '',
-      ].filter(Boolean);
-      return `<li><b>${escapeHtml(groupTitle(g))}</b>${g.sunday ? ' (Sunday)' : ''}: <b>${items.length}</b> packs → <b>${day}, ${plan}</b>${warnings
-        .map(w => `<br><span style="color:#c91f19"><b>${w}</b></span>`)
-        .join('')}</li>`;
+      const warning = g.sunday && day !== 'Sunday' ? `Sunday family planned for a ${day}!` : '';
+      return `<li><b>${escapeHtml(groupTitle(g))}</b>${g.sunday ? ' (Sunday)' : ''}: <b>${items.length}</b> packs → <b>${day}, ${plan}</b>${
+        warning && `<br><span style="color:#c91f19"><b>${warning}</b></span>`
+      }</li>`;
     });
     const regularDays = work.filter(w => !w.g.sunday).map(w => dateOf(w.g));
     const sharedDays = [...new Set(regularDays.filter((d, i) => regularDays.indexOf(d) !== i))];
@@ -425,18 +447,18 @@ export default function App() {
       ? `<p style="color:#b26a00">More than one family on ${sharedDays.join(', ')}.</p>`
       : '';
     const reloadNote = reloadAfterSet ? '<p>The page reloads when done.</p>' : '';
-    const ok = await confirmDialog(
-      'Set planned start?',
-      sharedNote + listHtml(lines) + reloadNote,
-      'Set date',
-      anyArmedNow,
-    );
+    const ok = await confirmDialog('Set planned start?', sharedNote + listHtml(lines) + reloadNote, 'Set date');
     if (!ok) return;
     const planById = new Map(work.flatMap(w => w.rows.map(r => [r.id, w.plan] as const)));
     await runBatch(
       'Set date',
       work.flatMap(w => w.rows),
-      r => setPlan(r.id, planById.get(r.id)!),
+      async r => {
+        const plan = planById.get(r.id)!;
+        // The time may pass while the popup is open; an armed pack with a past start is sent right away.
+        if (!isFuturePlan(plan, nowPlanValue())) throw new Error(`${plan} has already passed — date not set`);
+        await setPlan(r.id, plan);
+      },
       { reloadOnSuccess: reloadAfterSet },
     );
   };
@@ -444,8 +466,8 @@ export default function App() {
   const onStart = async (targets: FamilyGroup[]) => {
     const work = targets.map(g => ({ g, rows: startableIn(g) })).filter(w => w.rows.length);
     if (!work.length) return;
-    const now = nowPlanValue();
-    const blocked = work.flatMap(w => w.rows).filter(r => !r.plan || r.plan <= now);
+    const current = nowPlanValue();
+    const blocked = work.flatMap(w => w.rows).filter(r => !isFuturePlan(r.plan, current));
     if (blocked.length) {
       void Swal.fire({
         icon: 'error',
@@ -490,7 +512,12 @@ export default function App() {
       true,
     );
     if (!ok) return;
-    await runBatch('Start', rowsToArm, r => setFinished(r.id, false), {
+    const arm = async (r: PlanningRow) => {
+      // The planned start may pass while the popups are open; arming then would send right away.
+      if (!isFuturePlan(r.plan, nowPlanValue())) throw new Error(`${r.plan} has already passed — not armed`);
+      await setFinished(r.id, false);
+    };
+    await runBatch('Start', rowsToArm, arm, {
       reloadOnSuccess: reloadAfterSet,
       confirmEach: async (r, index) => {
         if (!unverified.has(r.id)) return 'arm';
@@ -658,6 +685,7 @@ export default function App() {
 
           {groups.map(g => {
             const plan = planOf(g);
+            const time = timeOf(g);
             const toReplan = toReplanIn(g);
             const startable = startableIn(g);
             return (
@@ -673,13 +701,34 @@ export default function App() {
                   <input
                     type="date"
                     value={dateOf(g)}
+                    min={now.slice(0, 10)}
                     onChange={e => setGroupDates(d => ({ ...d, [g.key]: e.target.value }))}
                     disabled={busy || g.pending}
                     aria-label="Planned date"
                   />
                   <span className={styles.weekday}>{weekdayName(dateOf(g))}</span>
-                  <span className={styles.time}>{PLAN_TIME}</span>
+                  {isToday(g) ? (
+                    <input
+                      type="time"
+                      value={time}
+                      onChange={e => setGroupTimes(t => ({ ...t, [g.key]: e.target.value }))}
+                      disabled={busy || g.pending}
+                      aria-label="Planned time"
+                      aria-invalid={!plan}
+                    />
+                  ) : (
+                    <span className={styles.time}>{time}</span>
+                  )}
                 </div>
+                {!g.pending && !plan && (
+                  <p className={clsx(styles.check, styles.checkBad)}>
+                    {isToday(g)
+                      ? time
+                        ? `${time} has already passed — pick a later time`
+                        : 'Pick a send time for today'
+                      : 'Pick a date that is not in the past'}
+                  </p>
+                )}
                 {!g.pending && <CheckLine check={cardChecks[g.key]} date={dateOf(g)} />}
                 <div className={styles.actions}>
                   <button
@@ -704,7 +753,7 @@ export default function App() {
                     <li key={r.id} onClick={() => void scrollToRow(r.id)} title="Scroll to row">
                       <span className={styles.id}>#{r.id}</span>
                       <span className={styles.subject}>{r.subject}</span>
-                      <span className={clsx(styles.state, r.plan === plan && styles.stateOk)}>
+                      <span className={clsx(styles.state, plan && r.plan === plan && styles.stateOk)}>
                         {r.plan ?? 'no plan'}
                       </span>
                       <span
