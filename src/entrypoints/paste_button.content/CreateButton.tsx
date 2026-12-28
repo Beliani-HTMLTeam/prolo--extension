@@ -13,10 +13,12 @@ type Elems = {
 };
 
 const createBtn = (text: string, parent: HTMLElement, cb: (e: MouseEvent) => void | Promise<void>) => {
-  let btn = document.createElement('button');
+  const btn = document.createElement('button');
+  btn.type = 'button';
   btn.textContent = text;
   btn.addEventListener('click', cb);
   parent.appendChild(btn);
+  return btn;
 };
 
 const ensureToaster = () => {
@@ -148,10 +150,11 @@ export const CreateButton = (elems: Elems, target: string) => {
 
         if (!elems.custom) return;
 
-        for (let [langKey, entry] of Object.entries(elems.custom)) {
-          const parent = entry.textArea.parentElement;
+        for (const entry of Object.values(elems.custom)) {
+          const parent = entry.updateBtn.parentElement;
           if (!parent) return;
-          createBtn('Paste and update LP', parent, async e => {
+
+          const pasteBtn = createBtn('Paste and update LP', parent, async e => {
             e.preventDefault();
             try {
               let hasLangVerification = true;
@@ -212,6 +215,11 @@ export const CreateButton = (elems: Elems, target: string) => {
               console.log(e);
             }
           });
+
+          const pasteRow = document.createElement('div');
+          pasteRow.style.marginTop = '6px';
+          pasteRow.appendChild(pasteBtn);
+          entry.updateBtn.after(pasteRow);
         }
       });
       break;
