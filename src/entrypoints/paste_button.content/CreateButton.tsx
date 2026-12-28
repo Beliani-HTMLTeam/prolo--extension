@@ -16,6 +16,7 @@ const createBtn = (text: string, parent: HTMLElement, cb: (e: MouseEvent) => voi
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.textContent = text;
+  btn.classList.add('prolo-paste-action');
   btn.addEventListener('click', cb);
   parent.appendChild(btn);
   return btn;
@@ -46,7 +47,7 @@ export const CreateButton = (elems: Elems, target: string) => {
 
       const upd = document.querySelector<HTMLInputElement>(elems.updateBtn);
       if (!upd?.parentElement) return;
-      createBtn('Paste and update body', upd.parentElement, async e => {
+      const pasteBtn = createBtn('Paste and update body', upd.parentElement, async e => {
         e.preventDefault();
         try {
           let srcBtn = document.querySelector<HTMLAnchorElement>('#cke_19');
@@ -118,6 +119,11 @@ export const CreateButton = (elems: Elems, target: string) => {
           console.log(e);
         }
       });
+
+      const emailPasteRow = document.createElement('div');
+      emailPasteRow.style.marginTop = '6px';
+      emailPasteRow.appendChild(pasteBtn);
+      upd.after(emailPasteRow);
       break;
     case 'shop_content':
       window.addEventListener('load', () => {

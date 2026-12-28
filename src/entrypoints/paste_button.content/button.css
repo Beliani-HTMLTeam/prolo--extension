@@ -1,0 +1,25 @@
+button.prolo-paste-action {
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid #b8bdc4;
+  border-radius: 4px;
+  background: #f5f6f7;
+  color: #24292f;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button.prolo-paste-action:hover {
+  background: #e9ebee;
+  border-color: #9da4ac;
+}
+
+button.prolo-paste-action:active {
+  background: #dfe2e6;
+}
+
+button.prolo-paste-action:focus-visible {
+  outline: 2px solid #385f8a;
+  outline-offset: 2px;
+}

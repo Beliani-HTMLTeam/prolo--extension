@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { CreateButton } from './CreateButton';
+import './button.css';
 
 export default defineContentScript({
   matches: [`*://*.prologistics.info/*news_email.php*`, `*://*.prologistics.info/*shop_content.php*`],
