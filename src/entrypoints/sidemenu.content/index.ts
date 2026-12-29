@@ -1,62 +1,316 @@
+import { EXTRA_LINKS, FALLBACK_CATEGORY_ID, MENU_CATEGORIES } from './categories';
 import './style.scss';
+
+const COLLAPSED_KEY = 'leftSideMenuCollapsed';
+const COLLAPSED_BODY_CLASS = 'left-menu-collapsed';
+const OPEN_CATEGORIES_KEY = 'proloSideMenuOpen';
+const MOBILE_WIDTH = 700;
 
 export default defineContentScript({
   matches: ['*://*.prologistics.info/*'],
   main() {
-    const cleanupSideMenu = () => {
-      // // remove string(21) "www.prologistics.info" text node
-      // const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
-      // const nodesToRemove: Node[] = [];
-      // let node;
-      // while ((node = walker.nextNode())) {
-      //   if (node.nodeValue && node.nodeValue.includes('string(21) "www.prologistics.info"')) {
-      //     nodesToRemove.push(node);
-      //   }
-      // }
-      // nodesToRemove.forEach(n => n.parentNode?.removeChild(n));
+    const sideMenu = document.querySelector<HTMLElement>('.leftSideMenu');
+    if (!sideMenu || sideMenu.classList.contains('psm')) return;
 
-      const sideMenu = document.querySelector('.leftSideMenu');
-      if (!sideMenu) return;
-
-      let menuElement = sideMenu.querySelector('.leftMenuInner') as HTMLElement | null;
-
-      // czasami nie ma inner menu, style sie rozjezdzaja
-      if (!menuElement) {
-        menuElement = document.createElement('div');
-        menuElement.classList.add('leftMenuInner');
-
-        while (sideMenu.firstChild) {
-          menuElement.appendChild(sideMenu.firstChild);
-        }
-
-        sideMenu.appendChild(menuElement);
-      }
-      if (!menuElement) return;
-
-      const links = menuElement.querySelectorAll('a');
-      links.forEach(a => {
-        if (a.style.pointerEvents === 'none') {
-          a.classList.add('hidden');
-        }
-      });
-
-      const brs = menuElement.querySelectorAll('br');
-      brs.forEach(br => br.remove());
-
-      const menuEntries = Array.from(menuElement.childNodes).filter(node => node.nodeType === Node.TEXT_NODE);
-      const spaceRegex = /&nbsp;/g;
-
-      menuEntries.forEach(node => {
-        const cleanedText = node.textContent?.replace(spaceRegex, '').trim();
-
-        if (!cleanedText) {
-          node.remove();
-        } else if (node.textContent !== cleanedText) {
-          node.textContent = cleanedText;
-        }
-      });
-    };
-
-    cleanupSideMenu();
+    removeDebugOutput(sideMenu);
+    buildMenu(sideMenu);
+    setupCollapse(sideMenu);
   },
 });
+
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // storage blocked or full: the menu still works, it only forgets its state
+  }
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function button(className: string, label: string) {
+  const node = el('button', className);
+  node.type = 'button';
+  node.title = label;
+  node.setAttribute('aria-label', label);
+  return node;
+}
+
+const linkLabel = (link: HTMLAnchorElement) => (link.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+const isAllowed = (link: HTMLAnchorElement) => link.style.pointerEvents !== 'none';
+
+function removeDebugOutput(sideMenu: HTMLElement) {
+  const layoutTable = sideMenu.closest('table');
+  if (layoutTable?.parentElement !== document.body) return;
+  for (const node of Array.from(document.body.childNodes)) {
+    if (node === layoutTable) break;
+    if (node.nodeType === Node.TEXT_NODE && /^string\(\d+\) "[\w.-]+"$/.test(node.textContent?.trim() ?? ''))
+      node.remove();
+  }
+}
+
+function buildMenu(sideMenu: HTMLElement) {
+  const nativeInner = sideMenu.querySelector<HTMLElement>('.leftMenuInner') ?? sideMenu;
+  const timesheet = nativeInner.querySelector<HTMLElement>('.timesheet_wrapper');
+  const company = nativeInner.querySelector<HTMLElement>('#company_id');
+  const links = Array.from(nativeInner.querySelectorAll('a')).filter(link => !timesheet?.contains(link));
+
+  const inner = el('div', 'leftMenuInner psm-inner');
+  const stash = el('div', 'psm-stash');
+  stash.hidden = true;
+
+  const takeLink = (matches: (link: HTMLAnchorElement) => boolean) => {
+    const index = links.findIndex(matches);
+    return index === -1 ? undefined : links.splice(index, 1)[0];
+  };
+  const logout = takeLink(link => link.pathname === '/logout.php');
+  const changePassword = takeLink(link => link.pathname === '/loginchpw.php');
+
+  for (const { label, href } of EXTRA_LINKS) {
+    if (links.some(link => link.pathname === href)) continue;
+    const link = el('a', '', label);
+    link.href = href;
+    links.push(link);
+  }
+
+  const { nav, filter } = buildCategories(links.filter(isAllowed));
+  stash.append(...links.filter(link => !isAllowed(link)));
+  if (changePassword && !isAllowed(changePassword)) stash.append(changePassword);
+
+  const header = el('header', 'psm-header');
+  header.append(buildProfile(logout, changePassword && isAllowed(changePassword) ? changePassword : undefined));
+  if (timesheet) header.append(timesheet);
+  if (company) header.append(buildCompanyField(company));
+  header.append(filter);
+  inner.append(header, nav);
+
+  const leftovers = [...nativeInner.childNodes, ...sideMenu.childNodes].filter(node => node !== nativeInner);
+  for (const node of new Set(leftovers)) {
+    const hasText = !!node.textContent?.trim();
+    const isContent =
+      node instanceof HTMLElement
+        ? !node.matches('script, style, br, input[type="hidden"]') &&
+          (hasText || !!node.querySelector('input, button, select, img'))
+        : node.nodeType === Node.TEXT_NODE && hasText;
+    (isContent ? nav : stash).append(node);
+  }
+  inner.append(stash);
+
+  sideMenu.replaceChildren(inner);
+  sideMenu.classList.add('psm');
+}
+
+function buildProfile(logout: HTMLAnchorElement | undefined, changePassword: HTMLAnchorElement | undefined) {
+  const profile = el('div', 'psm-profile');
+  const name = (logout && linkLabel(logout).replace(/^logout\s*/i, '')) || 'Prologistics';
+  const nameLabel = el('span', 'psm-name', name);
+  nameLabel.title = name;
+  profile.append(nameLabel);
+
+  if (changePassword) profile.append(changePassword);
+  if (logout) {
+    logout.textContent = 'Logout';
+    logout.title = 'Log out of Prologistics';
+    profile.append(logout);
+  }
+  return profile;
+}
+
+function buildCompanyField(company: HTMLElement) {
+  for (const node of Array.from(company.parentNode?.childNodes ?? [])) {
+    if (node.nodeType === Node.TEXT_NODE && node.textContent?.replace(':', '').trim() === 'Company') node.remove();
+  }
+  const label = el('label', 'psm-company', 'Company');
+  label.append(company);
+  return label;
+}
+
+function matchScore(link: HTMLAnchorElement): number {
+  if (link.origin !== location.origin) return 0;
+
+  const linkPath = link.pathname.replace(/\/+$/, '');
+  const currentPath = location.pathname.replace(/\/+$/, '');
+  if (!linkPath) return 0;
+  if (linkPath !== currentPath && !(linkPath.startsWith('/react/') && currentPath.startsWith(`${linkPath}/`))) return 0;
+
+  const current = new URLSearchParams(location.search);
+  const params = Array.from(new URLSearchParams(link.search)).filter(([, value]) => value !== '');
+  if (params.some(([key, value]) => current.get(key) !== value)) return 0;
+  return linkPath.length * 100 + params.length;
+}
+
+function findCurrentLink(links: HTMLAnchorElement[]) {
+  let best: HTMLAnchorElement | undefined;
+  let bestScore = 0;
+  for (const link of links) {
+    const score = matchScore(link);
+    if (score > bestScore) {
+      best = link;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+function buildCategories(links: HTMLAnchorElement[]) {
+  const nav = el('nav', 'psm-nav');
+  nav.setAttribute('aria-label', 'Admin menu');
+  const filter = el('input', 'psm-filter');
+  filter.type = 'search';
+  filter.placeholder = 'Filter menu…';
+  filter.setAttribute('aria-label', 'Filter menu');
+  filter.autocomplete = 'off';
+
+  const linksByLabel = new Map<string, HTMLAnchorElement[]>();
+  for (const link of links) {
+    const label = linkLabel(link).toLowerCase();
+    linksByLabel.set(label, [...(linksByLabel.get(label) ?? []), link]);
+  }
+  const takeLinks = (label: string) => {
+    const key = label.toLowerCase();
+    const found = linksByLabel.get(key) ?? [];
+    linksByLabel.delete(key);
+    return found;
+  };
+
+  const categories = MENU_CATEGORIES.map(({ id, title, groups }) => ({
+    id,
+    title,
+    groups: groups.map(group => ({ title: group.title, links: group.links.flatMap(takeLinks) })),
+  }));
+  const unknownLinks = Array.from(linksByLabel.values()).flat();
+  categories.find(({ id }) => id === FALLBACK_CATEGORY_ID)?.groups.push({ title: 'More', links: unknownLinks });
+
+  const currentLink = findCurrentLink(links);
+  currentLink?.setAttribute('aria-current', 'page');
+
+  const openIds = new Set((readStorage(OPEN_CATEGORIES_KEY) ?? '').split(',').filter(Boolean));
+
+  const sections = categories
+    .map(category => ({ ...category, groups: category.groups.filter(group => group.links.length > 0) }))
+    .filter(category => category.groups.length > 0)
+    .map(({ id, title, groups }) => {
+      const section = el('details', 'psm-category');
+      const summary = el('summary', 'psm-category-title', title);
+      const list = el('div', 'psm-links');
+      section.append(summary, list);
+
+      const entries = groups.map(group => {
+        const heading = group.title && groups.length > 1 ? el('div', 'psm-group-title', group.title) : undefined;
+        if (heading) list.append(heading);
+        list.append(...group.links);
+        return {
+          heading,
+          links: group.links.map(link => ({
+            link,
+            text: `${title} ${group.title ?? ''} ${linkLabel(link)}`.toLowerCase(),
+          })),
+        };
+      });
+
+      let isOpen = openIds.has(id) || groups.some(group => group.links.some(link => link === currentLink));
+      section.open = isOpen;
+
+      summary.addEventListener('click', () => {
+        if (filter.value.trim()) return;
+        isOpen = !section.open;
+        if (isOpen) openIds.add(id);
+        else openIds.delete(id);
+        writeStorage(OPEN_CATEGORIES_KEY, Array.from(openIds).join(','));
+      });
+
+      const applyFilter = (words: string[]) => {
+        let total = 0;
+        for (const { heading, links } of entries) {
+          let matches = 0;
+          for (const { link, text } of links) {
+            const visible = words.every(word => text.includes(word));
+            link.classList.toggle('psm-filtered', !visible);
+            if (visible) matches++;
+          }
+          if (heading) heading.hidden = matches === 0;
+          total += matches;
+        }
+        section.hidden = total === 0;
+        section.open = words.length > 0 || isOpen;
+        return total;
+      };
+
+      return { section, applyFilter };
+    });
+
+  const empty = el('p', 'psm-empty', 'No matching links');
+  empty.hidden = true;
+  nav.append(...sections.map(({ section }) => section), empty);
+
+  const runFilter = () => {
+    const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const total = sections.reduce((sum, { applyFilter }) => sum + applyFilter(words), 0);
+    empty.hidden = total > 0;
+  };
+  filter.addEventListener('input', runFilter);
+  filter.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      filter.value = '';
+      runFilter();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+    }
+  });
+
+  return { nav, filter };
+}
+
+function setupCollapse(sideMenu: HTMLElement) {
+  const hideButton = button('psm-toggle psm-hide', 'Hide menu');
+  const showButton = button('psm-toggle psm-show', 'Show menu');
+  sideMenu.querySelector('.psm-inner')?.append(hideButton);
+  document.body.append(showButton);
+
+  const showCollapsed = () => {
+    sideMenu.classList.add('psm-hidden');
+    showButton.hidden = false;
+    document.body.classList.add(COLLAPSED_BODY_CLASS);
+  };
+
+  const isMobile = window.innerWidth < MOBILE_WIDTH;
+  if (isMobile || readStorage(COLLAPSED_KEY) === '1') {
+    sideMenu.classList.add('psm-collapsed');
+    showCollapsed();
+  } else {
+    showButton.hidden = true;
+    document.body.classList.remove(COLLAPSED_BODY_CLASS);
+  }
+
+  hideButton.addEventListener('click', async () => {
+    writeStorage(COLLAPSED_KEY, '1');
+    sideMenu.classList.add('psm-animated', 'psm-collapsed');
+    await Promise.allSettled(sideMenu.getAnimations().map(animation => animation.finished));
+    showCollapsed();
+    showButton.focus({ preventScroll: true });
+  });
+  showButton.addEventListener('click', () => {
+    writeStorage(COLLAPSED_KEY, '0');
+    showButton.hidden = true;
+    document.body.classList.remove(COLLAPSED_BODY_CLASS);
+    sideMenu.classList.add('psm-animated');
+    sideMenu.classList.remove('psm-hidden');
+    sideMenu.getBoundingClientRect();
+    sideMenu.classList.remove('psm-collapsed');
+    hideButton.focus({ preventScroll: true });
+  });
+}
