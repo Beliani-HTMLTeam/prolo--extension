@@ -4,6 +4,7 @@ import './style.scss';
 const COLLAPSED_KEY = 'leftSideMenuCollapsed';
 const COLLAPSED_BODY_CLASS = 'left-menu-collapsed';
 const MOBILE_WIDTH = 700;
+const DEBUG_OUTPUT = /^(string\(\d+\) "[\w.-]+"|Finish: [\d.]+(E-?\d+)?)$/i;
 
 export default defineContentScript({
   matches: ['*://*.prologistics.info/*'],
@@ -57,8 +58,9 @@ function removeDebugOutput(sideMenu: HTMLElement) {
   if (layoutTable?.parentElement !== document.body) return;
   for (const node of Array.from(document.body.childNodes)) {
     if (node === layoutTable) break;
-    if (node.nodeType === Node.TEXT_NODE && /^string\(\d+\) "[\w.-]+"$/.test(node.textContent?.trim() ?? ''))
-      node.remove();
+    if (node.nodeType !== Node.TEXT_NODE || !DEBUG_OUTPUT.test(node.textContent?.trim() ?? '')) continue;
+    if (node.nextSibling instanceof HTMLBRElement) node.nextSibling.remove();
+    node.remove();
   }
 }
 
