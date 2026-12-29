@@ -3,7 +3,6 @@ import './style.scss';
 
 const COLLAPSED_KEY = 'leftSideMenuCollapsed';
 const COLLAPSED_BODY_CLASS = 'left-menu-collapsed';
-const OPEN_CATEGORIES_KEY = 'proloSideMenuOpen';
 const MOBILE_WIDTH = 700;
 
 export default defineContentScript({
@@ -139,18 +138,24 @@ function buildCompanyField(company: HTMLElement) {
   return label;
 }
 
+function pathScore(linkPath: string, currentPath: string): number {
+  if (linkPath === currentPath) return 3000;
+  if (linkPath.startsWith('/react/') && currentPath.startsWith(`${linkPath}/`)) return 1000 + linkPath.length * 10;
+  if (linkPath === currentPath.replace(/\.php$/, 's.php')) return 500;
+  return 0;
+}
+
 function matchScore(link: HTMLAnchorElement): number {
   if (link.origin !== location.origin) return 0;
 
   const linkPath = link.pathname.replace(/\/+$/, '');
-  const currentPath = location.pathname.replace(/\/+$/, '');
-  if (!linkPath) return 0;
-  if (linkPath !== currentPath && !(linkPath.startsWith('/react/') && currentPath.startsWith(`${linkPath}/`))) return 0;
+  const score = linkPath ? pathScore(linkPath, location.pathname.replace(/\/+$/, '')) : 0;
+  if (score === 0) return 0;
 
   const current = new URLSearchParams(location.search);
   const params = Array.from(new URLSearchParams(link.search)).filter(([, value]) => value !== '');
-  if (params.some(([key, value]) => current.get(key) !== value)) return 0;
-  return linkPath.length * 100 + params.length;
+  const paramsMatch = params.every(([key, value]) => current.get(key) === value);
+  return paramsMatch ? score + 1 + params.length : score;
 }
 
 function findCurrentLink(links: HTMLAnchorElement[]) {
@@ -198,12 +203,10 @@ function buildCategories(links: HTMLAnchorElement[]) {
   const currentLink = findCurrentLink(links);
   currentLink?.setAttribute('aria-current', 'page');
 
-  const openIds = new Set((readStorage(OPEN_CATEGORIES_KEY) ?? '').split(',').filter(Boolean));
-
   const sections = categories
     .map(category => ({ ...category, groups: category.groups.filter(group => group.links.length > 0) }))
     .filter(category => category.groups.length > 0)
-    .map(({ id, title, groups }) => {
+    .map(({ title, groups }) => {
       const section = el('details', 'psm-category');
       const summary = el('summary', 'psm-category-title', title);
       const list = el('div', 'psm-links');
@@ -222,15 +225,12 @@ function buildCategories(links: HTMLAnchorElement[]) {
         };
       });
 
-      let isOpen = openIds.has(id) || groups.some(group => group.links.some(link => link === currentLink));
+      let isOpen = groups.some(group => group.links.some(link => link === currentLink));
       section.open = isOpen;
 
       summary.addEventListener('click', () => {
         if (filter.value.trim()) return;
         isOpen = !section.open;
-        if (isOpen) openIds.add(id);
-        else openIds.delete(id);
-        writeStorage(OPEN_CATEGORIES_KEY, Array.from(openIds).join(','));
       });
 
       const applyFilter = (words: string[]) => {
