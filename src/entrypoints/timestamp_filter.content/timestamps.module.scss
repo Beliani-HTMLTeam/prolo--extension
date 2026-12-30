@@ -1,0 +1,266 @@
+// Controls, table and messages come from issue_list.content/list.module.scss (`base`).
+$text: #332524;
+$muted: #756863;
+$border: #dcd9d6;
+$hover: #ebe8e5;
+$accent: #7a1e00;
+$accent-soft: #f7e6df;
+$danger: #a8281a;
+$danger-soft: #fdf0ee;
+$success: #1f7a3d;
+
+.page {
+  // the admin styles set their own font on every cell
+  td {
+    font: inherit;
+  }
+
+  .minus {
+    color: $danger;
+  }
+
+  .plus {
+    color: $success;
+  }
+
+  .arrow {
+    justify-content: center;
+    width: 28px;
+    padding: 0;
+  }
+
+  .presets {
+    flex-wrap: wrap;
+  }
+
+  .device {
+    width: 140px;
+  }
+
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: $accent-soft;
+    color: #612818;
+
+    svg {
+      flex: none;
+    }
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 0 0 14px;
+
+    > div {
+      padding: 10px 12px;
+      border: 1px solid $border;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    dt {
+      color: $muted;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    dd {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+    }
+
+    .summaryNote {
+      min-height: 17px;
+      color: $muted;
+      font-size: 12px;
+      font-weight: 400;
+    }
+  }
+
+  .table {
+    td {
+      padding: 6px 8px;
+    }
+
+    .number {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    td:first-child {
+      white-space: nowrap;
+    }
+
+    // same tint as the native row, soft enough to read on
+    .tinted {
+      background: color-mix(in srgb, var(--tint) 16%, #ffffff);
+    }
+
+    .groupRow {
+      &,
+      &:hover {
+        background: none;
+      }
+
+      th {
+        position: static;
+        padding: 12px 8px 6px;
+        border-radius: 0;
+        background: #ffffff;
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+      }
+
+      strong {
+        color: $text;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      span:not(span span) {
+        margin-left: 14px;
+      }
+    }
+  }
+
+  .sortButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: $accent;
+    }
+  }
+
+  // the arrow must not push the label off the numbers under it
+  .number .sortButton {
+    flex-direction: row-reverse;
+  }
+
+  .weekday {
+    display: inline-block;
+    width: 28px;
+    color: $muted;
+  }
+
+  .repeated {
+    opacity: 0.45;
+  }
+
+  .cellButton {
+    margin: 0 -4px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: $text;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: $accent-soft;
+      color: $accent;
+    }
+  }
+
+  .quiet {
+    color: $muted;
+  }
+
+  .comment {
+    max-width: 320px;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .note {
+    display: block;
+    color: $muted;
+    font-size: 11px;
+  }
+
+  .requested {
+    color: $accent;
+    font-weight: 600;
+  }
+
+  .open {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #e5f3e6;
+    color: #2b6a34;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .absence {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: $hover;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .statusYes {
+    background: #e5f3e6;
+    color: #2b6a34;
+  }
+
+  .statusNo {
+    background: $danger-soft;
+    color: $danger;
+  }
+
+  .decide {
+    display: flex;
+    gap: 2px;
+    margin-left: -6px;
+  }
+
+  .columnsToggle {
+    width: fit-content;
+    margin-top: 8px;
+    color: $muted;
+  }
+
+  .dialog {
+    width: min(440px, calc(100vw - 32px));
+
+    .hint {
+      margin: 0;
+    }
+  }
+
+  .eventTime {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 8px;
+  }
+}

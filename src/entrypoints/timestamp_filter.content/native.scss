@@ -1,0 +1,48 @@
+// The native page is only hidden: its form knows the billing period, the report buttons and the lists of people.
+.rightSideBlock:has(> #prolo-timestamps-root) > :not(#prolo-timestamps-root, #timestampFilterForm) {
+  display: none !important;
+}
+
+// The native scripts fill a list of people only once its select is in the visible area (IntersectionObserver), so the
+// form is invisible instead of not displayed, with its selects in the corner of the window.
+.rightSideBlock:has(> #prolo-timestamps-root) > #timestampFilterForm {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  visibility: hidden;
+
+  select {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    // select2 sets -1px, which is just outside the window
+    margin: 0 !important;
+  }
+}
+
+.prolo-timestamps-return {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0 0 10px;
+  padding: 0 10px;
+  border: 1px solid #dcd9d6;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #332524;
+  font:
+    600 13px/1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: #ebe8e5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9a3218;
+    outline-offset: 1px;
+  }
+}
