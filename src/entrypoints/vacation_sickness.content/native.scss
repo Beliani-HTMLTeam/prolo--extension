@@ -1,0 +1,59 @@
+// The native page is only hidden: its scripts fill the lists of people and companies.
+.rightSideBlock:has(> #prolo-vacation-root) > :not(#prolo-vacation-root, form) {
+  display: none !important;
+}
+
+// Lists may be filled only while their selects are in the visible area (see timestamp_filter.content/native.scss), so
+// the forms are invisible instead of not displayed, with the selects in the corner of the window.
+.rightSideBlock:has(> #prolo-vacation-root) > form {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  visibility: hidden;
+
+  select {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    margin: 0 !important;
+  }
+}
+
+// a real size: the native scripts lay out their controls in it
+.prolo-vacation-frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 800px;
+  border: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.prolo-vacation-return {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0 0 10px;
+  padding: 0 10px;
+  border: 1px solid #dcd9d6;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #332524;
+  font:
+    600 13px/1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: #ebe8e5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9a3218;
+    outline-offset: 1px;
+  }
+}

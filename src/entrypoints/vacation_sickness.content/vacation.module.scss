@@ -1,0 +1,165 @@
+// Controls and table come from issue_list.content/list.module.scss (`base`), cells and summary from
+// timestamp_filter.content/timestamps.module.scss (`shared`).
+$muted: #756863;
+$border: #dcd9d6;
+$surface: #f7f6f5;
+$hover: #ebe8e5;
+$accent: #7a1e00;
+
+.page {
+  .table {
+    .declined > td {
+      color: $muted;
+    }
+
+    select {
+      width: auto;
+      max-width: 130px;
+      // in line with the text of the row
+      margin: -4px 0;
+    }
+  }
+
+  .day {
+    white-space: nowrap;
+  }
+
+  .history {
+    display: inline-flex;
+    margin-left: 4px;
+    color: $muted;
+    vertical-align: -2px;
+    opacity: 0.6;
+
+    &:hover,
+    &:focus-visible {
+      color: $accent;
+      opacity: 1;
+    }
+  }
+
+  .totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-top: 3px;
+    font-size: 13px;
+    font-weight: 400;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+  }
+
+  .below {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .export {
+    display: flex;
+    gap: 6px;
+
+    select {
+      width: 180px;
+    }
+  }
+
+  .timeline {
+    padding: 8px 12px 10px;
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+  }
+
+  .timelineRow {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    align-items: center;
+    gap: 12px;
+
+    & + & {
+      border-top: 1px solid $hover;
+    }
+  }
+
+  .timelineName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ticks {
+    position: relative;
+    height: 22px;
+    overflow: hidden;
+    color: $muted;
+    font-size: 11px;
+
+    span {
+      position: absolute;
+      top: 3px;
+      padding-left: 3px;
+      white-space: nowrap;
+    }
+  }
+
+  .track {
+    position: relative;
+    height: 34px;
+    overflow: hidden;
+  }
+
+  .gridLine,
+  .now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: $hover;
+  }
+
+  .now {
+    z-index: 1;
+    width: 2px;
+    background: $accent;
+  }
+
+  .bar {
+    --bar: #c9c3be;
+
+    position: absolute;
+    top: 6px;
+    height: 22px;
+    // one day of a year is still a target to hit
+    min-width: 6px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgb(51 37 36 / 35%);
+    border-radius: 3px;
+    background: var(--bar);
+    cursor: pointer;
+
+    &:hover {
+      border-color: $accent;
+      box-shadow: 0 0 0 1px $accent;
+    }
+
+    // not approved yet
+    &.barOpen {
+      border-style: dashed;
+      background: repeating-linear-gradient(135deg, var(--bar) 0 4px, #ffffff 4px 8px);
+    }
+
+    &.barDeclined {
+      opacity: 0.4;
+    }
+  }
+}
