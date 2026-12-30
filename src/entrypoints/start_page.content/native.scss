@@ -1,0 +1,4 @@
+// The old "Prolo power tool" extension draws its own board here; while both are installed show only this one.
+.rightSideBlock:has(> #prolo-start-page-root) > :is(.issues-tools, .issues-table) {
+  display: none !important;
+}
