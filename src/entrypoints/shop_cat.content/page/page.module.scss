@@ -1,0 +1,51 @@
+// Controls, table and messages come from issue_list.content/list.module.scss (`base`).
+$muted: #756863;
+$border: #dcd9d6;
+$hover: #ebe8e5;
+$danger: #a8281a;
+
+.page {
+  max-width: 980px;
+
+  .table {
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+
+    // the admin styles set their own font on every cell
+    td {
+      padding: 6px 8px;
+      font: inherit;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .shop {
+    width: 70px;
+    font-weight: 600;
+  }
+
+  .language {
+    width: 120px;
+    color: $muted;
+  }
+
+  .missing {
+    color: $danger;
+    font-style: normal;
+  }
+
+  .loading {
+    display: block;
+    width: 55%;
+    height: 12px;
+    margin: 3px 0;
+    border-radius: 4px;
+    background: $hover;
+  }
+
+  .slow {
+    margin-bottom: 8px;
+    color: $muted;
+  }
+}

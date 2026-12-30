@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "\\1/react/settings_page/shop_catalogue_settings/#shop_cat?\\2"
+      }
+    },
+    "condition": {
+      "regexFilter": "^(https?://(?:[a-z0-9-]+\\.)*prologistics\\.info)/shop_cat\\.php\\?((?:(?:id|shop_id)=[0-9]*&)*cat_id=[1-9][0-9]*(?:&(?:id|shop_id)=[0-9]*)*)$",
+      "resourceTypes": ["main_frame"],
+      "requestMethods": ["get"]
+    }
+  }
+]

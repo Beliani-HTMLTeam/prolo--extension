@@ -4,6 +4,7 @@ import { handleNextTab, handlePrevTab, handleClickAddBanner } from './tabActions
 import { handleSaveZipToStorage, handleClearZipStorage, handleExtractFileFromZip } from './zipHandlers';
 import { handleFetchLinkPreview } from './linkPreview';
 import { handleLoadOverlay, handleLoadPhrases, handleOpenEditor } from './popupPreview';
+import { handleSetShell } from './shopCat';
 
 type SendResponse = (response?: any) => void;
 type Handler = (message: any, sender: any, sendResponse: SendResponse) => boolean | void;
@@ -54,6 +55,13 @@ export function createMessageRouter(extra: {
       'popupPreview:openEditor',
       (_message, sender, sendResponse) => {
         void handleOpenEditor(sender).then(sendResponse);
+        return true;
+      },
+    ],
+    [
+      'shopCat:setShell',
+      (message, _sender, sendResponse) => {
+        void handleSetShell(message).then(sendResponse, sendResponse);
         return true;
       },
     ],
