@@ -4,6 +4,8 @@
  * content); `shop_cat_preload.content` then puts the address back.
  */
 
+import { DEFAULT_SHOP_ID, parseSearch, toSearch } from '@/entrypoints/shop_catalogue.content/filters';
+
 export const SHELL_PATH = '/react/settings_page/shop_catalogue_settings/';
 export const SHELL_HASH = '#shop_cat?';
 
@@ -25,6 +27,17 @@ export function readCategoryId(address: Address = window.location): number | nul
   if (!isShopCatPage(address)) return null;
   const id = Number(new URLSearchParams(address.search).get('cat_id'));
   return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/**
+ * The shop catalogue the category belongs to: active categories in English in the Swiss shop, the other shops open with
+ * their own languages (English is not a main one everywhere).
+ */
+export function getCatalogueAddress({ search }: Pick<Location, 'search'> = window.location): string {
+  const { shopId } = parseSearch(search);
+  const languages = shopId === DEFAULT_SHOP_ID ? ['english'] : null;
+  const query = toSearch({ shopId, status: 'active', languages, onlyMainIcon: true, text: '' });
+  return `/react/settings_page/shop_catalogue/${query}`;
 }
 
 /** The rule leaves addresses with an unknown parameter alone, so this one always leads to the native page. */

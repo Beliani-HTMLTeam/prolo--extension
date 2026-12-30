@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { readTexts } from '@/entrypoints/shop_catalogue.content/model';
 import rules from '../../../../public/rules/shop_cat.json';
 import { languages } from '../utils/settings';
-import { readCategoryId, readShellAddress, toNativeAddress, toPageAddress } from './location';
+import { getCatalogueAddress, readCategoryId, readShellAddress, toNativeAddress, toPageAddress } from './location';
 import { findMissing, pickCategory, toCategoryTexts, toColumn, toRows } from './model';
 
 const HOST = 'https://www.prologistics.info';
@@ -52,6 +52,16 @@ test('category of the address', () => {
   expect(readCategoryId(at('/shop_cat.php?id=0&parent_id=1685'))).toBeNull();
   expect(readCategoryId(at('/shop_cat.php?cat_id=0'))).toBeNull();
   expect(readCategoryId(at('/purge.php?cat_id=1685'))).toBeNull();
+});
+
+test('way back to the catalogue of the shop', () => {
+  const path = '/react/settings_page/shop_catalogue/';
+  expect(getCatalogueAddress(at('/shop_cat.php?id=0&cat_id=1685&shop_id=1'))).toBe(
+    `${path}?shop_id=1&status=active&lang%5B%5D=english&only_lang4pics=1`,
+  );
+  expect(getCatalogueAddress(at('/shop_cat.php?cat_id=1685&shop_id=3'))).toBe(
+    `${path}?shop_id=3&status=active&only_lang4pics=1`,
+  );
 });
 
 describe('texts', () => {

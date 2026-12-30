@@ -7,6 +7,7 @@ import { getLanguageName } from '@/entrypoints/shop_catalogue.content/languages'
 import { errorText } from '@/entrypoints/timestamp_filter.content/model';
 import { countryConfigs } from '../utils/settings';
 import { fetchFromCatalogue, fetchFromNativePage } from './api';
+import { getCatalogueAddress } from './location';
 import { findMissing, toColumn, toRows, type CategoryTexts, type Field, type Row } from './model';
 import { takeCategory } from './preload';
 import styles from './page.module.scss';
@@ -43,6 +44,10 @@ const App = ({ id, onClassic }: AppProps) => {
   return (
     <div className={clsx(base.page, styles.page)}>
       <header className={base.header}>
+        <a className={clsx(base.button, styles.back)} href={getCatalogueAddress()}>
+          <Icon icon="mdi:arrow-left" width="14" height="14" />
+          Shop catalogue
+        </a>
         <div className={base.heading}>
           <h1>{name || 'Shop category'}</h1>
           <p>#{id}</p>

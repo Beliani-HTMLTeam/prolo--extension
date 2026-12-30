@@ -7,6 +7,10 @@ $danger: #a8281a;
 .page {
   max-width: 980px;
 
+  .back {
+    text-decoration: none;
+  }
+
   .table {
     border: 1px solid $border;
     border-radius: 6px;
