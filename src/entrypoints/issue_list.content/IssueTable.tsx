@@ -2,7 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import clsx from 'clsx';
 import { issueUrl } from '@/entrypoints/start_page.content/IssueCard';
 import { formatAgo, parseServerDate, splitIssueText } from '@/entrypoints/start_page.content/model';
-import type { ListIssue } from './model';
+import { isRestricted, type ListIssue } from './model';
 import type { Option } from './options';
 import { CommentButton, LinkButtons, Priority, Progress, Tags } from './parts';
 import styles from './list.module.scss';
@@ -126,6 +126,18 @@ const Row = memo(({ issue, mine, selected, busy, priorities, ...actions }: RowPr
 });
 Row.displayName = 'Row';
 
+/** Takes its place in the list, so that the rows match the total, but there is nothing to open or change. */
+const RestrictedRow = ({ id }: { id: string }) => (
+  <tr>
+    <td className={styles.cellCheck} />
+    <td className={styles.cellSubject}>
+      <span className={styles.muted}>No access to this issue</span>
+    </td>
+    <td className={styles.cellId}>{id}</td>
+    <td colSpan={7} />
+  </tr>
+);
+
 type IssueTableProps = RowActions & {
   issues: readonly ListIssue[];
   username: string;
@@ -145,8 +157,9 @@ export const IssueTable = ({
   ...actions
 }: IssueTableProps) => {
   const allRef = useRef<HTMLInputElement>(null);
-  const selectedCount = issues.filter(({ id }) => selection.has(id)).length;
-  const allSelected = issues.length > 0 && selectedCount === issues.length;
+  const selectable = issues.filter(issue => !isRestricted(issue));
+  const selectedCount = selectable.filter(({ id }) => selection.has(id)).length;
+  const allSelected = selectable.length > 0 && selectedCount === selectable.length;
   useEffect(() => {
     if (allRef.current) allRef.current.indeterminate = selectedCount > 0 && !allSelected;
   }, [selectedCount, allSelected]);
@@ -179,17 +192,21 @@ export const IssueTable = ({
           </tr>
         </thead>
         <tbody>
-          {issues.map(issue => (
-            <Row
-              key={issue.id}
-              issue={issue}
-              mine={issue.solving_resp_username === username}
-              selected={selection.has(issue.id)}
-              busy={busy.has(issue.id)}
-              priorities={priorities}
-              {...actions}
-            />
-          ))}
+          {issues.map(issue =>
+            isRestricted(issue) ? (
+              <RestrictedRow key={issue.id} id={issue.id} />
+            ) : (
+              <Row
+                key={issue.id}
+                issue={issue}
+                mine={issue.solving_resp_username === username}
+                selected={selection.has(issue.id)}
+                busy={busy.has(issue.id)}
+                priorities={priorities}
+                {...actions}
+              />
+            ),
+          )}
         </tbody>
       </table>
     </div>

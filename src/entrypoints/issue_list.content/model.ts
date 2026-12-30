@@ -10,7 +10,12 @@ export type ListIssue = BoardIssue & {
   issue_board_name?: string;
   allow_change_priority?: boolean;
   days_passed?: string;
+  /** 1 = the account may not see this issue: the server sends little more than its id (no text, status or dates). */
+  no_access?: number | string;
 };
+
+export const isRestricted = (issue: ListIssue): boolean =>
+  Number(issue.no_access) === 1 || typeof issue.issue !== 'string';
 
 export type BoardColumn = { id: string; name: string };
 export type ColumnGroup = BoardColumn & { issues: ListIssue[]; droppable: boolean };

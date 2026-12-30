@@ -21,7 +21,7 @@ import {
 import { useBoardColumns, useCoreOptions, useIssues, useLazyOptions } from './hooks';
 import { IssueBoard } from './IssueBoard';
 import { IssueTable } from './IssueTable';
-import { getPageButtons, insertIntoOrder, type BoardColumn, type ListIssue } from './model';
+import { getPageButtons, insertIntoOrder, isRestricted, type BoardColumn, type ListIssue } from './model';
 import { NewIssueDialog } from './NewIssueDialog';
 import { Picker } from './Picker';
 import styles from './list.module.scss';
@@ -58,6 +58,7 @@ const App = ({ username, initialSearch, onClassic }: AppProps) => {
   const lazy = useLazyOptions(filters);
   const { page, updatedAt, error, stale, loading, refresh, patch } = useIssues(query, !needsBoard);
   const issues = useMemo(() => page?.issues ?? [], [page]);
+  const selectableIds = useMemo(() => issues.filter(issue => !isRestricted(issue)).map(({ id }) => id), [issues]);
   const pageCount = view === 'list' ? (page?.pageCount ?? 1) : 1;
 
   const search = toSearch(query);
@@ -147,10 +148,9 @@ const App = ({ username, initialSearch, onClassic }: AppProps) => {
 
   const onSelect = useCallback(
     (id: string, selected: boolean, range: boolean) => {
-      const ids = issues.map(issue => issue.id);
-      const from = range && lastSelected.current ? ids.indexOf(lastSelected.current) : -1;
-      const to = ids.indexOf(id);
-      const picked = from === -1 ? [id] : ids.slice(Math.min(from, to), Math.max(from, to) + 1);
+      const from = range && lastSelected.current ? selectableIds.indexOf(lastSelected.current) : -1;
+      const to = selectableIds.indexOf(id);
+      const picked = from === -1 ? [id] : selectableIds.slice(Math.min(from, to), Math.max(from, to) + 1);
       lastSelected.current = id;
       setSelection(current => {
         const next = new Set(current);
@@ -161,7 +161,7 @@ const App = ({ username, initialSearch, onClassic }: AppProps) => {
         return next;
       });
     },
-    [issues],
+    [selectableIds],
   );
 
   const bulk = (question: string, done: string, change: (ids: string[]) => Promise<string[]>) => {
@@ -372,7 +372,7 @@ const App = ({ username, initialSearch, onClassic }: AppProps) => {
               selection={selection}
               busy={busy}
               priorities={core.priorities}
-              onSelectAll={selected => setSelection(new Set(selected ? issues.map(({ id }) => id) : []))}
+              onSelectAll={selected => setSelection(new Set(selected ? selectableIds : []))}
               onSelect={onSelect}
               onOpenComments={openComments}
               onPickTag={pickTag}

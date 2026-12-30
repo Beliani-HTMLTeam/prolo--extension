@@ -10,7 +10,15 @@ import {
   toSearch,
   type Query,
 } from './filters';
-import { addDetails, getPageButtons, getRefusal, groupIntoColumns, insertIntoOrder, type ListIssue } from './model';
+import {
+  addDetails,
+  getPageButtons,
+  getRefusal,
+  groupIntoColumns,
+  insertIntoOrder,
+  isRestricted,
+  type ListIssue,
+} from './model';
 import { readList, readMap, readUsers } from './options';
 
 const query = (fields: Partial<Query>): Query => ({
@@ -131,6 +139,15 @@ describe('board', () => {
     // the card it was dropped before left the column meanwhile
     expect(insertIntoOrder(['1', '2'], '9', '7')).toEqual(['1', '2', '9']);
   });
+});
+
+test('recognises issues the account may not see', () => {
+  // as sent by the server: no text, status or dates
+  const stub = { id: '574503', issue_board_column: null, no_access: 1 } as unknown as ListIssue;
+  expect(isRestricted(stub)).toBe(true);
+  expect(isRestricted({ id: '1' } as ListIssue)).toBe(true);
+  expect(isRestricted(issue('1', '64'))).toBe(false);
+  expect(isRestricted({ ...issue('1', '64'), issue: '' })).toBe(false);
 });
 
 test('page buttons are cut around the current page', () => {
