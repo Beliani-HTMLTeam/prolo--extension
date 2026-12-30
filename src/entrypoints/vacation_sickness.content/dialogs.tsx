@@ -21,7 +21,7 @@ type FormDialogProps = {
   children: ReactNode;
 };
 
-const FormDialog = ({
+export const FormDialog = ({
   title,
   submit,
   submitting,
