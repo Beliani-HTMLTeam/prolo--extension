@@ -3,10 +3,10 @@ import { shopLanguageMap } from './types/types';
 
 export const ALIAS_TABLE_SELECTOR = '#aliasForURL';
 
-const LANGUAGE_UPDATE_DELAY_MS = 3000;
+export const LANGUAGE_UPDATE_DELAY_MS = 3000;
 const MAIN_UPDATE_SETTLE_MS = 1000;
 
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+export const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export function getShopIdFromUrl(): string | null {
   return new URLSearchParams(window.location.search).get('shop_id');
@@ -34,7 +34,7 @@ function clickLanguageButtons(shopId: string): void {
   });
 }
 
-function clickMainUpdateButton(): void {
+export function clickMainUpdateButton(): boolean {
   const [mainButton] = document.querySelectorAll<HTMLInputElement>('input.update-btn[type="button"][value="Update"]');
 
   if (mainButton) {
@@ -43,6 +43,7 @@ function clickMainUpdateButton(): void {
   } else {
     console.log('Main Update button not found');
   }
+  return !!mainButton;
 }
 
 export async function realUpdate() {
@@ -74,7 +75,7 @@ function collectPurgeTargets(): Record<string, string[]> {
   return pathsByDomain;
 }
 
-async function purgeDomain(domain: string, paths: string[]): Promise<void> {
+async function purgeDomain(domain: string, paths: string[]): Promise<boolean> {
   const formData = new FormData();
   formData.append('domain', domain);
   formData.append('prio', '1');
@@ -82,23 +83,31 @@ async function purgeDomain(domain: string, paths: string[]): Promise<void> {
   formData.append('purge', 'Purge');
 
   try {
-    await fetch(`${window.location.origin}${config.paths.purge}`, { method: 'POST', body: formData });
+    const { ok } = await fetch(`${window.location.origin}${config.paths.purge}`, { method: 'POST', body: formData });
+    return ok;
   } catch (err) {
     console.error(`Error while purging ${domain}:`, err);
+    return false;
   }
 }
 
+/** Purges the shop addresses of this page. */
+export async function purgeAliases(): Promise<{ count: number; failed: number }> {
+  let count = 0;
+  let failed = 0;
+  for (const [domain, paths] of Object.entries(collectPurgeTargets())) {
+    count += paths.length;
+    if (!(await purgeDomain(domain, paths))) failed += paths.length;
+  }
+  return { count, failed };
+}
+
 export async function purge() {
-  const targets = collectPurgeTargets();
-  const count = Object.values(targets).reduce((sum, paths) => sum + paths.length, 0);
+  const { count } = await purgeAliases();
 
   if (count === 0) {
     console.log('No URLs found to purge');
     return;
-  }
-
-  for (const [domain, paths] of Object.entries(targets)) {
-    await purgeDomain(domain, paths);
   }
 
   alert(`Purge completed! (urls: ${count})`);

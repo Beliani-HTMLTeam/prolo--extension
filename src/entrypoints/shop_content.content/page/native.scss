@@ -1,0 +1,128 @@
+// The native page is only hidden: its form stays the source of every field. Its code editors stay visible where they
+// are in the document. The textareas get no rule here on purpose: they look and work as on the classic page.
+$text: #332524;
+$border: #dcd9d6;
+$hover: #ebe8e5;
+$focus: #9a3218;
+
+.rightSideBlock:has(> #prolo-shop-content-root) {
+  > :not(#prolo-shop-content-root, .prolo-shop-path),
+  .prolo-shop-path:not(table, tbody) > :not(.prolo-shop-path),
+  .prolo-shop-table > tbody > tr:not(.prolo-shop-row) {
+    display: none !important;
+  }
+
+  .prolo-shop-path {
+    text-align: left;
+  }
+
+  .prolo-shop-table {
+    display: block;
+    width: auto;
+    margin: 0 8px 70px 0;
+    color: $text;
+    font:
+      13px/1.4 system-ui,
+      sans-serif;
+
+    > tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+
+  .prolo-shop-row {
+    display: block;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+
+    > td {
+      display: block;
+      width: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      // the admin styles set their own font on every cell
+      font: inherit;
+    }
+
+    :is(input[type='button'], input[type='submit'], .prolo-paste-action) {
+      box-sizing: border-box;
+      height: 28px;
+      min-height: 0;
+      margin: 6px 4px 0 0;
+      padding: 0 10px;
+      border: 1px solid $border;
+      border-radius: 4px;
+      background: #ffffff;
+      color: $text;
+      font:
+        600 13px/1.4 system-ui,
+        sans-serif;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: $hover;
+      }
+    }
+
+    :is(input, button, a):focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: 1px;
+    }
+
+    a {
+      color: #7a1e00;
+      font-size: 12px;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+  }
+
+  // "HTML code <language>" above its editor
+  .prolo-shop-row > td:first-child {
+    margin-bottom: 8px;
+
+    > br {
+      display: none;
+    }
+
+    b {
+      margin-right: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+}
+
+.prolo-shop-content-return {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0 0 10px;
+  padding: 0 10px;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: #ffffff;
+  color: $text;
+  font:
+    600 13px/1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: $hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+}

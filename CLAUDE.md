@@ -29,7 +29,7 @@ Everything under `src/entrypoints/*.content/` is a **separate WXT content script
 | Entrypoint | Matches (approx.) | Purpose |
 |---|---|---|
 | `issue.content` | `/react/logs/issue_logs/*` | Large mini-app: issue dashboard overlay — checklist generation/tracking, family table, planning modal (spam/newsletter planning), banner updater, comments/mentions. This is the largest and most actively developed entrypoint. |
-| `shop_content.content` | `shop_content.php*` | Shop content editing helpers |
+| `shop_content.content` | `shop_content.php*` | `page/`: new page of one content (`?id=`) above the native code editors; ordering, master category, keywords, pop-up info, options, translation buttons, comments and email protocol are left out on purpose (classic page only, a save sends their stored values); the rest of the native page is hidden, back with "Classic page" (which keeps the floating tools of `tools.ts`). The textareas stay native on purpose: only their rows are marked and placed with CSS, do not rebuild, move or style them. The hidden native form is the only source: the cards mirror its fields and write into it (`page/native.ts`), a save presses the page's own buttons in the order of "Real update" (Update next to each edited code, 3 s, main Update) after comparing the server's version with the one this tab opened. Whether the main Update alone stores the code is not known |
 | `shop_cat.content` | `shop_cat.php*` | Shop category page helpers |
 | `cgb-banners.content` | `shop_banners.php*` | Banner upload buttons/UI |
 | `news_email.content` | `news_email.php*` | Newsletter email tooling |

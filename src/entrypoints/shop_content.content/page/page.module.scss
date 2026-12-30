@@ -1,0 +1,177 @@
+// Controls and messages come from issue_list.content/list.module.scss (`base`); only the layout is here.
+$text: #332524;
+$muted: #756863;
+$border: #dcd9d6;
+$hover: #ebe8e5;
+$accent: #7a1e00;
+$accent-soft: #f7e6df;
+$success: #1f7a3d;
+
+.content {
+  padding-bottom: 12px;
+
+  h2 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  a[class] {
+    text-decoration: none;
+  }
+
+  a.stamp:hover,
+  a.back:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.content .back {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -3px;
+  color: $muted;
+  font-size: 12px;
+}
+
+.id {
+  color: $muted;
+  font-weight: 400;
+}
+
+.content .status {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: $hover;
+  color: $muted;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-transform: capitalize;
+  vertical-align: 2px;
+}
+
+.content .statusActive {
+  background: #e5f3e6;
+  color: $success;
+}
+
+.content .stamp {
+  color: $muted;
+  font-size: 11px;
+}
+
+.content .strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+
+  button:not([class]) {
+    height: 26px;
+    margin: 0;
+    padding: 0 9px;
+    border: 1px solid $border;
+    border-radius: 4px;
+    background: #ffffff;
+    color: $text;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: $hover;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: $accent;
+      background: $accent-soft;
+      color: $accent;
+    }
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid $border;
+  border-radius: 6px;
+  background: #ffffff;
+
+  // a long newsletter name is cut instead of widening the card
+  > * {
+    min-width: 0;
+  }
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.content .copyName {
+  margin-left: -6px;
+  font-size: 12px;
+}
+
+.content .edited {
+  color: $accent;
+  font-weight: 600;
+
+  &::after {
+    content: ' (edited)';
+  }
+}
+
+.moment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    float: left;
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  input {
+    min-width: 0;
+  }
+
+  .stamp {
+    grid-column: 1 / -1;
+  }
+}
+
+.content .saveBar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  width: max-content;
+  max-width: min(1000px, calc(100vw - 32px));
+  margin: 0;
+  transform: translateX(-50%);
+}
