@@ -1,6 +1,7 @@
 // The native page is only hidden: its form stays the source of every field. Its code editors stay visible where they
 // are in the document. The textareas get no rule here on purpose: they look and work as on the classic page.
 $text: #332524;
+$muted: #756863;
 $border: #dcd9d6;
 $hover: #ebe8e5;
 $focus: #9a3218;
@@ -87,18 +88,31 @@ $focus: #9a3218;
     }
   }
 
-  // "HTML code <language>" above its editor
+  // above its editor: "HTML code" as the title, the language and the phrase key under it
   .prolo-shop-row > td:first-child {
     margin-bottom: 8px;
+    color: $muted;
+    font-size: 12px;
 
     > br {
       display: none;
     }
 
     b {
+      display: inline-block;
       margin-right: 6px;
-      font-size: 14px;
-      font-weight: 600;
+      font-weight: 400;
+
+      &::first-line {
+        color: $text;
+        font-size: 14px;
+        font-weight: 600;
+      }
+    }
+
+    // the page writes 6px on the key itself
+    span {
+      font-size: inherit !important;
     }
   }
 }
