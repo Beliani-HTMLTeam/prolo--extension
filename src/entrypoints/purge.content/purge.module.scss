@@ -1,0 +1,273 @@
+// Controls, table and messages come from issue_list.content/list.module.scss (`base`).
+$text: #332524;
+$muted: #756863;
+$border: #dcd9d6;
+$surface: #f7f6f5;
+$hover: #ebe8e5;
+$accent: #7a1e00;
+$accent-soft: #f7e6df;
+$danger: #a8281a;
+$danger-soft: #fdf0ee;
+
+.page {
+  max-width: 1180px;
+
+  // the admin styles set their own font on every cell
+  td {
+    font: inherit;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 12px;
+    margin-bottom: 12px;
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+
+    input[type='search'] {
+      width: 100%;
+    }
+  }
+
+  .shopsCard {
+    margin-bottom: 12px;
+  }
+
+  .cardHead {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+
+    h2 {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+
+      span {
+        color: $muted;
+        font-size: 12px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  .addresses {
+    flex: 1;
+    width: 100%;
+    min-height: 200px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid $border;
+    border-radius: 4px;
+    background: #ffffff;
+    color: $text;
+    font:
+      13px/1.6 ui-monospace,
+      Consolas,
+      monospace;
+    resize: vertical;
+
+    &::placeholder {
+      color: $muted;
+      opacity: 0.7;
+    }
+  }
+
+  .hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    padding: 4px 6px 4px 10px;
+    border-radius: 6px;
+    background: $accent-soft;
+    color: #612818;
+
+    button:hover {
+      background: #f0d3c7;
+    }
+  }
+
+  .saved {
+    max-height: 290px;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-color: #cfc9c5 transparent;
+    scrollbar-width: thin;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 2px;
+      padding-right: 2px;
+      border-radius: 4px;
+
+      &:hover {
+        background: $surface;
+      }
+
+      &.added {
+        background: $accent-soft;
+      }
+    }
+  }
+
+  .savedAddress {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 5px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: $text;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    // the list scrolls: an outline outside the button would be cut
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    svg {
+      flex: none;
+      color: $muted;
+    }
+
+    &[aria-pressed='true'] {
+      color: $accent;
+      font-weight: 600;
+
+      svg {
+        color: $accent;
+      }
+    }
+  }
+
+  .shops {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px;
+
+    button {
+      height: 28px;
+      margin: 0;
+      padding: 0 8px;
+      border: 1px solid $border;
+      border-radius: 4px;
+      background: #ffffff;
+      color: $muted;
+      font: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:hover {
+        background: $hover;
+      }
+
+      &[aria-pressed='true'] {
+        border-color: #d9a794;
+        background: $accent-soft;
+        color: $accent;
+        font-weight: 600;
+
+        &:hover {
+          background: #f0d3c7;
+        }
+      }
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-bottom: 20px;
+
+    > p {
+      flex: 1;
+      min-width: 160px;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .results {
+    display: grid;
+    gap: 8px;
+  }
+
+  .table {
+    td {
+      padding: 6px 8px;
+      overflow-wrap: anywhere;
+    }
+
+    a {
+      color: $text;
+      text-decoration: underline;
+      text-decoration-color: $border;
+      text-underline-offset: 2px;
+
+      &:hover {
+        color: $accent;
+        text-decoration-color: currentcolor;
+      }
+    }
+  }
+
+  .status {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: $hover;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .waiting {
+    background: none;
+    color: $muted;
+    font-weight: 400;
+  }
+
+  .running {
+    background: $accent-soft;
+    color: $accent;
+  }
+
+  .done {
+    background: #e5f3e6;
+    color: #2b6a34;
+  }
+
+  .failed {
+    background: $danger-soft;
+    color: $danger;
+  }
+}
