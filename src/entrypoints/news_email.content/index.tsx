@@ -3,7 +3,6 @@ import NewsEmailApp from './App.tsx';
 import SendTestControls from './components/SendTestTo/SendTestControls.tsx';
 import { initNewsletterFamilyTable } from './utils/copyCampaignNumber.ts';
 import { config } from '@/config/prolo';
-import { mountNewsletterPage } from './page/mount.tsx';
 
 export default defineContentScript({
   matches: [`*://*.prologistics.info/news_email.php*`],
@@ -14,8 +13,6 @@ export default defineContentScript({
     document.body.appendChild(container);
 
     initReactApp(container);
-    // the rebuilt page has its own test sending and family table; the rest extends the classic one
-    if (mountNewsletterPage()) return;
     initSendTestControls();
 
     setTimeout(() => {

@@ -33,9 +33,6 @@ const SLUG_MAP: Record<string, string> = {
   'Beliani SI-slovene': 'si',
 };
 
-/** Shop slug ("uk", "chfr") of a seller and a language as the page writes them. */
-export const getSlug = (seller: string, lang: string): string | undefined => SLUG_MAP[`${seller}-${lang}`];
-
 export const getNewsletterIdsMap = (): Record<string, NewsletterDomData> => {
   const map: Record<string, NewsletterDomData> = {};
 

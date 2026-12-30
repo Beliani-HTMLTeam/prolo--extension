@@ -53,10 +53,9 @@ export function getUserEmail(): string | null {
   return getUserData()?.email ?? null;
 }
 
-/** Customers whose name or email matches, as the page's own search field finds them. */
-export async function searchCustomers(query: string): Promise<CustomerOption[]> {
+export async function fetchCustomerByEmail(email: string): Promise<CustomerOption | null> {
   const res = await fetch(
-    `${window.location.origin}/getCustomer.php?input=${encodeURIComponent(query)}`,
+    `${window.location.origin}/getCustomer.php?input=${encodeURIComponent(email)}`,
     {
       method: 'GET',
       credentials: 'include',
@@ -66,14 +65,13 @@ export async function searchCustomers(query: string): Promise<CustomerOption[]> 
 
   const text = await res.text();
   const doc = new DOMParser().parseFromString(text, 'text/xml');
-  return Array.from(doc.querySelectorAll('rs'), item => ({
+  const item = doc.querySelector('rs');
+  if (!item) return null;
+
+  return {
     id: item.getAttribute('id') ?? '',
     title: item.textContent ?? '',
-  }));
-}
-
-export async function fetchCustomerByEmail(email: string): Promise<CustomerOption | null> {
-  return (await searchCustomers(email))[0] ?? null;
+  };
 }
 
 export function setTestCustomerAndSend(mailTo: string, customerId: string): void {
