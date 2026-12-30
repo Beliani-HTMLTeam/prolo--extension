@@ -8,6 +8,7 @@ import type {
 } from '../lib/types';
 import { SHOP_ALIASES } from '../lib/shopConfig';
 import { trimAllLineBreaks } from '../utils/updater/stringUtils';
+import { cleanSheetTabName } from '../utils/sheetTabName';
 import { SLUG_ORDER } from '@/entrypoints/push.content/helpers/slugMapper';
 import { config } from '@/config/prolo';
 export { extractIssueLinks } from './issueLinks';
@@ -90,7 +91,7 @@ export const fetchSpreadsheetTranslations = async (issueItem: IssueListItem): Pr
     if (tabJson?.code !== 200) return empty;
 
     const dynRes = await withZrokTimeout(
-      fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(tabJson.tab)}`, {
+      fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(cleanSheetTabName(tabJson.tab))}`, {
         headers: config.zrokHeaders,
         mode: 'cors',
         credentials: 'omit',
@@ -162,7 +163,7 @@ export const fetchSubjectPageTranslations = async (issueItem: IssueListItem): Pr
     const tabName = tabJson.tab || null;
 
     const dynRes = await withZrokTimeout(
-      fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(tabJson.tab)}`, {
+      fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(cleanSheetTabName(tabJson.tab))}`, {
         headers: config.zrokHeaders,
         mode: 'cors',
         credentials: 'omit',
@@ -273,7 +274,7 @@ export const fetchPushTranslations = async (
     console.log(`📊 Fetching dynamic sheet for: ${year}/${tabName}`);
     const dynRes = await withRetry(() =>
       withLongTimeout(
-        fetch(`${config.zrokBase}/dynamic/${year}/${encodeURIComponent(tabName)}`, {
+        fetch(`${config.zrokBase}/dynamic/${year}/${encodeURIComponent(cleanSheetTabName(tabName))}`, {
           headers: config.zrokHeaders,
           mode: 'cors',
           credentials: 'omit',
@@ -459,7 +460,7 @@ export const fetchAllSundayTranslations = async (
     // Fetch dynamic sheet data with retries
     const dynRes = await withRetry(() =>
       withLongTimeout(
-        fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(tabJson.tab)}`, {
+        fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(cleanSheetTabName(tabJson.tab))}`, {
           headers: config.zrokHeaders,
           mode: 'cors',
           credentials: 'omit',

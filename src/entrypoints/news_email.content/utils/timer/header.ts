@@ -1,5 +1,6 @@
 import { config } from '@/config/prolo';
 import { fetchCachedTabs } from '@/entrypoints/issue.content/api/issueData';
+import { cleanSheetTabName } from '@/entrypoints/issue.content/utils/sheetTabName';
 import { SHOP_SLUGS } from '../../constants/shops';
 import type { TimerHeaderTexts } from '../../types';
 
@@ -31,9 +32,10 @@ const sheets = new Map<string, Promise<SheetData>>();
 
 const loadSheet = async (sheet: string): Promise<SheetData> => {
   const { year, tab } = await resolveTab(sheet);
-  const json = await fetch(`${config.zrokBase}/dynamic/${year}/${encodeURIComponent(tab)}`, requestInit).then(r =>
-    r.json(),
-  );
+  const json = await fetch(
+    `${config.zrokBase}/dynamic/${year}/${encodeURIComponent(cleanSheetTabName(tab))}`,
+    requestInit,
+  ).then(r => r.json());
   if (json?.code !== 200 || !json.data) throw new Error(`Sheet "${year}::${tab}" could not be loaded`);
   return json.data as SheetData;
 };
