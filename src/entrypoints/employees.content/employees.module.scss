@@ -1,0 +1,454 @@
+// Controls and table come from issue_list.content/list.module.scss (`base`), cells from
+// timestamp_filter.content/timestamps.module.scss (`shared`).
+$text: #332524;
+$link: #453b39;
+$muted: #756863;
+$border: #dcd9d6;
+$surface: #f7f6f5;
+$hover: #ebe8e5;
+$focus: #9a3218;
+$accent: #7a1e00;
+$accent-soft: #f7e6df;
+
+.page {
+  .date {
+    width: 130px;
+  }
+
+  // twice: wins over the width of the selects in the header
+  .print.print {
+    width: 90px;
+  }
+
+  // statuses
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      margin: 0;
+      padding: 0 9px;
+      border: 1px solid $border;
+      border-radius: 4px;
+      background: #ffffff;
+      color: $text;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+
+      &:hover {
+        background: $hover;
+      }
+
+      &[aria-pressed='true'] {
+        border-color: #d9a794;
+        background: $accent-soft;
+        color: $accent;
+      }
+    }
+
+    strong {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // person
+
+  .person {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .personText {
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .avatar {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: $hover;
+    color: $muted;
+    font-size: 13px;
+    font-weight: 600;
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      // faces are in the upper part of the portraits
+      object-position: 50% 20%;
+    }
+  }
+
+  .inactive {
+    color: $muted;
+    font-weight: 400;
+  }
+
+  .login {
+    color: $link;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    &:hover {
+      color: $accent;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  .loginInactive {
+    color: $muted;
+    text-decoration: line-through;
+  }
+
+  // table
+
+  .table {
+    a:not([class]) {
+      color: $link;
+      text-decoration: none;
+
+      &:hover {
+        color: $accent;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+  }
+
+  // where the columns do not fit, the table scrolls itself instead of the page; its head cannot stick then
+  .tableWrap {
+    @media (max-width: 1550px) {
+      contain: inline-size;
+      overflow-x: auto;
+    }
+  }
+
+  .wideTable {
+    @media (max-width: 1880px) {
+      contain: inline-size;
+      overflow-x: auto;
+    }
+  }
+
+  .cellPerson {
+    min-width: 210px;
+  }
+
+  .cellStatus {
+    min-width: 120px;
+  }
+
+  .cellPhone {
+    min-width: 130px;
+  }
+
+  .phone {
+    white-space: nowrap;
+  }
+
+  .cellContact {
+    min-width: 215px;
+  }
+
+  .cellEducations {
+    min-width: 380px;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .contact {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 20px;
+
+    > :first-child {
+      flex: none;
+      width: 34px;
+    }
+
+    > a {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .copy {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 3px;
+    color: $muted;
+  }
+
+  .activity {
+    margin: -4px 0 0 -6px;
+  }
+
+  .log {
+    display: block;
+  }
+
+  .educations {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .education {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: $hover;
+    font-size: 12px;
+
+    span {
+      color: $muted;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .file {
+    position: relative;
+    width: fit-content;
+
+    img {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 10;
+      display: none;
+      width: 200px;
+      border: 1px solid $border;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    &:is(:hover, :focus) img {
+      display: block;
+    }
+  }
+
+  .educationForm {
+    max-height: 55vh;
+    overflow-y: auto;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 34px;
+      padding-right: 4px;
+    }
+
+    input[type='date'] {
+      flex: none;
+      width: 130px;
+    }
+  }
+
+  // vacation calendar
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-bottom: 10px;
+    color: $muted;
+    font-size: 12px;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+  }
+
+  // scrolls itself: names and days stay in sight
+  .calendarWrap {
+    // keeps a long period from stretching the page's layout table
+    contain: inline-size;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+    scrollbar-color: #cfc9c5 transparent;
+    scrollbar-width: thin;
+  }
+
+  .calendar {
+    th.day {
+      padding: 4px 0;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      text-align: center;
+
+      span {
+        display: block;
+      }
+    }
+
+    .month {
+      height: 15px;
+      color: $text;
+      font-weight: 600;
+    }
+
+    .day {
+      width: 26px;
+      min-width: 26px;
+    }
+
+    td.day {
+      padding: 6px 1px;
+      vertical-align: middle;
+
+      > span {
+        display: block;
+        height: 24px;
+        border-radius: 3px;
+      }
+    }
+
+    // most days ahead have it: only a mark, so that the absences stand out
+    td.day > .defaultStatus {
+      width: 6px;
+      height: 6px;
+      margin: 9px auto;
+      border-radius: 50%;
+      opacity: 0.35;
+    }
+
+    .weekend {
+      background: $surface;
+    }
+
+    th.weekend {
+      background: $hover;
+    }
+
+    th.today {
+      color: $accent;
+      font-weight: 600;
+      box-shadow: inset 0 -2px $accent;
+    }
+
+    td.today {
+      background: $accent-soft;
+    }
+
+    .calendarPerson {
+      left: 0;
+      z-index: 6;
+      width: 220px;
+      min-width: 220px;
+      padding: 6px 10px;
+      border-right: 1px solid $border;
+      text-align: left;
+      white-space: normal;
+    }
+
+    thead .calendarPerson {
+      z-index: 7;
+    }
+
+    tbody th {
+      top: auto;
+      border-bottom-color: $hover;
+      border-radius: 0;
+      background: #ffffff;
+      color: $text;
+      font-size: 13px;
+    }
+
+    .person {
+      align-items: center;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      font-size: 11px;
+    }
+  }
+
+  // hover card
+
+  .card {
+    position: fixed;
+    z-index: 1000;
+    padding: 10px;
+    border: 1px solid $border;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 12px 40px rgb(51 37 36 / 24%);
+    pointer-events: none;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 250px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      background: $surface;
+      object-fit: contain;
+    }
+
+    strong {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    dl {
+      display: grid;
+      gap: 2px;
+      margin: 4px 0 0;
+      font-size: 12px;
+
+      > div {
+        display: grid;
+        grid-template-columns: 84px 1fr;
+        gap: 6px;
+      }
+    }
+
+    dt {
+      color: $muted;
+      font-weight: 400;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+}
