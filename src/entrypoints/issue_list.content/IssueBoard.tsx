@@ -9,7 +9,7 @@ import {
   getIssueKind,
   splitIssueText,
 } from '@/entrypoints/start_page.content/model';
-import { groupIntoColumns, type BoardColumn, type ListIssue } from './model';
+import { groupIntoColumns, isRestricted, type BoardColumn, type ListIssue } from './model';
 import { CommentButton, LinkButtons, Priority, Progress, Tags } from './parts';
 import styles from './list.module.scss';
 
@@ -102,6 +102,14 @@ export const IssueBoard = ({
             </h2>
             <div className={styles.boardCards}>
               {column.issues.map(issue => {
+                if (isRestricted(issue)) {
+                  return (
+                    <article key={issue.id} data-issue={issue.id} className={styles.card}>
+                      <span className={styles.muted}>No access to this issue</span>
+                      <span className={styles.cardId}>{issue.id}</span>
+                    </article>
+                  );
+                }
                 const { title, subtitle } = splitIssueText(issue.issue);
                 const date = getIssueDate(issue);
                 const kind = getIssueKind(issue);
