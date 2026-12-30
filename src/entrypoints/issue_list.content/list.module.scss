@@ -1,0 +1,1213 @@
+// Same palette as the side menu (sidemenu.content/style.scss) and the start page (start.module.scss).
+$text: #332524;
+$link: #453b39;
+$muted: #756863;
+$border: #dcd9d6;
+$surface: #f7f6f5;
+$hover: #ebe8e5;
+$focus: #9a3218;
+$accent: #7a1e00;
+$accent-soft: #f7e6df;
+$danger: #a8281a;
+$danger-soft: #fdf0ee;
+$success: #1f7a3d;
+
+@mixin control {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: #ffffff;
+  color: $text;
+  font: inherit;
+}
+
+@mixin button-reset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.page {
+  box-sizing: border-box;
+  padding: 0 8px 40px 0;
+  color: $text;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  text-align: left;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  // admin and old extension styles would win over inherited colours
+  * {
+    color: inherit;
+  }
+
+  :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+
+  h1,
+  h2,
+  p,
+  ul {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  select,
+  input:not([type='checkbox']) {
+    @include control;
+
+    padding: 0 8px;
+  }
+
+  input[type='checkbox'] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: $accent;
+    cursor: pointer;
+  }
+
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 12px;
+
+    > select {
+      width: 190px;
+    }
+  }
+
+  // the board fills the window: header and filters stay, only the columns scroll
+  &.boardPage {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 24px);
+    padding-bottom: 0;
+
+    .results {
+      flex: 1;
+      min-height: 380px;
+    }
+  }
+
+  .heading {
+    flex: 1 1 160px;
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    p {
+      color: $muted;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .button,
+  .primaryButton {
+    @include control;
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:disabled {
+      color: $muted;
+      cursor: default;
+    }
+  }
+
+  .button:hover:not(:disabled) {
+    background: $hover;
+  }
+
+  .buttonSet {
+    border-color: #d9a794;
+    background: #fffaf7;
+    color: $accent;
+  }
+
+  .primaryButton {
+    border-color: $accent;
+    background: $accent;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: #612818;
+    }
+
+    &:disabled {
+      border-color: $border;
+      background: $hover;
+    }
+  }
+
+  .textButton {
+    @include button-reset;
+
+    padding: 4px 6px;
+    border-radius: 4px;
+    color: $accent;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &:hover:not(:disabled) {
+      background: $accent-soft;
+    }
+
+    &:disabled {
+      color: $muted;
+      cursor: default;
+    }
+  }
+
+  .badge {
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: $accent;
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  .segments {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 5px;
+    background: $hover;
+
+    button {
+      @include button-reset;
+
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+
+      &[aria-pressed='true'] {
+        background: #ffffff;
+        color: $accent;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .filters {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 8px;
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+  }
+
+  .filterRow,
+  .activeFilters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .search {
+    flex: 1 1 260px;
+    min-width: 180px;
+  }
+
+  .moreFilters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    align-items: end;
+    gap: 8px 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid $hover;
+
+    legend {
+      float: left;
+      grid-column: 1 / -1;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
+
+  .periods {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .fieldLabel {
+    display: block;
+    margin-bottom: 3px;
+    color: $muted;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .inputField {
+    display: block;
+    margin: 0;
+    font-weight: 400;
+
+    input,
+    textarea {
+      width: 100%;
+    }
+
+    textarea {
+      @include control;
+
+      height: auto;
+      min-height: 64px;
+      padding: 6px 8px;
+      line-height: 1.4;
+      resize: vertical;
+    }
+  }
+
+  .checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    margin: 0;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .filterChip {
+    @include button-reset;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 320px;
+    padding: 2px 6px 2px 8px;
+    border-radius: 4px;
+    background: $accent-soft;
+    color: #612818;
+    font-size: 12px;
+
+    svg {
+      flex: none;
+    }
+
+    &:hover {
+      background: #f0d3c7;
+    }
+  }
+
+  // picker
+
+  .picker {
+    position: relative;
+    flex: none;
+    max-width: 100%;
+  }
+
+  .pickerButton {
+    @include control;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 260px;
+    padding: 0 6px 0 10px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    svg {
+      flex: none;
+      margin-left: auto;
+      color: $muted;
+    }
+
+    &:hover:not(:disabled) {
+      background: $hover;
+    }
+
+    &:disabled {
+      background: $surface;
+      color: $muted;
+      cursor: default;
+    }
+
+    &.pickerSet {
+      border-color: #d9a794;
+      background: #fffaf7;
+    }
+  }
+
+  .pickerField .pickerButton {
+    width: 100%;
+    max-width: none;
+  }
+
+  .pickerSet .pickerName {
+    color: $muted;
+  }
+
+  .pickerValue {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pickerSet .pickerValue {
+    color: $accent;
+    font-weight: 600;
+  }
+
+  .pickerMore {
+    flex: none;
+    color: $accent;
+    font-size: 12px;
+  }
+
+  .popover {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 50;
+    width: max(100%, 270px);
+    padding: 6px;
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: 0 6px 20px rgb(51 37 36 / 16%);
+
+    input {
+      width: 100%;
+    }
+
+    ul {
+      max-height: 280px;
+      margin: 6px 0 0;
+      overflow-y: auto;
+      list-style: none;
+      scrollbar-color: #cfc9c5 transparent;
+      scrollbar-width: thin;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+
+      > :is(svg, .swatch) {
+        flex: none;
+      }
+
+      &.optionActive {
+        background: $hover;
+      }
+
+      &[aria-selected='true'] {
+        color: $accent;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .popoverUp {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+
+  .popoverNote {
+    padding: 6px;
+    color: $muted;
+    font-size: 12px;
+  }
+
+  .invisible {
+    visibility: hidden;
+  }
+
+  .swatch {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border: 1px solid rgb(51 37 36 / 25%);
+    border-radius: 2px;
+  }
+
+  .dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  // states
+
+  .error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    border: 1px solid #efc4bd;
+    border-radius: 6px;
+    background: $danger-soft;
+    color: $danger;
+  }
+
+  .errorText {
+    color: $danger;
+  }
+
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    padding: 28px 0;
+    color: $muted;
+  }
+
+  .muted {
+    color: $muted;
+    font-size: 12px;
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .skeletons {
+    display: grid;
+    gap: 8px;
+
+    div {
+      height: 56px;
+      border-radius: 6px;
+      background: $hover;
+    }
+  }
+
+  .results {
+    transition: opacity 0.15s;
+
+    &.stale {
+      opacity: 0.55;
+    }
+  }
+
+  // list
+
+  .tableWrap {
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+
+    // the header can stick to the window only while nothing here scrolls
+    @media (max-width: 1350px) {
+      // see .board
+      contain: inline-size;
+      overflow-x: auto;
+    }
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    line-height: 1.4;
+
+    th {
+      position: sticky;
+      top: var(--psm-top, 0);
+      z-index: 5;
+      padding: 7px 8px;
+      border: 0;
+      border-bottom: 1px solid $border;
+      background: $surface;
+      color: $muted;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+
+      &:first-child {
+        border-top-left-radius: 6px;
+      }
+
+      &:last-child {
+        border-top-right-radius: 6px;
+      }
+    }
+
+    td {
+      padding: 8px;
+      border: 0;
+      border-bottom: 1px solid $hover;
+      background: none;
+      vertical-align: top;
+    }
+
+    tbody tr {
+      &:last-child td {
+        border-bottom: 0;
+      }
+
+      &:hover {
+        background: $surface;
+      }
+
+      &.mine {
+        background: #fffaf7;
+      }
+
+      &.selected {
+        background: $accent-soft;
+      }
+
+      &.closed .title {
+        color: $muted;
+      }
+
+      &[aria-busy='true'] {
+        opacity: 0.55;
+      }
+    }
+  }
+
+  .cellCheck {
+    width: 32px;
+    padding-right: 0 !important;
+  }
+
+  .cellSubject {
+    min-width: 280px;
+  }
+
+  .cellId,
+  .cellDate {
+    color: $muted;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .rowAction {
+    color: $muted;
+    font-weight: 400;
+
+    &:hover:not(:disabled) {
+      color: $accent;
+    }
+  }
+
+  .cellProgress {
+    min-width: 96px;
+  }
+
+  .cellActions > div {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    margin-top: -4px;
+  }
+
+  .title {
+    color: $text;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    &:hover {
+      color: $accent;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  .subtitle {
+    display: -webkit-box;
+    overflow: hidden;
+    color: $muted;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 4px;
+  }
+
+  .tag,
+  .moreTags {
+    padding: 0 5px;
+    border-radius: 3px;
+    background: $hover;
+    font-size: 11px;
+    line-height: 18px;
+  }
+
+  .tag {
+    @include button-reset;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 5px;
+    background: $hover;
+    font-size: 11px;
+    line-height: 18px;
+
+    &:hover {
+      background: $border;
+    }
+  }
+
+  .person {
+    @include button-reset;
+
+    border-radius: 3px;
+    color: $link;
+
+    &:hover {
+      color: $accent;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  .me {
+    color: $accent;
+    font-weight: 600;
+  }
+
+  .priority {
+    display: inline-block;
+    height: 22px;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 4px;
+    color: $text;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+
+    option {
+      background: #ffffff;
+    }
+
+    &.lowPriority {
+      padding: 0;
+      color: $muted;
+      font-weight: 400;
+    }
+  }
+
+  select.priority {
+    padding: 0 3px;
+    cursor: pointer;
+
+    &.lowPriority {
+      margin-left: -4px;
+      background: none;
+
+      &:hover:not(:disabled) {
+        background: $hover;
+      }
+    }
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $muted;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    flex: 1;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: $hover;
+  }
+
+  .bar {
+    height: 100%;
+    border-radius: 3px;
+    background: $focus;
+
+    &.barDone {
+      background: $success;
+    }
+  }
+
+  .iconButton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 26px;
+    height: 26px;
+    margin: 0;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: $link;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: $hover;
+    }
+  }
+
+  .pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 12px;
+    font-variant-numeric: tabular-nums;
+
+    button {
+      @include control;
+
+      min-width: 28px;
+      padding: 0 8px;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: $hover;
+      }
+
+      &:disabled {
+        color: $muted;
+        cursor: default;
+      }
+
+      &[aria-current='page'] {
+        border-color: $accent;
+        background: $accent-soft;
+        color: $accent;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .bulkBar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 14px auto 0;
+    padding: 8px 12px;
+    border: 1px solid #d9a794;
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: 0 6px 20px rgb(51 37 36 / 16%);
+  }
+
+  // board
+
+  .board {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-columns: minmax(252px, 1fr);
+    grid-auto-flow: column;
+    height: 100%;
+    gap: 10px;
+    // `contain` keeps the wide board from stretching the page's layout table
+    contain: inline-size;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-color: #cfc9c5 transparent;
+    scrollbar-width: thin;
+  }
+
+  .boardColumn {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: $hover;
+
+    h2 {
+      padding: 8px 10px 2px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+
+      span {
+        color: $muted;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    &.dropColumn {
+      border-color: $focus;
+      background: $accent-soft;
+    }
+  }
+
+  .boardCards {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 6px 0 8px 8px;
+    overflow-y: auto;
+    // room for the scrollbar, also in short columns: cards are equally wide everywhere
+    scrollbar-gutter: stable;
+    scrollbar-color: #cfc9c5 transparent;
+    scrollbar-width: thin;
+  }
+
+  .columnEmpty {
+    padding: 4px 2px;
+    color: $muted;
+    font-size: 12px;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: #ffffff;
+    cursor: grab;
+
+    &:hover {
+      border-color: #b9b2ad;
+    }
+
+    &.mine {
+      border-color: #d9a794;
+      background: #fffaf7;
+    }
+
+    &.dragged {
+      opacity: 0.4;
+    }
+
+    &[aria-busy='true'] {
+      opacity: 0.55;
+      cursor: progress;
+    }
+
+    &.dropBefore::before {
+      position: absolute;
+      top: -6px;
+      right: 0;
+      left: 0;
+      height: 3px;
+      border-radius: 2px;
+      background: $focus;
+      content: '';
+    }
+
+    .tags {
+      margin-top: 0;
+    }
+
+    .title {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .subtitle {
+      margin-top: -4px;
+    }
+  }
+
+  .dropEnd {
+    flex: none;
+    height: 3px;
+    border-radius: 2px;
+    background: $focus;
+  }
+
+  .cardTop {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 18px;
+    color: $muted;
+    font-size: 11px;
+    white-space: nowrap;
+
+    .priority {
+      height: 18px;
+      margin-left: auto;
+      font-size: 11px;
+      line-height: 18px;
+    }
+  }
+
+  .cardPeople {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .cardId {
+    color: $muted;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .kind {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--kind-soft);
+    color: var(--kind);
+    font-weight: 600;
+  }
+
+  .sunday {
+    --kind: #4a3fa3;
+    --kind-soft: #eceafa;
+  }
+
+  .newsletter {
+    --kind: #1c5f86;
+    --kind-soft: #e3f1f9;
+  }
+
+  .banners {
+    --kind: #8a4b00;
+    --kind-soft: #fdeed8;
+  }
+
+  .cgb {
+    --kind: #2b6a34;
+    --kind-soft: #e5f3e6;
+  }
+
+  .cardFoot {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: -4px;
+    padding-top: 5px;
+    border-top: 1px solid $hover;
+  }
+
+  .solver {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  // the select lies invisible over its icon
+  .move {
+    position: relative;
+    color: $muted;
+
+    &:focus-within {
+      outline: 2px solid $focus;
+      outline-offset: 1px;
+    }
+
+    select {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    option {
+      color: $text;
+    }
+  }
+
+  // new issue
+
+  .dialog {
+    width: min(620px, calc(100vw - 32px));
+    max-height: none;
+    margin: 10vh auto auto;
+    padding: 0;
+    // lists of the pickers may reach over the edge
+    overflow: visible;
+    border: 1px solid $border;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 12px 40px rgb(51 37 36 / 24%);
+
+    &::backdrop {
+      background: rgb(51 37 36 / 35%);
+    }
+
+    form {
+      margin: 0;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 10px 16px;
+      border-bottom: 1px solid $border;
+      border-radius: 8px 8px 0 0;
+      background: $surface;
+
+      h2 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid $border;
+
+      p {
+        flex: 1;
+      }
+    }
+  }
+
+  .dialogBody {
+    display: grid;
+    gap: 12px;
+    padding: 14px 16px 16px;
+  }
+
+  .counter {
+    display: block;
+    color: $muted;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .withButton {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+
+    .picker {
+      flex: 1;
+    }
+  }
+
+  .notice {
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: $danger-soft;
+    color: $danger;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skeletons div {
+      animation: pulse 1.2s ease-in-out infinite alternate;
+    }
+
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
