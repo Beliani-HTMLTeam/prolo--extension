@@ -1,0 +1,83 @@
+// The native page is only hidden: its form stays the source of the details, the reminder and the issue dialog.
+// Its body editor stays visible where it is in the document (moving it would restart it): the cell becomes a grid and
+// the editor takes the place between the new cards.
+.rightSideBlock:has(> #prolo-news-email-root) {
+  display: grid;
+  box-sizing: border-box;
+  grid-template:
+    'head head' auto
+    'editor side' 1fr
+    'records records' auto
+    / minmax(0, 1fr) 320px;
+  gap: 12px;
+
+  > :not(#prolo-news-email-root, .prolo-editor-area) {
+    display: none !important;
+  }
+
+  // the editor is 950px wide
+  @media (max-width: 1600px) {
+    grid-template:
+      'head' auto
+      'editor' auto
+      'side' auto
+      'records' auto
+      / minmax(0, 1fr);
+  }
+}
+
+#prolo-news-email-root {
+  display: contents;
+}
+
+.prolo-editor-area {
+  box-sizing: border-box;
+  grid-area: editor;
+  align-self: start;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dcd9d6;
+  border-radius: 6px;
+  background: #ffffff;
+  overflow-x: auto;
+  text-align: left;
+}
+
+.prolo-editor-form {
+  // hides the loose words between the hidden buttons
+  font-size: 0;
+
+  > table {
+    font-size: 11px;
+  }
+
+  > :not(table),
+  > table > tbody > tr:not(.prolo-editor-row),
+  > table > tbody > tr > td:first-child {
+    display: none !important;
+  }
+}
+
+.prolo-news-email-return {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0 0 10px;
+  padding: 0 10px;
+  border: 1px solid #dcd9d6;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #332524;
+  font:
+    600 13px/1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: #ebe8e5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9a3218;
+    outline-offset: 1px;
+  }
+}
