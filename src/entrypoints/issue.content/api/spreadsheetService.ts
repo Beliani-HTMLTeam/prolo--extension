@@ -1,4 +1,5 @@
 import { config } from '@/config/prolo';
+import { cleanSheetTabName } from '../utils/sheetTabName';
 
 const refreshCache = new Map<string, { timestamp: number; data: any }>();
 
@@ -14,7 +15,7 @@ export const purgeDynamicSpreadsheetData = async (
   year: string,
   tabName: string
 ): Promise<PurgeResult> => {
-  const url = `${config.zrokBase}/dynamic/${year}/${encodeURIComponent(tabName)}/force-refresh`;
+  const url = `${config.zrokBase}/dynamic/${year}/${encodeURIComponent(cleanSheetTabName(tabName))}/force-refresh`;
 
   try {
     console.log(`Purging dynamic spreadsheet...\nYear: ${year}\nTab: ${tabName}`);
@@ -111,7 +112,7 @@ export const refreshSpreadsheetData = async (
     }
 
     // Fetch fresh data
-    const dynRes = await fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(tabJson.tab)}`, {
+    const dynRes = await fetch(`${config.zrokBase}/dynamic/${tabJson.year}/${encodeURIComponent(cleanSheetTabName(tabJson.tab))}`, {
       headers: config.zrokHeaders,
       mode: 'cors',
       credentials: 'omit',
