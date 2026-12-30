@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { CreateButton } from './CreateButton';
+import { initMinifyBridge } from './minifyBridge';
 import './button.css';
 
 export default defineContentScript({
@@ -18,6 +19,7 @@ export default defineContentScript({
       shopURL: '.select2-selection--multiple .select2-selection__choice',
     };
 
+    if (target === 'news_email') initMinifyBridge();
     CreateButton(elems, target);
   },
 });

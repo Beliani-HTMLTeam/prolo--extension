@@ -1,0 +1,28 @@
+// The native page is only hidden: its form stays the source of the details, the reminder and the issue dialog.
+.rightSideBlock:has(> #prolo-news-email-root) > :not(#prolo-news-email-root) {
+  display: none !important;
+}
+
+.prolo-news-email-return {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0 0 10px;
+  padding: 0 10px;
+  border: 1px solid #dcd9d6;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #332524;
+  font:
+    600 13px/1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: #ebe8e5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9a3218;
+    outline-offset: 1px;
+  }
+}

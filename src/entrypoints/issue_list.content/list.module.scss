@@ -49,8 +49,8 @@ $success: #1f7a3d;
     box-sizing: border-box;
   }
 
-  // admin and old extension styles would win over inherited colours
-  * {
+  // admin and old extension styles would win over inherited colours; a code editor keeps its own
+  *:not(:where(:global(.cm-content) *)) {
     color: inherit;
   }
 
