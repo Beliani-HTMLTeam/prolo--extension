@@ -60,6 +60,10 @@ export type Permissions = {
 
 export type EmployeeList = { employees: Employee[]; days: string[]; permissions: Permissions };
 
+/** The server makes the photo in the width named in its address (`…_x_200_…`); empty when the address names none. */
+export const getPhotoOfWidth = (photo: string, width: number) =>
+  photo.includes('_x_200_') ? photo.replace('_x_200_', `_x_${width}_`) : '';
+
 /** What the native hover card knows about a person: photo, supervisor, … */
 export type Person = {
   photo: string;
