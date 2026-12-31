@@ -52,6 +52,11 @@ html.prolo-dark {
     color: #aba09b;
   }
 
+  // a few native menu links have their own dark colour (`<font color="brown">`)
+  .psm-links font {
+    color: inherit;
+  }
+
   // dialogs, messages and tooltips of the native page: they have light backgrounds and would inherit the light text
   :is(
     .ui-dialog,
@@ -66,4 +71,10 @@ html.prolo-dark {
     color: #332524;
     color-scheme: light;
   }
+}
+
+// The old "Prolo power tool" extension has `* { color: #131212 }` on start.php, which wins over every inherited colour.
+// As weak as a single type selector, so each colour set by a class stays.
+:where(html.prolo-dark:has(#prolo-start-page-root)) body :where(:not([color], mark)) {
+  color: inherit;
 }

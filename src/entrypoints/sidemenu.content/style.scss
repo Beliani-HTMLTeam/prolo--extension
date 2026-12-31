@@ -221,6 +221,17 @@ html .showHideBtn {
       font: inherit !important;
       text-transform: none !important;
       cursor: pointer;
+
+      // "Toggle Auto Confirm" of another extension: green = on, red = off, set in its style attribute
+      &[style*='color: green'] {
+        background: $card !important;
+        color: var(--prolo-in, green) !important;
+      }
+
+      &[style*='color: red'] {
+        background: $card !important;
+        color: var(--prolo-danger, red) !important;
+      }
     }
   }
 
