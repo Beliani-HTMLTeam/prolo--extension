@@ -1,0 +1,128 @@
+// Controls and table come from issue_list.content/list.module.scss (`base`), table details from
+// timestamp_filter.content/timestamps.module.scss (`shared`).
+$muted: #756863;
+$border: #dcd9d6;
+$hover: #ebe8e5;
+$link: #453b39;
+$accent: #7a1e00;
+
+.page {
+  .table {
+    // one line per newsletter
+    td {
+      padding: 2px 8px;
+      vertical-align: middle;
+
+      > div {
+        margin-top: 0;
+      }
+    }
+
+    input[type='checkbox'] {
+      display: block;
+    }
+
+    a {
+      color: $link;
+      text-decoration: none;
+
+      &:hover {
+        color: $accent;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+  }
+
+  .autoSelect {
+    p {
+      margin: 0;
+    }
+
+    input[type='date'] {
+      width: 130px;
+    }
+  }
+
+  .range {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    input:not([type='checkbox']) {
+      width: 72px;
+    }
+  }
+
+  .cellIdKeep {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .keep {
+    display: inline-flex;
+    margin: 0;
+    padding: 2px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: $muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: $hover;
+      color: $accent;
+    }
+
+    &:disabled {
+      color: $accent;
+      cursor: default;
+    }
+  }
+
+  .cellSeller {
+    white-space: nowrap;
+  }
+
+  .table .noSubject {
+    color: $muted;
+    font-weight: 400;
+  }
+
+  .more {
+    padding: 12px 0;
+    color: $muted;
+    text-align: center;
+  }
+
+  .nested {
+    margin-left: 21px;
+
+    &:has(:disabled) {
+      color: $muted;
+      cursor: default;
+    }
+  }
+
+  .moveList {
+    max-height: 46vh;
+    overflow-y: auto;
+    border: 1px solid $border;
+    border-radius: 4px;
+    list-style: none;
+    scrollbar-width: thin;
+
+    li {
+      display: grid;
+      grid-template-columns: 52px 96px 1fr;
+      gap: 8px;
+      padding: 5px 8px;
+      overflow-wrap: anywhere;
+
+      + li {
+        border-top: 1px solid $hover;
+      }
+    }
+  }
+}

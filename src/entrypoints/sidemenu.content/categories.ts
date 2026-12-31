@@ -11,6 +11,10 @@ export interface MenuCategory {
 
 export const FALLBACK_CATEGORY_ID = 'other';
 export const EXTRA_LINKS = [{ label: 'Start page', href: '/start.php' }];
+/** The old page leaves the menu and the new one takes its name, for users who may open the new one. */
+export const REPLACED_LINKS = [
+  { label: 'Newsletter templates', oldPath: '/news_emails.php', newPath: '/react/settings_page/newsletter_templates' },
+];
 
 export const MENU_CATEGORIES: MenuCategory[] = [
   {
@@ -41,7 +45,6 @@ export const MENU_CATEGORIES: MenuCategory[] = [
           'PUSH Notifications',
           'Newsletter Planning',
           'Newsletter templates',
-          'Newsletter templates (React)',
           'Send newsletter',
           'Timer Generator',
           'Newsletter Partners',

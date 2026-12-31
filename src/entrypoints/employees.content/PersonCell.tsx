@@ -1,22 +1,34 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
-import { getAbsence, getInitials, type Employee, type Person } from './model';
+import { getAbsence, getInitials, getPhotoOfWidth, type Employee, type Person } from './model';
 import styles from './employees.module.scss';
 
 export const employeeUrl = (id: number) => `/employee.php?id=${id}`;
 const userUrl = (username: string) => `/user.php?original_username=${encodeURIComponent(username)}`;
 
-type AvatarProps = { employee: Employee; photo: string | undefined };
+type AvatarProps = { employee: Employee; photo: string | undefined; compact?: boolean };
 
 /** Photo of the employee, the initials until it is there or when it cannot be loaded. */
-export const Avatar = ({ employee, photo }: AvatarProps) => {
+export const Avatar = ({ employee, photo, compact = false }: AvatarProps) => {
   const [failed, setFailed] = useState('');
+  // twice the shown size: the browser makes jagged edges when it shrinks the photo of 200 px itself
+  const width = compact ? 60 : 80;
+  const small = photo && getPhotoOfWidth(photo, width);
+  const src = small && failed !== small && failed !== photo ? small : photo;
   return (
     <span className={styles.avatar} aria-hidden="true">
       {getInitials(employee)}
-      {photo && failed !== photo && (
-        <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(photo)} />
+      {photo && src && failed !== photo && (
+        <img
+          key={src}
+          src={src}
+          srcSet={src === small ? `${src} 1x, ${getPhotoOfWidth(photo, width * 2)} 2x` : undefined}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(src)}
+        />
       )}
     </span>
   );
@@ -27,7 +39,7 @@ type PersonCellProps = { employee: Employee; person: Person | undefined; compact
 export const PersonCell = ({ employee, person, compact = false }: PersonCellProps) => (
   // the hover card opens for this attribute
   <div className={styles.person} data-employee-card={employee.id}>
-    <Avatar employee={employee} photo={person?.photo} />
+    <Avatar employee={employee} photo={person?.photo} compact={compact} />
     <div className={styles.personText}>
       <a className={clsx(base.title, employee.inactive && styles.inactive)} href={employeeUrl(employee.id)}>
         {employee.name}

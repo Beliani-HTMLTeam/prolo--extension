@@ -69,6 +69,15 @@ export type FamilyMember = {
   shopContent: Link | null;
 };
 
+/** Seller of the CHDE newsletter, the one a family is created from. The server sets the languages. */
+export const CHDE_SELLER = 'Beliani';
+
+/** What to tell about a new family; null when it has all that was asked for. */
+export const getFamilyWarning = (family: readonly FamilyMember[], withShopContent: boolean): string | null =>
+  withShopContent && family.every(({ shopContent }) => !shopContent)
+    ? 'The family was created, but without shop content pages.'
+    : null;
+
 export type Newsletter = {
   id: string;
   fields: Fields;

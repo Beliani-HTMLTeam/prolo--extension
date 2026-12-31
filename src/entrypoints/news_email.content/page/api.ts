@@ -1,6 +1,8 @@
 import { config } from '@/config/prolo';
 import {
+  CHDE_SELLER,
   cleanDraft,
+  errorText,
   FORM_NAMES,
   getConflicts,
   isSame,
@@ -124,8 +126,46 @@ async function pressButton(id: string, button: string, extra: Record<string, str
 }
 
 export const createShopContent = (id: string) => pressButton(id, 'create_shop_content');
-export const createFamily = (id: string, withShopContent: boolean) =>
-  pressButton(id, 'add_newsletter_family', withShopContent ? { with_shop_content_pages: '1' } : {});
+
+export type FamilyResult = { newsletter: Newsletter; target: string | null };
+
+/**
+ * Creates a newsletter for every other market, with a shop content page each if asked for. A new newsletter has no
+ * seller yet: it becomes the CHDE one. The server needs half a minute or more and a second try could create everything
+ * twice, so also after an error the newsletter is read again to see whether the family is there.
+ */
+export async function createFamily(id: string, withShopContent: boolean): Promise<FamilyResult> {
+  let before = await fetchNewsletter(id);
+  if (!before.fields.seller) {
+    const result = await saveNewsletter(before, { seller: CHDE_SELLER });
+    if (result.newsletter.fields.seller !== CHDE_SELLER) {
+      throw new Error(`The seller of ${id} could not be set to ${CHDE_SELLER}. No family was created.`);
+    }
+    before = result.newsletter;
+  }
+  if (!before.canCreateFamily) throw new Error(`Prologistics does not offer to create a family from ${id}.`);
+
+  let target: string | null = null;
+  let problem: string | null = null;
+  try {
+    target = await pressButton(id, 'add_newsletter_family', withShopContent ? { with_shop_content_pages: '1' } : {});
+  } catch (error) {
+    problem = errorText(error);
+  }
+
+  const checkFirst = `Open newsletter ${id} and check its family before you try again.`;
+  let newsletter: Newsletter;
+  try {
+    newsletter = await fetchNewsletter(id);
+  } catch {
+    throw new Error(`The family was requested, but the result could not be loaded. ${checkFirst}`);
+  }
+  if (newsletter.family.length <= Math.max(before.family.length, 1)) {
+    const reason = problem ?? (newsletter.serverMessage || 'Prologistics did not add any newsletters.');
+    throw new Error(`${reason} ${checkFirst}`);
+  }
+  return { newsletter, target };
+}
 
 export async function removeFromFamily(id: string, memberId: string): Promise<Newsletter> {
   const { doc } = await load(id);

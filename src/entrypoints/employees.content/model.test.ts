@@ -17,6 +17,7 @@ import {
   getEducationChanges,
   getInactiveProblem,
   getInitials,
+  getPhotoOfWidth,
   getLegend,
   readEmployee,
   readList,
@@ -185,6 +186,11 @@ describe('employees', () => {
     expect(searchEmployees(list, 'lacka EWA')).toHaveLength(1);
     expect(searchEmployees(list, 'ewa sales')).toHaveLength(0);
     expect(searchEmployees(list, '  ')).toHaveLength(1);
+  });
+
+  test('a photo is asked for in another width only when its address names one', () => {
+    expect(getPhotoOfWidth('https://x/a_x_200_b.jpg', 80)).toBe('https://x/a_x_80_b.jpg');
+    expect(getPhotoOfWidth('https://x/1.jpg', 80)).toBe('');
   });
 
   test('people get their photo, the placeholder counts as none', () => {
