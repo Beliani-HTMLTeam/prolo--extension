@@ -15,6 +15,7 @@ export type RowActions = {
   onSelect: (id: number, selected: boolean, range: boolean) => void;
   onSeller: (seller: string) => void;
   onMove: (newsletter: Newsletter) => void;
+  onKeep: (id: number) => void;
 };
 
 const COLUMNS: readonly { key: SortKey; label: string }[] = [
@@ -33,6 +34,8 @@ type TemplateTableProps = {
   listKey: string;
   today: string;
   showsStatus: boolean;
+  /** Newsletters the auto-select leaves out, null while it is closed. */
+  isKept: ((id: number) => boolean) | null;
   /** The server has rows that are not loaded yet. */
   hasMore: boolean;
   loading: boolean;
@@ -51,6 +54,7 @@ export const TemplateTable = ({
   listKey,
   today,
   showsStatus,
+  isKept,
   hasMore,
   loading,
   onEnd,
@@ -105,6 +109,7 @@ export const TemplateTable = ({
                 busy={busy.has(newsletter.id)}
                 today={today}
                 showsStatus={showsStatus}
+                kept={isKept && isKept(newsletter.id)}
                 actions={actions}
               />
             ))}
@@ -142,10 +147,12 @@ type RowProps = {
   busy: boolean;
   today: string;
   showsStatus: boolean;
+  /** null: the auto-select is closed. */
+  kept: boolean | null;
   actions: RowActions;
 };
 
-const Row = memo(({ newsletter, selected, busy, today, showsStatus, actions }: RowProps) => {
+const Row = memo(({ newsletter, selected, busy, today, showsStatus, kept, actions }: RowProps) => {
   const { id, seller, subject, created, active } = newsletter;
   return (
     <tr className={clsx(selected && base.selected)} aria-busy={busy}>
@@ -160,7 +167,21 @@ const Row = memo(({ newsletter, selected, busy, today, showsStatus, actions }: R
         />
       </td>
       <td className={base.cellId}>
-        <a href={newsletterUrl(id)}>{id}</a>
+        <span className={styles.cellIdKeep}>
+          {kept !== null && (
+            <button
+              type="button"
+              className={styles.keep}
+              aria-label={kept ? `Newsletter ${id} is kept` : `Keep newsletter ${id}`}
+              title={kept ? 'Kept, not auto-selected' : 'Put this ID into a range to keep'}
+              disabled={kept}
+              onClick={() => actions.onKeep(id)}
+            >
+              <Icon icon={kept ? 'mdi:bookmark' : 'mdi:bookmark-plus-outline'} width="15" height="15" />
+            </button>
+          )}
+          <a href={newsletterUrl(id)}>{id}</a>
+        </span>
       </td>
       <td className={styles.cellSeller}>
         {seller && (

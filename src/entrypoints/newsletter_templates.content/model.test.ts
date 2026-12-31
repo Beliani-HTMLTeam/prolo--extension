@@ -1,5 +1,6 @@
 /// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
+import { addToRanges, EMPTY_RANGE, findOld, getKeptCheck, getMonthAgo } from './oldSelection';
 import { getSource, parseSearch, toListBody, toSearch } from './filters';
 import {
   addPages,
@@ -7,6 +8,7 @@ import {
   DEFAULT_SORT,
   describeList,
   filterNewsletters,
+  formatIds,
   getRange,
   isComplete,
   nextSort,
@@ -113,6 +115,53 @@ describe('moving', () => {
     expect(next?.rows).toHaveLength(999);
     // undo: the place of the returned rows is not known
     expect(applyMove(list, 'inactive', false, result)).toBeNull();
+  });
+});
+
+describe('auto-select', () => {
+  const kept = (ranges: { from: string; to: string }[]) => [1, 2, 3, 4, 5].filter(getKeptCheck(ranges));
+
+  test('ranges in either direction, one ID alone, nothing for the rest', () => {
+    expect(kept([{ from: '2', to: '4' }])).toEqual([2, 3, 4]);
+    expect(kept([{ from: '4', to: ' 2 ' }])).toEqual([2, 3, 4]);
+    expect(
+      kept([
+        { from: '3', to: '' },
+        { from: '', to: '5' },
+      ]),
+    ).toEqual([3, 5]);
+    expect(kept([EMPTY_RANGE, { from: 'x', to: '-1' }])).toEqual([]);
+  });
+
+  test('a click fills the first free field', () => {
+    const first = addToRanges([EMPTY_RANGE], 9);
+    expect(first).toEqual([{ from: '9', to: '' }]);
+    const second = addToRanges(first, 5);
+    expect(second).toEqual([{ from: '9', to: '5' }]);
+    expect(addToRanges(second, 3)).toEqual([...second, { from: '3', to: '' }]);
+  });
+
+  test('a month ago never skips into the same month', () => {
+    expect(getMonthAgo('2026-12-31')).toBe('2026-11-30');
+    expect(getMonthAgo('2027-01-15')).toBe('2026-12-15');
+    expect(getMonthAgo('2028-03-30')).toBe('2028-02-29');
+  });
+
+  test('selects what is older than the day, except for kept and undated ones', () => {
+    const rows = rowsOf(
+      raw(5, { created_on: '2026-11-30 00:00:00' }),
+      raw(4, { created_on: '2026-11-29 23:59:59' }),
+      raw(3, { created_on: '2026-10-01 10:00:00' }),
+      raw(2, { created_on: null }),
+    );
+    expect(findOld(rows, '2026-11-30', getKeptCheck([]))).toEqual([4, 3]);
+    expect(findOld(rows, '2026-11-30', getKeptCheck([{ from: '3', to: '' }]))).toEqual([4]);
+    expect(findOld(rows, '', getKeptCheck([]))).toEqual([]);
+  });
+
+  test('long lists of IDs are shortened', () => {
+    expect(formatIds([1, 2])).toBe('1, 2');
+    expect(formatIds(Array.from({ length: 12 }, (_, index) => index))).toBe('0, 1, 2, 3, 4, 5, 6, 7, 8, 9 and 2 more');
   });
 });
 

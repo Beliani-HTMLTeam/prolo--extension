@@ -155,6 +155,10 @@ const countFormat = new Intl.NumberFormat('en-GB');
 export const formatCount = (count: number) => countFormat.format(count);
 export const plural = (count: number) => `${formatCount(count)} ${count === 1 ? 'newsletter' : 'newsletters'}`;
 
+const MAX_IDS = 10;
+export const formatIds = (ids: readonly number[]) =>
+  ids.slice(0, MAX_IDS).join(', ') + (ids.length > MAX_IDS ? ` and ${formatCount(ids.length - MAX_IDS)} more` : '');
+
 /** Line under the title. */
 export function describeList(list: List, shown: number, isFiltered: boolean): string {
   const { rows, total } = list;

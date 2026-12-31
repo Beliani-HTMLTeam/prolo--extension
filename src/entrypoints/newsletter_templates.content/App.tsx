@@ -8,6 +8,8 @@ import { todayIso } from '@/entrypoints/timestamp_filter.content/filters';
 import { errorText } from '@/entrypoints/timestamp_filter.content/model';
 import shared from '@/entrypoints/timestamp_filter.content/timestamps.module.scss';
 import { createNewsletter, moveNewsletters } from './api';
+import { AutoSelect } from './AutoSelect';
+import { addToRanges, EMPTY_RANGE, findOld, getKeptCheck, getMonthAgo, type KeepRange } from './oldSelection';
 import { MoveDialog, NewDialog } from './dialogs';
 import { getSource, parseSearch, STATUSES, toSearch, type Query } from './filters';
 import { useNewsletters, useSellers } from './hooks';
@@ -15,6 +17,7 @@ import {
   DEFAULT_SORT,
   describeList,
   filterNewsletters,
+  formatIds,
   getRange,
   isDefaultSort,
   nextSort,
@@ -38,6 +41,9 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
   const [busy, setBusy] = useState<ReadonlySet<number>>(new Set());
   const [move, setMove] = useState<Move | null>(null);
   const [showsNew, setShowsNew] = useState(false);
+  const [showsAutoSelect, setShowsAutoSelect] = useState(false);
+  const [before, setBefore] = useState(() => getMonthAgo(todayIso()));
+  const [ranges, setRanges] = useState<KeepRange[]>([EMPTY_RANGE]);
   const searchRef = useRef<HTMLInputElement>(null);
   const lastSelected = useRef<number | null>(null);
 
@@ -88,6 +94,11 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
     return picked.filter(({ id }) => !shown.has(id)).length;
   }, [picked, rows]);
 
+  // only there: the others are inactive already
+  const autoSelects = showsAutoSelect && status === 'active';
+  const isKept = useMemo(() => getKeptCheck(ranges), [ranges]);
+  const oldIds = useMemo(() => (autoSelects ? findOld(rows, before, isKept) : []), [autoSelects, rows, before, isKept]);
+
   const changeStatus = (next: Query['status']) => {
     setSelected(new Set());
     change({ status: next });
@@ -103,6 +114,7 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
         setSelected(current => withIds(current, ids, isSelected));
       },
       onSeller: next => change({ seller: next }),
+      onKeep: id => setRanges(current => addToRanges(current, id)),
       onMove: newsletter => setMove({ newsletters: [newsletter], active: !newsletter.active }),
     }),
     [change],
@@ -133,9 +145,9 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
             },
           });
         }
-        if (already.length > 0) toast.info(`Already ${target}: ${already.join(', ')}`);
+        if (already.length > 0) toast.info(`Already ${target}: ${formatIds(already)}`);
         if (failed.length > 0) {
-          toast.warning(`Prologistics accepted the change, but these are not ${target}: ${failed.join(', ')}`);
+          toast.warning(`Prologistics accepted the change, but these are not ${target}: ${formatIds(failed)}`);
         }
       } catch (reason) {
         void refresh();
@@ -171,6 +183,18 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
               : describeList(list, rows.length, isFiltered)}
           </p>
         </div>
+        {status === 'active' && (
+          <button
+            type="button"
+            className={clsx(base.button, showsAutoSelect && base.buttonSet)}
+            aria-expanded={showsAutoSelect}
+            title="Select old newsletters to move them to inactive"
+            onClick={() => setShowsAutoSelect(!showsAutoSelect)}
+          >
+            <Icon icon="mdi:checkbox-multiple-marked-outline" width="15" height="15" />
+            Auto-select
+          </button>
+        )}
         <button type="button" className={base.button} onClick={() => setShowsNew(true)}>
           <Icon icon="mdi:plus" width="15" height="15" />
           New newsletter
@@ -225,6 +249,31 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
         </div>
       </section>
 
+      {autoSelects && (
+        <AutoSelect
+          before={before}
+          ranges={ranges}
+          count={oldIds.length}
+          // a part of the list would leave old newsletters out
+          disabled={stale || hasMore}
+          onBefore={setBefore}
+          onRanges={setRanges}
+          onSelect={() =>
+            setSelected(current =>
+              withIds(
+                withIds(
+                  current,
+                  rows.map(({ id }) => id),
+                  false,
+                ),
+                oldIds,
+                true,
+              ),
+            )
+          }
+        />
+      )}
+
       {sellers.error && (
         <LoadError text={`The sellers could not be loaded. ${sellers.error}`} onRetry={() => void sellers.reload()} />
       )}
@@ -253,6 +302,7 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
               listKey={listKey}
               today={todayIso()}
               showsStatus={status === 'all'}
+              isKept={autoSelects ? isKept : null}
               hasMore={hasMore && !error}
               loading={loading}
               onEnd={loadMore}
