@@ -1,0 +1,40 @@
+// The native page is only hidden: its form stays the source of every field, and its scripts keep running.
+@use '@/assets/styles/palette' as *;
+
+.rightSideBlock:has(> #prolo-shop-banner-root) {
+  text-align: left;
+  vertical-align: top;
+
+  > :not(#prolo-shop-banner-root) {
+    display: none !important;
+  }
+}
+
+// buttons an older extension of the team puts over the page
+body:has(#prolo-shop-banner-root) > :is(.openButtonLegacy, .showImageBtnLegacy) {
+  display: none !important;
+}
+
+.prolo-shop-banner-return {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0 0 10px;
+  padding: 0 10px;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: $card;
+  color: $text;
+  font:
+    600 13px/1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: $hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+}

@@ -1,0 +1,313 @@
+// Controls and messages come from issue_list.content/list.module.scss (`base`); only the layout is here.
+@use '@/assets/styles/palette' as *;
+
+.content {
+  padding-bottom: 80px;
+
+  h2 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  a[class] {
+    text-decoration: none;
+  }
+
+  a.stamp:hover,
+  a.back:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.content .back {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -3px;
+  color: $muted;
+  font-size: 12px;
+}
+
+.content .id {
+  color: $muted;
+  font-weight: 400;
+}
+
+.content .status {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: $hover;
+  color: $muted;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-transform: capitalize;
+  vertical-align: 2px;
+}
+
+.content .statusActive {
+  background: $success-soft;
+  color: $success;
+}
+
+.content .stamp {
+  display: block;
+  color: $muted;
+  font-size: 11px;
+}
+
+.content .conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  > span {
+    flex: 1 1 300px;
+  }
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid $border;
+  border-radius: 6px;
+  background: $card;
+
+  // long names are cut instead of widening the card
+  > * {
+    min-width: 0;
+  }
+}
+
+.look {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px 16px;
+}
+
+.content .edited {
+  color: $accent;
+  font-weight: 600;
+
+  &::after {
+    content: ' (edited)';
+  }
+}
+
+// fields
+
+.content .area {
+  display: block;
+}
+
+.content .code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  tab-size: 2;
+}
+
+.content .color {
+  display: flex;
+  gap: 4px;
+
+  input[type='text'] {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+  }
+
+  .sample {
+    flex: none;
+    width: 32px;
+    border: 5px solid $card;
+    border-radius: 4px;
+    outline: 1px solid $border;
+    outline-offset: -1px;
+  }
+
+  input[type='color'] {
+    flex: none;
+    width: 32px;
+    padding: 2px;
+    cursor: pointer;
+  }
+}
+
+// languages
+
+.content .strip,
+.content .sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    margin: 0;
+    padding: 0 9px;
+    border: 1px solid $border;
+    border-radius: 4px;
+    background: $card;
+    color: $text;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: $hover;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: $accent;
+      background: $accent-soft;
+      color: $accent;
+    }
+
+    span {
+      color: $muted;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+.dotEdited,
+.dotMissing {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $accent;
+}
+
+.dotMissing {
+  border: 1.5px solid $danger;
+  background: none;
+}
+
+// preview
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.content .end {
+  margin-left: auto;
+}
+
+.content .width {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: $muted;
+  font-size: 12px;
+  font-weight: 400;
+
+  input {
+    width: 74px;
+    height: 26px;
+  }
+}
+
+.stage {
+  // its width is the room the previews are scaled to, so they must not widen it
+  contain: inline-size;
+  min-height: 60px;
+
+  figure {
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 4px;
+    color: $muted;
+    font-size: 12px;
+    text-align: center;
+  }
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+
+  figure {
+    margin: 0;
+  }
+}
+
+.versions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  > * {
+    flex: none;
+  }
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto;
+  outline: 1px solid $border;
+  // the shop's own background
+  background: #ffffff;
+
+  iframe {
+    display: block;
+    max-width: none;
+    border: 0;
+    transform-origin: 0 0;
+    // the links of a banner lead nowhere from here
+    pointer-events: none;
+  }
+}
+
+.content .nothing {
+  display: grid;
+  place-items: center;
+  min-height: 80px;
+  border: 1px dashed $border;
+  border-radius: 4px;
+  color: $muted;
+  text-align: center;
+}
+
+.content .saveBar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  z-index: 60;
+  width: max-content;
+  max-width: min(1000px, calc(100vw - 32px));
+  margin: 0;
+  transform: translateX(-50%);
+}

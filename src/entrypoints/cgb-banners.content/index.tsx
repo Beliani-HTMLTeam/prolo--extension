@@ -1,6 +1,7 @@
 import { createRoot, type Root } from 'react-dom/client';
 import App from './App';
 import { getModal } from './assets';
+import { mountBannerPage } from './page/mount';
 
 interface Message {
   action: string;
@@ -35,6 +36,9 @@ export default defineContentScript({
       }
       return true; // Keep the message channel open for async response
     });
+
+    // the edit page of one banner; new banners, the list and the classic page keep the tools below
+    if (mountBannerPage()) return;
 
    const fullBody = document.body;
     if (!fullBody) {

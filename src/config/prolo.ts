@@ -19,6 +19,7 @@ export const config = {
     purge: '/purge.php',
     newsEmail: '/news_email.php',
     shopContent: '/shop_content.php',
+    shopBanner: '/shop_banner.php',
     spamPlan: '/spam_plan.php',
     newsletterPlanning: '/react/reports_page/newsletter_planning/',
     issueLogList: '/api/issueLog/list/',
