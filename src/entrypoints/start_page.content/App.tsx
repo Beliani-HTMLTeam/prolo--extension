@@ -33,7 +33,8 @@ const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '
 type AppProps = { username: string; fullName: string; lastLogin: Date | null };
 
 const App = ({ username, fullName, lastLogin }: AppProps) => {
-  const [boardId, setBoardId] = useStored('board', DEFAULT_BOARD_ID);
+  // not stored on purpose: the page always opens on the team's board
+  const [boardId, setBoardId] = useState(DEFAULT_BOARD_ID);
   const [mineOnly, setMineOnly] = useStored('mineOnly', false);
   const [closedColumns, setClosedColumns] = useStored<string[]>('closedColumns', []);
   const [seen, setSeen] = useStored<SeenComments>(`seenComments.${boardId}`, {});
