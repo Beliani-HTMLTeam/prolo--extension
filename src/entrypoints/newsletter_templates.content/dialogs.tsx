@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import clsx from 'clsx';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { FormDialog } from '@/entrypoints/vacation_sickness.content/dialogs';
 import { plural, SUBJECT_MAX_LENGTH, type Newsletter } from './model';
@@ -36,18 +37,22 @@ export const MoveDialog = ({ newsletters, active, onMove, onClose }: MoveDialogP
   );
 };
 
-type NewDialogProps = { onCreate: (subject: string) => Promise<void>; onClose: () => void };
+/** `family` is null for a single newsletter. */
+export type NewNewsletter = { subject: string; family: { withShopContent: boolean } | null };
+type NewDialogProps = { onCreate: (newsletter: NewNewsletter) => Promise<void>; onClose: () => void };
 
 export const NewDialog = ({ onCreate, onClose }: NewDialogProps) => {
   const [subject, setSubject] = useState('');
+  const [withFamily, setWithFamily] = useState(false);
+  const [withShopContent, setWithShopContent] = useState(false);
   return (
     <FormDialog
       title="New newsletter"
-      submit="Create"
-      submitting="Creating…"
+      submit={withFamily ? 'Create family' : 'Create'}
+      submitting={withFamily ? 'Creating the family…' : 'Creating…'}
       problem={null}
       canSubmit={subject.trim() !== ''}
-      onSubmit={() => onCreate(subject.trim())}
+      onSubmit={() => onCreate({ subject: subject.trim(), family: withFamily ? { withShopContent } : null })}
       onClose={onClose}
     >
       <label className={base.inputField}>
@@ -64,7 +69,26 @@ export const NewDialog = ({ onCreate, onClose }: NewDialogProps) => {
           {subject.length} / {SUBJECT_MAX_LENGTH}
         </span>
       </label>
-      <p className={base.muted}>The seller and everything else are set on the page of the newsletter.</p>
+      <div>
+        <label className={base.checkbox}>
+          <input type="checkbox" checked={withFamily} onChange={event => setWithFamily(event.target.checked)} />
+          Create the full family from it (CHDE)
+        </label>
+        <label className={clsx(base.checkbox, styles.nested)}>
+          <input
+            type="checkbox"
+            disabled={!withFamily}
+            checked={withFamily && withShopContent}
+            onChange={event => setWithShopContent(event.target.checked)}
+          />
+          With shop content pages
+        </label>
+      </div>
+      <p className={base.muted}>
+        {withFamily
+          ? 'This newsletter becomes the CHDE one and every other market gets its own. That can take a minute.'
+          : 'The seller and everything else are set on the page of the newsletter.'}
+      </p>
     </FormDialog>
   );
 };

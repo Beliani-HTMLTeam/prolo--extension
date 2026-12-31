@@ -96,6 +96,15 @@ $accent: #7a1e00;
     text-align: center;
   }
 
+  .nested {
+    margin-left: 21px;
+
+    &:has(:disabled) {
+      color: $muted;
+      cursor: default;
+    }
+  }
+
   .moveList {
     max-height: 46vh;
     overflow-y: auto;

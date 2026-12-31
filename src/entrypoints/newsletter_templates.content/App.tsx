@@ -4,13 +4,15 @@ import clsx from 'clsx';
 import { toast } from 'sonner';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { Picker } from '@/entrypoints/issue_list.content/Picker';
+import { createFamily } from '@/entrypoints/news_email.content/page/api';
+import { getFamilyWarning } from '@/entrypoints/news_email.content/page/model';
 import { todayIso } from '@/entrypoints/timestamp_filter.content/filters';
 import { errorText } from '@/entrypoints/timestamp_filter.content/model';
 import shared from '@/entrypoints/timestamp_filter.content/timestamps.module.scss';
 import { createNewsletter, moveNewsletters } from './api';
 import { AutoSelect } from './AutoSelect';
 import { addToRanges, EMPTY_RANGE, findOld, getKeptCheck, getMonthAgo, type KeepRange } from './oldSelection';
-import { MoveDialog, NewDialog } from './dialogs';
+import { MoveDialog, NewDialog, type NewNewsletter } from './dialogs';
 import { getSource, parseSearch, STATUSES, toSearch, type Query } from './filters';
 import { useNewsletters, useSellers } from './hooks';
 import {
@@ -159,13 +161,44 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
     [applyMove, refresh],
   );
 
-  const create = async (subject: string) => {
-    const id = await createNewsletter(subject);
-    toast.success(`Newsletter ${id} created`, {
-      duration: 10_000,
-      action: { label: 'Open', onClick: () => window.location.assign(newsletterUrl(id)) },
-    });
-    void refresh();
+  const [creating, setCreating] = useState(false);
+  // leaving between the steps would leave a newsletter without its family
+  useEffect(() => {
+    if (!creating) return;
+    const onLeave = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', onLeave);
+    return () => window.removeEventListener('beforeunload', onLeave);
+  }, [creating]);
+
+  const create = async ({ subject, family }: NewNewsletter) => {
+    setCreating(true);
+    try {
+      const id = await createNewsletter(subject);
+      const options = {
+        duration: 10_000,
+        action: { label: 'Open', onClick: () => window.location.assign(newsletterUrl(id)) },
+      };
+      if (!family) {
+        toast.success(`Newsletter ${id} created`, options);
+        return;
+      }
+      try {
+        const { newsletter } = await createFamily(String(id), family.withShopContent);
+        const warning = getFamilyWarning(newsletter.family, family.withShopContent);
+        if (warning) toast.warning(warning, options);
+        else toast.success(`Family of ${id} created: ${plural(newsletter.family.length)}`, options);
+      } catch (reason) {
+        // the newsletter is there: the dialog closes, trying again in it would create a second one
+        toast.error(`Newsletter ${id} was created, its family was not. ${errorText(reason)}`, {
+          ...options,
+          duration: Infinity,
+          closeButton: true,
+        });
+      }
+    } finally {
+      setCreating(false);
+      void refresh();
+    }
   };
 
   const isFiltered = text !== '' || (status === 'active' && seller !== '');

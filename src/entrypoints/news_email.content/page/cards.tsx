@@ -4,7 +4,17 @@ import { Picker } from '@/entrypoints/issue_list.content/Picker';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { config } from '@/config/prolo';
 import { createFamily, createShopContent } from './api';
-import { errorText, withSeconds, type DetailField, type Draft, type Fields, type Link, type Newsletter } from './model';
+import {
+  CHDE_SELLER,
+  errorText,
+  getFamilyWarning,
+  withSeconds,
+  type DetailField,
+  type Draft,
+  type Fields,
+  type Link,
+  type Newsletter,
+} from './model';
 import { changeReminder, copyDetailsToFamily, getReminder, saveDetail } from './native';
 import styles from './page.module.scss';
 
@@ -109,6 +119,22 @@ export const DetailsCard = ({ newsletter, fields, dirty, onChange, onBusy, onUpd
     }
   };
 
+  const createWholeFamily = async () => {
+    const { newsletter: created, target } = await createFamily(id, withPages);
+    const warning = getFamilyWarning(created.family, withPages);
+    // the page is loaded again right after: a toast would be gone
+    if (warning) window.alert(warning);
+    return target;
+  };
+  const familyQuestion = [
+    `Create the newsletter family of ${id}${withPages ? ' with shop content pages' : ''}?`,
+    'This adds a newsletter for every other market and can take a minute.',
+    !newsletter.fields.seller && `The seller of ${id} is set to ${CHDE_SELLER} (CHDE).`,
+    family.length > 1 && `It already has a family of ${family.length} newsletters.`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
   const shopContentHref = `${config.paths.shopContent}?id=${fields.shopContentId}&shop_id=${newsletter.shopId}`;
   const saveFirst = dirty ? 'Save your changes first' : undefined;
   const dates = [
@@ -208,10 +234,16 @@ export const DetailsCard = ({ newsletter, fields, dirty, onChange, onBusy, onUpd
         </select>
       </label>
 
-      {newsletter.canCreateFamily && newsletter.fields.seller && (
+      {newsletter.canCreateFamily && (
         <div className={styles.group}>
+          <span className={base.fieldLabel}>Newsletter family</span>
           <label className={base.checkbox}>
-            <input type="checkbox" checked={withPages} onChange={event => setWithPages(event.target.checked)} />
+            <input
+              type="checkbox"
+              checked={withPages}
+              disabled={creating}
+              onChange={event => setWithPages(event.target.checked)}
+            />
             With shop content pages
           </label>
           <button
@@ -219,15 +251,17 @@ export const DetailsCard = ({ newsletter, fields, dirty, onChange, onBusy, onUpd
             className={base.button}
             disabled={creating || dirty}
             title={saveFirst}
-            onClick={() =>
-              void create(
-                `Create the newsletter family of ${id}${withPages ? ' with shop content pages' : ''}?\n\nThis adds a newsletter for every other market.`,
-                () => createFamily(id, withPages),
-              )
-            }
+            onClick={() => void create(familyQuestion, createWholeFamily)}
           >
             {creating ? 'Creating…' : 'Create newsletter family'}
           </button>
+          {dirty ? (
+            <p className={base.muted}>Save your changes first.</p>
+          ) : (
+            !newsletter.fields.seller && (
+              <p className={base.muted}>Without a seller, this newsletter becomes the CHDE one ({CHDE_SELLER}).</p>
+            )
+          )}
         </div>
       )}
     </section>

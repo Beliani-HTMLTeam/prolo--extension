@@ -4,6 +4,7 @@ import {
   cleanDraft,
   getChangedKeys,
   getConflicts,
+  getFamilyWarning,
   getFieldProblems,
   isSame,
   readStoredBody,
@@ -77,5 +78,21 @@ describe('field problems', () => {
   test('seconds are added back', () => {
     expect(withSeconds('07:30')).toBe('07:30:00');
     expect(withSeconds('23:59:10')).toBe('23:59:10');
+  });
+});
+
+describe('new family', () => {
+  const member = (id: string, page: string | null) => ({
+    id,
+    seller: 'Beliani',
+    lang: 'german',
+    shopContent: page ? { text: page, href: `https://example.test/${page}` } : null,
+  });
+
+  test('warns only when the pages asked for are missing', () => {
+    expect(getFamilyWarning([member('1', null), member('2', null)], true)).toContain('without shop content pages');
+    expect(getFamilyWarning([member('1', null), member('2', null)], false)).toBeNull();
+    // some markets are never linked in the family table
+    expect(getFamilyWarning([member('1', '10'), member('2', null)], true)).toBeNull();
   });
 });
