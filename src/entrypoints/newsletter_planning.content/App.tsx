@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { fetchPlanningList, setFinished, setInactive, setPlan, type PlanningRow } from './api';
 import { loadSundaySubjects } from './sundaySubjects';
 import { cachedFamilies, lookupFamily, type NewsletterInfo } from './families';
-import { QA_SHEET_URL, verifyPacks, type PackCheck } from './approval';
+import { qaSheetUrl, verifyPacks, type PackCheck } from './approval';
 import {
   cleanupCutoff,
   defaultGroupDates,
@@ -114,7 +114,7 @@ function CheckLine({ check, date }: { check: CardCheck | undefined; date: string
     return (
       <p className={clsx(styles.check, styles.checkOk)}>
         ✔ Approved for {date} in the{' '}
-        <a href={QA_SHEET_URL} target="_blank" rel="noreferrer">
+        <a href={qaSheetUrl(date)} target="_blank" rel="noreferrer">
           QA sheet
         </a>{' '}
         issue — START arms all packs in one go

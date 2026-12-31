@@ -16,7 +16,7 @@ import {
   toPlanValue,
 } from './logic';
 import { parseFamily, shopCode, type NewsletterInfo } from './families';
-import { checkPack, parseApproved, parseQaSheet } from './approval';
+import { checkPack, parseApproved, parseQaSheet, qaSheetTab, qaSheetUrl } from './approval';
 
 const row = (p: Partial<PlanningRow>): PlanningRow => ({
   id: 1,
@@ -220,6 +220,29 @@ describe('approval check', () => {
       ['2026-12-04', [546087]],
       ['2026-12-06', [563602]],
     ]);
+  });
+
+  test('parseQaSheet: 2027 tab ("ISSUE LINK"), banner rows without a date skipped', () => {
+    const link = (id: number) => ({ v: `https://www.prologistics.info/react/logs/issue_logs/${id}` });
+    const sheet2027 = parseQaSheet({
+      cols: [
+        { label: '', type: 'date' },
+        { label: 'Day', type: 'string' },
+        { label: 'ISSUE LINK', type: 'string' },
+      ],
+      rows: [
+        { c: [{ v: 'Date(2027,0,1)' }, { v: 'Friday' }, link(573230)] },
+        { c: [null, null, link(574895)] },
+        { c: [{ v: 'Date(2027,0,2)' }, { v: 'Saturday' }, null] },
+      ],
+    });
+    expect([...sheet2027]).toEqual([['2027-01-01', [573230]]]);
+  });
+
+  test('qaSheetTab: own tab from 2027-01-01', () => {
+    expect(qaSheetTab('2026-12-31')).toBe('365433575');
+    expect(qaSheetTab('2027-01-01')).toBe('319201934');
+    expect(qaSheetUrl('2027-01-01')).toEndWith('/edit?gid=319201934#gid=319201934');
   });
 
   const approved = parseApproved([
