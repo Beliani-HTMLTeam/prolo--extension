@@ -57,6 +57,11 @@ html.prolo-dark {
     color: inherit;
   }
 
+  // who saved the newsletter body last, under its editor; the links of the editor's toolbar are deeper
+  .prolo-editor-row > td > a {
+    color: var(--prolo-accent);
+  }
+
   // dialogs, messages and tooltips of the native page: they have light backgrounds and would inherit the light text
   :is(
     .ui-dialog,
