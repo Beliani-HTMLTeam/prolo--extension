@@ -29,7 +29,7 @@ type TextDialogProps = {
   onClose: () => void;
 };
 
-const ROWS: Partial<Record<TextField, number>> = { name: 1, alias: 1, title: 2, allProductsText: 2 };
+const ROWS: Record<TextField, number> = { name: 1, alias: 1, title: 2 };
 
 /** One text of a category, in all shown languages. */
 export const TextDialog = ({
@@ -191,7 +191,7 @@ export const TextDialog = ({
                     {changed.includes(language) && <span className={styles.unsaved}> · not saved</span>}
                   </span>
                   <textarea
-                    rows={ROWS[field] ?? 4}
+                    rows={ROWS[field]}
                     ref={language === clicked ? clickedRef : undefined}
                     placeholder={draft === undefined ? 'Loading…' : undefined}
                     disabled={draft === undefined || source !== null || saving}

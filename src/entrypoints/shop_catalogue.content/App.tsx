@@ -6,35 +6,27 @@ import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { useStored } from '@/entrypoints/start_page.content/hooks';
 import { errorText } from '@/entrypoints/timestamp_filter.content/model';
 import shared from '@/entrypoints/timestamp_filter.content/timestamps.module.scss';
-import { recount, saveIconInactive, saveLanguages, saveOrderings, saveStatus } from './api';
+import { recount, saveLanguages, saveStatus } from './api';
 import { CatalogueTable, type RowActions } from './CatalogueTable';
-import { getColumns, getExportColumns, getMenuLabel, type Column } from './columns';
+import { COLUMNS, getExportColumns, type Column } from './columns';
 import { FilterBar } from './FilterBar';
 import { guessLanguages, hasMainLanguage, parseSearch, resolveLanguages, toSearch, type Query } from './filters';
-import { useCategories, useLeaveGuard, useOptions, useTexts } from './hooks';
+import { useCategories, useOptions, useTexts } from './hooks';
 import {
   applyText,
   buildTree,
-  dropSavedEdits,
-  fillCleared,
   getChecks,
-  getOrdering,
-  getOrderingChanges,
   getTextSource,
   getUnchanged,
   hideCollapsed,
   nextSort,
   plural,
   searchRows,
-  setOrdering,
   sortRows,
   type Category,
   type Check,
-  type Edits,
   type Limits,
-  type Options,
   type Row,
-  type RowErrors,
   type Sort,
   type SortValue,
   type TextField,
@@ -49,21 +41,17 @@ const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '
 /** Languages are often picked in a row, and the server keeps only the last choice. */
 const SAVE_LANGUAGES_MS = 1000;
 const NO_CATEGORIES: Category[] = [];
-const NO_MENUS: Options['menus'] = [];
-const NO_LIMITS: Limits = { title: 0, description: 0 };
+const NO_LIMITS: Limits = { title: 0 };
 
 const App = ({ onClassic }: { onClassic: () => void }) => {
   const [query, setQuery] = useState<Query>(() => parseSearch(window.location.search));
-  const { shopId, status, onlyMainIcon } = query;
+  const { shopId, status } = query;
   const [hidden, setHidden] = useStored<string[]>('shopCatalogue.hiddenColumns', []);
   const [sort, setSort] = useState<Sort | null>(null);
   const [check, setCheck] = useState<Check | null>(null);
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set());
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
-  const [edits, setEdits] = useState<Edits>({});
-  const [rowErrors, setRowErrors] = useState<RowErrors>({});
   const [busy, setBusy] = useState<ReadonlySet<number>>(new Set());
-  const [saving, setSaving] = useState(false);
   const [showsTools, setShowsTools] = useState(false);
   const [editedText, setEditedText] = useState<{ id: number; field: TextField; language: string } | null>(null);
   const [statusChange, setStatusChange] = useState<{ ids: number[]; active: boolean } | null>(null);
@@ -84,14 +72,10 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
     loading: loadingTexts,
     reload: reloadTexts,
     update: updateTexts,
-  } = useTexts(shopId, languageKey ? languages : null, !onlyMainIcon);
+  } = useTexts(shopId, languageKey ? languages : null);
 
-  const menus = options.value?.menus ?? options.latest?.menus ?? NO_MENUS;
   const limits = options.value?.limits ?? NO_LIMITS;
-  const columns = useMemo(() => getColumns(menus), [menus]);
-  const visibleColumns = useMemo(() => columns.filter(({ key }) => !hidden.includes(key)), [columns, hidden]);
-  const editCount = Object.keys(edits).length;
-  useLeaveGuard(editCount > 0);
+  const visibleColumns = useMemo(() => COLUMNS.filter(({ key }) => !hidden.includes(key)), [hidden]);
 
   const change = (next: Partial<Query>) => setQuery(current => ({ ...current, ...next }));
 
@@ -120,9 +104,6 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
   }, []);
 
   const changeShop = (next: number) => {
-    if (editCount > 0 && !window.confirm('Discard the unsaved orderings of this shop?')) return;
-    setEdits({});
-    setRowErrors({});
     setSelected(new Set());
     setCollapsed(new Set());
     setCheck(null);
@@ -170,9 +151,9 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
   const rows = useMemo(() => {
     const matches = check ? found.filter(({ category }) => checks.get(category.id)?.includes(check)) : found;
     if (isTree) return hideCollapsed(matches, collapsed);
-    const column = columns.find(({ key }) => key === sort?.key);
+    const column = COLUMNS.find(({ key }) => key === sort?.key);
     return sortRows(matches, sort, row => getSortValue(row, column, texts, languages[0]));
-  }, [found, checks, check, isTree, collapsed, sort, columns, texts, languages]);
+  }, [found, checks, check, isTree, collapsed, sort, texts, languages]);
   const listKey = [list.key, text, check, sort?.key, sort?.descending].join('|');
 
   const nameOf = useCallback(
@@ -180,14 +161,13 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
     [languages, texts],
   );
 
-  // what is gone from the list cannot be selected, and what the server has by now is no edit
+  // what is gone from the list cannot be selected
   useEffect(() => {
     if (!list.categories) return;
     const known = new Set(categories.map(({ id }) => id));
     setSelected(current =>
       [...current].every(id => known.has(id)) ? current : new Set([...current].filter(id => known.has(id))),
     );
-    setEdits(current => dropSavedEdits(current, categories));
   }, [list.categories, categories]);
 
   const selectedIds = useMemo(
@@ -208,24 +188,6 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
     }
   }, []);
 
-  const changeIconInactive = useCallback(
-    (ids: readonly number[], inactive: boolean) =>
-      run(ids, async () => {
-        const saved = await saveIconInactive(shopId, ids, inactive);
-        apply(saved.rows);
-        const done = new Set(saved.rows.filter(row => row.iconInactive === inactive).map(({ id }) => id));
-        const failed = ids.filter(id => !done.has(id));
-        if (failed.length === 0) {
-          toast.success(`Icon ${inactive ? 'inactive' : 'active'}: ${ids.length === 1 ? `#${ids[0]}` : ids.length}`);
-          return;
-        }
-        const reasons = [...new Set(Object.values(saved.errors).flat())].join(' ');
-        toast.error(`The icon was not changed for ${failed.map(id => `#${id}`).join(', ')}. ${reasons}`);
-        void refresh();
-      }),
-    [run, shopId, apply, refresh],
-  );
-
   const actions = useMemo<RowActions>(
     () => ({
       onSelect: (id, isSelected) =>
@@ -242,16 +204,7 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
           return next;
         }),
       onText: (id, field, language) => setEditedText({ id, field, language }),
-      onOrdering: (category, key, value) => {
-        setEdits(current => setOrdering(current, category, key, value));
-        setRowErrors(current => {
-          if (!(category.id in current)) return current;
-          const { [category.id]: _, ...rest } = current;
-          return rest;
-        });
-      },
       onStatus: ({ id, isActive }) => setStatusChange({ ids: [id], active: !isActive }),
-      onIconInactive: ({ id }, inactive) => void changeIconInactive([id], inactive),
       onRecount: category =>
         void run([category.id], async () => {
           await recount(shopId, category.id);
@@ -259,39 +212,8 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
           toast.success(`The saved auctions of #${category.id} are being counted`);
         }),
     }),
-    [changeIconInactive, run, shopId, apply],
+    [run, shopId, apply],
   );
-
-  const saveEdits = async () => {
-    if (saving || editCount === 0) return;
-    if (list.stale) return void toast.warning('Wait until the list is loaded.');
-    const sent = dropSavedEdits(fillCleared(edits), categories);
-    const menuLabels = Object.fromEntries(menus.map(menu => [menu.code, getMenuLabel(menu)]));
-    const changes = getOrderingChanges(sent, menuLabels);
-    setEdits(sent);
-    setRowErrors(changes.errors);
-    if (Object.keys(changes.errors).length > 0) {
-      toast.error('Some orderings are not valid, nothing was saved.');
-      return;
-    }
-    if (changes.rows.length === 0) return;
-    setSaving(true);
-    try {
-      const saved = await saveOrderings(shopId, changes.rows);
-      // whatever the server did not take stays an unsaved change
-      const left = dropSavedEdits(sent, saved.rows);
-      apply(saved.rows);
-      setEdits(current => dropSavedEdits(current, saved.rows));
-      setRowErrors(saved.errors);
-      const failed = Object.keys(left).length;
-      if (failed === 0) toast.success(`Saved ${plural(changes.rows.length, 'category', 'categories')}`);
-      else toast.error(`${plural(failed, 'category', 'categories')} not saved, see the marked rows.`);
-    } catch (error) {
-      toast.error(errorText(error));
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const changeStatus = async () => {
     if (!statusChange) return;
@@ -393,7 +315,6 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
         languages={languages}
         options={options.value}
         shops={options.latest?.shops}
-        columns={columns}
         hidden={hidden}
         counts={counts}
         check={check}
@@ -413,14 +334,7 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
           allLanguages={options.value.languages}
           ids={selectedIds.length > 0 ? selectedIds : rows.map(({ category }) => category.id)}
           hasSelection={selectedIds.length > 0}
-          getColumns={codes =>
-            getExportColumns(
-              visibleColumns,
-              { menus, iconLanguage: options.value?.iconLanguage ?? '' },
-              codes,
-              onlyMainIcon,
-            )
-          }
+          getColumns={codes => getExportColumns(visibleColumns, codes)}
           nameOf={nameOf}
           onFind={id => {
             setCheck(null);
@@ -461,14 +375,11 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
               texts={texts}
               loadingTexts={loadingTexts}
               limits={limits}
-              onlyMainIcon={onlyMainIcon}
               isTree={isTree}
               sort={sort}
               selected={selected}
               collapsed={collapsed}
               busy={busy}
-              edits={edits}
-              errors={rowErrors}
               actions={actions}
               onSort={key => setSort(nextSort(sort, key))}
               onSelectAll={all =>
@@ -481,81 +392,31 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
                   return next;
                 })
               }
-              onSubmit={() => void saveEdits()}
             />
           )}
         </div>
       )}
 
-      {(editCount > 0 || selectedIds.length > 0) && (
-        <div className={clsx(base.bulkBar, styles.bar)} role="region" aria-label="Changes">
-          {selectedIds.length > 0 && (
-            <>
-              <strong>{selectedIds.length} selected</strong>
-              <button
-                type="button"
-                className={base.button}
-                onClick={() => setStatusChange({ ids: selectedIds, active: true })}
-              >
-                Set active
-              </button>
-              <button
-                type="button"
-                className={base.button}
-                onClick={() => setStatusChange({ ids: selectedIds, active: false })}
-              >
-                Set inactive
-              </button>
-              {[true, false].map(inactive => {
-                // icons of categories that take content follow their source
-                const ids = selectedIds.filter(id => {
-                  const category = byId.get(id);
-                  return category?.contentFromId === null && category.iconInactive !== inactive;
-                });
-                return (
-                  <button
-                    key={String(inactive)}
-                    type="button"
-                    className={base.button}
-                    disabled={ids.length === 0 || ids.some(id => busy.has(id))}
-                    onClick={() => void changeIconInactive(ids, inactive)}
-                  >
-                    Icon {inactive ? 'inactive' : 'active'}
-                  </button>
-                );
-              })}
-              <button type="button" className={base.textButton} onClick={() => setSelected(new Set())}>
-                Clear
-              </button>
-            </>
-          )}
-          {editCount > 0 && (
-            <>
-              <strong className={styles.unsaved}>
-                {plural(editCount, 'category', 'categories')} with unsaved order
-              </strong>
-              <button
-                type="button"
-                className={base.textButton}
-                disabled={saving}
-                onClick={() => {
-                  setEdits({});
-                  setRowErrors({});
-                }}
-              >
-                Discard
-              </button>
-              <button
-                type="button"
-                className={base.primaryButton}
-                disabled={saving}
-                title="Enter in an order field"
-                onClick={() => void saveEdits()}
-              >
-                {saving ? 'Saving…' : 'Save order'}
-              </button>
-            </>
-          )}
+      {selectedIds.length > 0 && (
+        <div className={clsx(base.bulkBar, styles.bar)} role="region" aria-label="Selected categories">
+          <strong>{selectedIds.length} selected</strong>
+          <button
+            type="button"
+            className={base.button}
+            onClick={() => setStatusChange({ ids: selectedIds, active: true })}
+          >
+            Set active
+          </button>
+          <button
+            type="button"
+            className={base.button}
+            onClick={() => setStatusChange({ ids: selectedIds, active: false })}
+          >
+            Set inactive
+          </button>
+          <button type="button" className={base.textButton} onClick={() => setSelected(new Set())}>
+            Clear
+          </button>
         </div>
       )}
 
@@ -614,16 +475,10 @@ function getSortValue(
 ): SortValue {
   if (!column) return category.id;
   switch (column.kind) {
-    case 'ordering': {
-      const value = getOrdering(category, column.ordering);
-      return value === '' ? null : Number(value);
-    }
     case 'status':
       return category.isActive ? (category.hasOffers ? 0 : 1) : 2;
     case 'offers':
       return category.offers;
-    case 'changed':
-      return category.changedBy?.date ?? null;
     case 'text':
       return language ? (texts[language]?.[category.id]?.[column.field] ?? '') : null;
     case 'url':

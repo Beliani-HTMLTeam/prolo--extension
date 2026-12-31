@@ -2,7 +2,6 @@ import type { Status } from './filters';
 import {
   API_FIELDS,
   readCategories,
-  readErrors,
   readFailedImports,
   readImportPreview,
   readOptions,
@@ -13,9 +12,7 @@ import {
   type Category,
   type ImportChange,
   type Options,
-  type OrderingChange,
   type Preset,
-  type RowErrors,
   type Setting,
   type StatusPlan,
   type TextField,
@@ -94,14 +91,13 @@ export async function fetchCategories(shopId: number, status: Status, signal?: A
 export async function fetchTexts(
   shopId: number,
   languages: readonly string[],
-  { fields, icons = false, signal }: { fields?: readonly TextField[]; icons?: boolean; signal?: AbortSignal } = {},
+  { fields, signal }: { fields?: readonly TextField[]; signal?: AbortSignal } = {},
 ): Promise<TextsByLanguage> {
   const params = new URLSearchParams({ shop_id: String(shopId) });
   for (const language of languages) params.append('languages[]', language);
   for (const field of fields?.map(name => API_FIELDS[name]) ?? Object.values(API_FIELDS)) {
     params.append('fields[]', field);
   }
-  if (icons) for (const field of ['icon_white', 'icon_colour']) params.append('fields[]', field);
   const { data } = await read(`shopCatalogue/translations/?${params}`, { signal });
   if (!data) throw new Error('The texts could not be loaded.');
   return readTexts(data, languages);
@@ -119,21 +115,6 @@ export async function saveText(shopId: number, id: number, language: string, fie
     urls: Object.fromEntries(urls.map(([key, url]) => [Number(key), String(url ?? '')])),
   };
 }
-
-type Saved = { rows: Category[]; errors: RowErrors };
-
-const saveRows = async (shopId: number, rows: readonly object[]): Promise<Saved> => {
-  const data = await send('save', { shop_id: shopId, rows });
-  return { rows: readCategories(data.rows), errors: readErrors(data.errors) };
-};
-
-export const saveOrderings = (shopId: number, rows: readonly OrderingChange[]) => saveRows(shopId, rows);
-
-export const saveIconInactive = (shopId: number, ids: readonly number[], inactive: boolean) =>
-  saveRows(
-    shopId,
-    ids.map(id => ({ id, icon_inactive: inactive })),
-  );
 
 /** With `preview` nothing changes: the server only tells what would. */
 export const saveStatus = async (

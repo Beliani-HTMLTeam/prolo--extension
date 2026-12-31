@@ -98,7 +98,7 @@ export function useCategories(shopId: number, status: Status) {
 type TextsState = { shopId: number; texts: TextsByLanguage; error: string | null };
 
 /** Texts of the languages: a language is loaded once, when it is shown first. */
-export function useTexts(shopId: number, languages: readonly string[] | null, icons: boolean) {
+export function useTexts(shopId: number, languages: readonly string[] | null) {
   const [state, setState] = useState<TextsState>({ shopId, texts: {}, error: null });
   const [pending, setPending] = useState(0);
   const loaded = useRef(new Set<string>());
@@ -118,8 +118,7 @@ export function useTexts(shopId: number, languages: readonly string[] | null, ic
     async (codes: readonly string[]) => {
       const signal = shopRequest.current?.signal;
       if (codes.length === 0 || !signal) return;
-      const keys = codes.map(code => getKey(code, icons));
-      keys.forEach(key => loaded.current.add(key));
+      codes.forEach(code => loaded.current.add(code));
       setPending(count => count + 1);
       try {
         let version: number;
@@ -127,26 +126,26 @@ export function useTexts(shopId: number, languages: readonly string[] | null, ic
         do {
           // texts asked for before a change may come without it
           version = changes.current;
-          texts = await (takeTexts(shopId, codes, icons) ?? fetchTexts(shopId, codes, { icons, signal }));
+          texts = await (takeTexts(shopId, codes) ?? fetchTexts(shopId, codes, { signal }));
         } while (version !== changes.current && !signal.aborted);
         if (signal.aborted) return;
         setState(current => ({ ...current, texts: { ...current.texts, ...texts }, error: null }));
       } catch (error) {
         if (signal.aborted) return;
-        keys.forEach(key => loaded.current.delete(key));
+        codes.forEach(code => loaded.current.delete(code));
         setState(current => ({ ...current, error: errorText(error) }));
       } finally {
         setPending(count => count - 1);
       }
     },
-    [shopId, icons],
+    [shopId],
   );
 
   const wanted = languages?.join() ?? '';
   useEffect(() => {
     const codes = wanted.split(',').filter(Boolean);
-    void load(codes.filter(code => ![true, icons].some(kind => loaded.current.has(getKey(code, kind)))));
-  }, [wanted, icons, load]);
+    void load(codes.filter(code => !loaded.current.has(code)));
+  }, [wanted, load]);
 
   const reload = useCallback(() => load(wanted.split(',').filter(Boolean)), [load, wanted]);
 
@@ -168,14 +167,3 @@ export function useTexts(shopId: number, languages: readonly string[] | null, ic
 }
 
 const NO_TEXTS: TextsByLanguage = {};
-const getKey = (language: string, icons: boolean) => `${language}|${icons}`;
-
-/** Asks before the page is left with unsaved changes. */
-export function useLeaveGuard(active: boolean) {
-  useEffect(() => {
-    if (!active) return;
-    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', ask);
-    return () => window.removeEventListener('beforeunload', ask);
-  }, [active]);
-}

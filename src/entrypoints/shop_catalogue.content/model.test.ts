@@ -1,15 +1,12 @@
 /// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
-import { getColumns, getExportColumns, getPresetColumns, getPresetLanguages } from './columns';
+import { COLUMNS, getExportColumns, getPresetColumns, getPresetLanguages } from './columns';
 import { guessLanguages, hasMainLanguage, parseSearch, resolveLanguages, toSearch } from './filters';
 import { getLanguageName, getShortName } from './languages';
 import {
   applyText,
   buildTree,
-  dropSavedEdits,
-  fillCleared,
   getChecks,
-  getOrderingChanges,
   getTextSource,
   getUnchanged,
   hideCollapsed,
@@ -23,7 +20,6 @@ import {
   readStatusPlan,
   readTexts,
   searchRows,
-  setOrdering,
   sortRows,
   toOneLine,
   type Category,
@@ -37,24 +33,18 @@ const raw = (id: number, more: Record<string, unknown> = {}) => ({
   level: 0,
   is_group: '0',
   hidden: '0',
-  shop_catalogue_shop_id: String(id * 10),
   ordering: '0',
-  spec_ordering: {},
   content_from_cat_id: null,
   taken_by: [],
   automatic_assignation: '1',
   offercount_new: '3',
   offercount_old: '2',
-  icon_inactive: '0',
   recache_in_progress: '0',
-  changed_by: null,
-  main_icons: { white: null, colour: null },
   ...more,
 });
 const category = (id: number, more: Partial<Category> = {}): Category => ({ ...readCategory(raw(id)), ...more });
 const idsOf = (rows: { category: Category }[]) => rows.map(row => row.category.id);
-const LIMITS = { title: 60, description: 120 };
-const NO_TEXT = { all_products_text: null, alt: null, category_url: null };
+const LIMITS = { title: 60 };
 
 describe('address', () => {
   test('is read and written in the native format', () => {
@@ -124,25 +114,20 @@ describe('languages', () => {
 
 describe('answers', () => {
   test('category', () => {
-    expect(
-      readCategory(raw(5, { hidden: '1', icon_inactive: 1, spec_ordering: { top: '4', home: null } })),
-    ).toMatchObject({
+    expect(readCategory(raw(5, { hidden: '1' }))).toMatchObject({
       id: 5,
       textOwnerId: 5,
       isActive: false,
-      iconInactive: true,
-      menuOrdering: { top: 4, home: null },
       contentFromId: null,
       offers: 3,
       hasOffers: true,
-      changedBy: null,
     });
     expect(readCategory(raw(5, { automatic_assignation: '0' })).offers).toBe(2);
     expect(readCategory(raw(5, { is_group: '1' })).offers).toBe(5);
   });
 
   test('options without anything', () => {
-    expect(readOptions(null)).toMatchObject({ shops: [], languages: [], savedLanguages: [], menus: [] });
+    expect(readOptions(null)).toMatchObject({ shops: [], languages: [], savedLanguages: [], limits: { title: 0 } });
   });
 
   test('texts, a language without any is loaded too', () => {
@@ -200,10 +185,10 @@ describe('texts', () => {
   const texts = readTexts(
     {
       english: {
-        1: { name: 'Corner sofas', title: 'T', alias: 'a', description: 'D', keywords: 'k', ...NO_TEXT },
-        2: { name: 'Beds', title: 'x'.repeat(61), alias: 'b', description: 'D', keywords: '', ...NO_TEXT },
+        1: { name: 'Corner sofas', title: 'T', alias: 'a', category_url: null },
+        2: { name: 'Beds', title: 'x'.repeat(61), alias: '', category_url: null },
       },
-      polish: { 1: { name: 'Narożniki', title: 'T', alias: 'a', description: 'D', keywords: 'k', ...NO_TEXT } },
+      polish: { 1: { name: 'Narożniki', title: 'T', alias: 'a', category_url: null } },
     },
     ['english', 'polish'],
   );
@@ -260,31 +245,6 @@ test('sorting goes up, down and back, empty values last', () => {
   expect(nextSort(down, 'order')).toBeNull();
 });
 
-describe('orderings', () => {
-  const one = category(1, { ordering: 5, menuOrdering: { top: 3 } });
-
-  test('typing the saved value again is no edit', () => {
-    const edits = setOrdering({}, one, 'main', '6');
-    expect(edits).toEqual({ 1: { main: '6' } });
-    expect(setOrdering(edits, one, 'main', '05')).toEqual({});
-  });
-
-  test('a cleared main ordering is 0, a cleared menu an error', () => {
-    const cleared = setOrdering(setOrdering({}, one, 'main', ''), one, 'top', '');
-    expect(getOrderingChanges(fillCleared({ 1: { main: '' } }), {}).rows).toEqual([{ id: 1, ordering: 0 }]);
-    const { rows, errors } = getOrderingChanges(fillCleared(cleared), { top: 'Ordering Top' });
-    expect(rows).toEqual([]);
-    expect(errors[1]).toEqual(['Ordering Top must be a whole number greater than 0']);
-  });
-
-  test('only what the server took is dropped', () => {
-    const edits = { 1: { main: '6', top: '4' } };
-    expect(getOrderingChanges(edits, {}).rows).toEqual([{ id: 1, ordering: 6, spec_ordering: { top: 4 } }]);
-    expect(dropSavedEdits(edits, [{ ...one, ordering: 6 }])).toEqual({ 1: { top: '4' } });
-    expect(dropSavedEdits(edits, [one])).toBe(edits);
-  });
-});
-
 test('status: tells which categories the server did not switch', () => {
   const plan = readStatusPlan({ rows: [raw(1), raw(2, { hidden: '1' })], refused: { 3: 'No SA' }, skipped: ['4'] });
   expect(plan.refused).toEqual({ 3: ['No SA'] });
@@ -297,8 +257,9 @@ test('a change keeps the place of the category in the tree', () => {
 });
 
 describe('columns', () => {
-  const menus = [{ code: 'mainpagemobile', name: 'Main page mobile' }];
-  const columns = getColumns(menus);
+  test('leave out what only the classic page shows', () => {
+    expect(COLUMNS.map(({ key }) => key)).toEqual(['status', 'name', 'title', 'alias', 'categoryUrl', 'offers']);
+  });
 
   test('presets of the native page', () => {
     const [preset] = readPresets([
@@ -309,20 +270,18 @@ describe('columns', () => {
         column_value: [{ value: 'main_ordering' }, { value: 'title_tag_english' }, { value: 'alt_tag_polish' }],
       },
     ]);
-    expect(getPresetColumns(preset, columns)).toEqual(['status', 'ordering', 'title', 'alt']);
+    expect(getPresetColumns(preset)).toEqual(['status', 'title']);
     const languages = ['german', 'english', 'polish'].map(code => ({ code, additional: false }));
-    expect(getPresetLanguages(preset, languages)).toEqual(['english', 'polish']);
+    // only languages of texts that are shown
+    expect(getPresetLanguages(preset, languages)).toEqual(['english']);
   });
 
   test('export uses the native names', () => {
-    const visible = columns.filter(({ key }) => ['menu:mainpagemobile', 'icons', 'name', 'title'].includes(key));
-    expect(getExportColumns(visible, { menus, iconLanguage: 'german' }, ['english', 'polish'], true)).toEqual([
+    const visible = COLUMNS.filter(({ key }) => ['name', 'title', 'offers'].includes(key));
+    expect(getExportColumns(visible, ['english', 'polish'])).toEqual([
       'Status & Export',
-      'Ordering Top Menu',
       'ID',
-      'Icon inactive',
-      'Main Icon white BG german',
-      'Main Icon colour BG german',
+      'Action',
       'Left Navigation Name English',
       'Title Tag English',
       'Left Navigation Name Polish',

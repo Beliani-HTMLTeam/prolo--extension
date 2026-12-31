@@ -9,7 +9,7 @@ export type Query = {
   status: Status;
   /** null: the address names none, the saved ones of the shop are used. */
   languages: string[] | null;
-  /** Only the main icons, or the icons of every language. */
+  /** Only for the classic page: this one has no icons. */
   onlyMainIcon: boolean;
   /** Search in the table. Not a native parameter, the native page ignores it. */
   text: string;

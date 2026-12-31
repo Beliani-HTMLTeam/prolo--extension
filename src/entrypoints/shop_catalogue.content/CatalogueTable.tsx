@@ -1,4 +1,4 @@
-import { memo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { memo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import clsx from 'clsx';
 import { useGrowing } from '@/entrypoints/employees.content/hooks';
@@ -7,15 +7,11 @@ import shared from '@/entrypoints/timestamp_filter.content/timestamps.module.scs
 import type { Column } from './columns';
 import { getLanguageName, getShortName } from './languages';
 import {
-  getOrdering,
   getTextSource,
   limitOf,
   type Category,
-  type Edit,
-  type Edits,
   type Limits,
   type Row,
-  type RowErrors,
   type Sort,
   type TextField,
   type TextsByLanguage,
@@ -31,9 +27,7 @@ export type RowActions = {
   onSelect: (id: number, selected: boolean) => void;
   onCollapse: (id: number) => void;
   onText: (id: number, field: TextField, language: string) => void;
-  onOrdering: (category: Category, key: string, value: string) => void;
   onStatus: (category: Category) => void;
-  onIconInactive: (category: Category, inactive: boolean) => void;
   onRecount: (category: Category) => void;
 };
 
@@ -44,7 +38,6 @@ type Shared = {
   texts: TextsByLanguage;
   loadingTexts: boolean;
   limits: Limits;
-  onlyMainIcon: boolean;
   /** Parents above their children; otherwise a row names its parent. */
   isTree: boolean;
   actions: RowActions;
@@ -58,11 +51,8 @@ type CatalogueTableProps = Shared & {
   selected: ReadonlySet<number>;
   collapsed: ReadonlySet<number>;
   busy: ReadonlySet<number>;
-  edits: Edits;
-  errors: RowErrors;
   onSort: (key: string) => void;
   onSelectAll: (selected: boolean) => void;
-  onSubmit: () => void;
 };
 
 export const CatalogueTable = ({
@@ -72,11 +62,8 @@ export const CatalogueTable = ({
   selected,
   collapsed,
   busy,
-  edits,
-  errors,
   onSort,
   onSelectAll,
-  onSubmit,
   ...common
 }: CatalogueTableProps) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -86,7 +73,7 @@ export const CatalogueTable = ({
   const width =
     CHECK_WIDTH +
     CATEGORY_WIDTH +
-    (firstText >= 0 || !common.onlyMainIcon ? LANGUAGE_WIDTH : 0) +
+    (firstText >= 0 ? LANGUAGE_WIDTH : 0) +
     columns.reduce((sum, column) => sum + column.width, 0);
   const count = rows.filter(({ category }) => selected.has(category.id)).length;
 
@@ -99,17 +86,9 @@ export const CatalogueTable = ({
   const sortOf = (key: string) => (sort?.key === key ? (sort.descending ? 'descending' : 'ascending') : undefined);
 
   return (
-    <IconPreview>
+    <div className={styles.tableArea}>
       <div ref={scrollerRef} className={styles.scroller} key={listKey}>
-        <table
-          className={clsx(base.table, shared.table, styles.table)}
-          style={{ width }}
-          onKeyDown={event => {
-            if (event.key !== 'Enter' || !(event.target as HTMLElement).matches(`.${styles.ordering}`)) return;
-            event.preventDefault();
-            onSubmit();
-          }}
-        >
+        <table className={clsx(base.table, shared.table, styles.table)} style={{ width }}>
           <colgroup>
             <col style={{ width: CHECK_WIDTH }} />
             <col style={{ width: CATEGORY_WIDTH }} />
@@ -136,7 +115,7 @@ export const CatalogueTable = ({
               {columns.map((column, index) => (
                 <HeadCells key={column.key} withLanguage={index === firstText}>
                   <th title={column.title} aria-sort={sortOf(column.key)}>
-                    {column.kind === 'icons' ? column.label : head(column.key, column.label, column.title)}
+                    {head(column.key, column.label, column.title)}
                   </th>
                 </HeadCells>
               ))}
@@ -153,15 +132,13 @@ export const CatalogueTable = ({
                 selected={selected.has(id)}
                 collapsed={collapsed.has(id)}
                 busy={busy.has(id)}
-                edit={edits[id]}
-                errors={errors[id]}
               />
             );
           })}
         </table>
         <div ref={endRef} />
       </div>
-    </IconPreview>
+    </div>
   );
 };
 
@@ -189,79 +166,69 @@ type CategoryRowsProps = Shared & {
   selected: boolean;
   collapsed: boolean;
   busy: boolean;
-  edit: Edit | undefined;
-  errors: string[] | undefined;
 };
 
 /** One category: a line per language, everything that is not a text spans them. */
-const CategoryRows = memo(
-  ({ row, firstText, selected, collapsed, busy, edit, errors, ...common }: CategoryRowsProps) => {
-    const { columns, languages, actions } = common;
-    const { category } = row;
-    const { id } = category;
-    // without texts one line is enough
-    const lines = firstText >= 0 ? languages : languages.slice(0, 1);
-    const span = lines.length;
+const CategoryRows = memo(({ row, firstText, selected, collapsed, busy, ...common }: CategoryRowsProps) => {
+  const { columns, languages, actions } = common;
+  const { category } = row;
+  const { id } = category;
+  // without texts one line is enough
+  const lines = firstText >= 0 ? languages : languages.slice(0, 1);
+  const span = lines.length;
 
-    return (
-      <tbody
-        className={clsx(
-          selected && styles.selected,
-          edit && styles.changed,
-          errors && styles.failed,
-          !category.isActive && styles.inactive,
-        )}
-        aria-busy={busy || undefined}
-      >
-        {lines.map((language, line) => (
-          <tr key={language}>
-            {line === 0 && (
-              <>
-                <td rowSpan={span} className={styles.stickyCheck}>
-                  <input
-                    type="checkbox"
-                    aria-label={`Select category ${id}`}
-                    checked={selected}
-                    onChange={event => actions.onSelect(id, event.target.checked)}
-                  />
-                </td>
-                <th scope="rowgroup" rowSpan={span} className={styles.stickyCategory}>
-                  <CategoryCell {...common} row={row} collapsed={collapsed} errors={errors} />
-                </th>
-              </>
-            )}
-            {columns.map((column, index) => {
-              const languageCell = index === firstText && (
-                <td key="language" className={styles.language} title={getLanguageName(language)}>
-                  {getShortName(language)}
-                </td>
-              );
-              if (column.kind === 'text' || column.kind === 'url') {
-                return [
-                  languageCell,
-                  <td key={column.key}>
-                    {column.kind === 'text' ? (
-                      <TextCell {...common} category={category} field={column.field} language={language} />
-                    ) : (
-                      <UrlCell url={common.texts[language]?.[id]?.categoryUrl} />
-                    )}
-                  </td>,
-                ];
-              }
-              if (line > 0) return null;
-              return (
-                <td key={column.key} rowSpan={span}>
-                  <CommonCell {...common} column={column} category={category} busy={busy} edit={edit} />
-                </td>
-              );
-            })}
-          </tr>
-        ))}
-      </tbody>
-    );
-  },
-  isSameRow,
-);
+  return (
+    <tbody
+      className={clsx(selected && styles.selected, !category.isActive && styles.inactive)}
+      aria-busy={busy || undefined}
+    >
+      {lines.map((language, line) => (
+        <tr key={language}>
+          {line === 0 && (
+            <>
+              <td rowSpan={span} className={styles.stickyCheck}>
+                <input
+                  type="checkbox"
+                  aria-label={`Select category ${id}`}
+                  checked={selected}
+                  onChange={event => actions.onSelect(id, event.target.checked)}
+                />
+              </td>
+              <th scope="rowgroup" rowSpan={span} className={styles.stickyCategory}>
+                <CategoryCell {...common} row={row} collapsed={collapsed} />
+              </th>
+            </>
+          )}
+          {columns.map((column, index) => {
+            const languageCell = index === firstText && (
+              <td key="language" className={styles.language} title={getLanguageName(language)}>
+                {getShortName(language)}
+              </td>
+            );
+            if (column.kind === 'text' || column.kind === 'url') {
+              return [
+                languageCell,
+                <td key={column.key}>
+                  {column.kind === 'text' ? (
+                    <TextCell {...common} category={category} field={column.field} language={language} />
+                  ) : (
+                    <UrlCell url={common.texts[language]?.[id]?.categoryUrl} />
+                  )}
+                </td>,
+              ];
+            }
+            if (line > 0) return null;
+            return (
+              <td key={column.key} rowSpan={span}>
+                <CommonCell {...common} column={column} category={category} busy={busy} />
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  );
+}, isSameRow);
 CategoryRows.displayName = 'CategoryRows';
 
 /** A saved text makes a new `texts`: only the rows whose texts changed are rendered again. */
@@ -281,9 +248,9 @@ function isSameRow(previous: CategoryRowsProps, next: CategoryRowsProps) {
   );
 }
 
-type CategoryCellProps = Shared & { row: Row; collapsed: boolean; errors: string[] | undefined };
+type CategoryCellProps = Shared & { row: Row; collapsed: boolean };
 
-const CategoryCell = ({ shopId, languages, texts, isTree, actions, row, collapsed, errors }: CategoryCellProps) => {
+const CategoryCell = ({ shopId, languages, texts, isTree, actions, row, collapsed }: CategoryCellProps) => {
   const { category, path, children } = row;
   const { id, parentId } = category;
   const nameOf = (key: number) => languages.map(language => texts[language]?.[key]?.name).find(Boolean);
@@ -323,11 +290,6 @@ const CategoryCell = ({ shopId, languages, texts, isTree, actions, row, collapse
             </a>
           </span>
         )}
-        {errors?.map(message => (
-          <span key={message} className={styles.rowError}>
-            {message}
-          </span>
-        ))}
         <span className={styles.links}>
           <a href={editUrl}>Edit</a>
           {/* groups cannot have subcategories */}
@@ -370,51 +332,11 @@ const UrlCell = ({ url }: { url: string | undefined }) =>
     </a>
   ) : null;
 
-type CommonCellProps = Shared & { column: Column; category: Category; busy: boolean; edit: Edit | undefined };
+type CommonCellProps = Shared & { column: Column; category: Category; busy: boolean };
 
-const CommonCell = ({
-  shopId,
-  languages,
-  texts,
-  onlyMainIcon,
-  actions,
-  column,
-  category,
-  busy,
-  edit,
-}: CommonCellProps): ReactNode => {
+const CommonCell = ({ shopId, actions, column, category, busy }: CommonCellProps): ReactNode => {
   const { id } = category;
   switch (column.kind) {
-    case 'icons':
-      return (
-        <div className={styles.icons}>
-          {onlyMainIcon ? (
-            <Icons white={category.icons.white} colour={category.icons.colour} />
-          ) : (
-            languages.map(language => {
-              const own = texts[language]?.[id];
-              return (
-                <Icons
-                  key={language}
-                  label={getShortName(language)}
-                  white={own?.iconWhite ?? ''}
-                  colour={own?.iconColour ?? ''}
-                />
-              );
-            })
-          )}
-          <label className={styles.iconSwitch}>
-            <input
-              type="checkbox"
-              checked={category.iconInactive}
-              // the icon follows the category the content comes from
-              disabled={busy || category.contentFromId !== null}
-              onChange={event => actions.onIconInactive(category, event.target.checked)}
-            />
-            Icon inactive
-          </label>
-        </div>
-      );
     case 'status':
       return (
         <button
@@ -436,26 +358,6 @@ const CommonCell = ({
           {category.isActive ? (category.hasOffers ? 'Active' : 'No SA') : 'Inactive'}
         </button>
       );
-    case 'ordering': {
-      const saved = getOrdering(category, column.ordering);
-      if (saved === '') return null;
-      const value = edit?.[column.ordering];
-      return (
-        <input
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          className={clsx(styles.ordering, value !== undefined && styles.edited)}
-          aria-label={`${column.title} of category ${id}`}
-          title={value !== undefined ? `Not saved yet, was ${saved}` : undefined}
-          value={value ?? saved}
-          onFocus={event => event.target.select()}
-          onChange={event => {
-            if (/^\d*$/.test(event.target.value)) actions.onOrdering(category, column.ordering, event.target.value);
-          }}
-        />
-      );
-    }
     case 'offers':
       return (
         <div className={styles.offers}>
@@ -478,69 +380,7 @@ const CommonCell = ({
           </button>
         </div>
       );
-    case 'changed':
-      return category.changedBy ? (
-        <span className={base.muted}>
-          <span className="js-employee-preview" data-username={category.changedBy.username}>
-            {category.changedBy.name}
-          </span>
-          <br />
-          {category.changedBy.date.slice(0, 16)}{' '}
-          <a
-            href={`/change_log.php?table_name=shop_catalogue_shop&tableid=${category.shopRowId}&field_name=hidden`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Log
-          </a>
-        </span>
-      ) : null;
     default:
       return null;
   }
-};
-
-const Icons = ({ label, white, colour }: { label?: string; white: string; colour: string }) => (
-  <div className={styles.iconPair}>
-    {[white, colour].map(
-      (source, index) =>
-        source && (
-          <img
-            key={index}
-            src={source}
-            data-icon=""
-            alt={`${label ? `${label} icon` : 'Icon'} on ${index === 0 ? 'white' : 'colour'}`}
-            loading="lazy"
-            decoding="async"
-            width="52"
-            height="52"
-            onError={event => (event.currentTarget.style.visibility = 'hidden')}
-          />
-        ),
-    )}
-    {label && <span>{label}</span>}
-  </div>
-);
-
-const PREVIEW_SIZE = 200;
-
-/** Shows the icon under the pointer in full size. Fixed, because the table would cut it off. */
-const IconPreview = ({ children }: { children: ReactNode }) => {
-  const [preview, setPreview] = useState<{ source: string; top: number; left: number } | null>(null);
-  const onPointerOver = ({ target }: PointerEvent) => {
-    if (!(target instanceof HTMLImageElement) || target.dataset.icon === undefined) {
-      setPreview(null);
-      return;
-    }
-    const { top, right } = target.getBoundingClientRect();
-    setPreview({ source: target.src, top: Math.min(top, window.innerHeight - PREVIEW_SIZE - 8), left: right + 8 });
-  };
-  return (
-    <div className={styles.tableArea} onPointerOver={onPointerOver} onPointerLeave={() => setPreview(null)}>
-      {children}
-      {preview && (
-        <img className={styles.preview} src={preview.source} alt="" style={{ top: preview.top, left: preview.left }} />
-      )}
-    </div>
-  );
 };

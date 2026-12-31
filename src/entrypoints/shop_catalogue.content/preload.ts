@@ -11,7 +11,6 @@ type Preload = {
   shopId: number;
   status: Status;
   languages: string[] | null;
-  icons: boolean;
   options: Promise<Options> | null;
   categories: Promise<Category[]> | null;
   texts: Promise<TextsByLanguage> | null;
@@ -23,15 +22,13 @@ export function startPreload() {
   const query = parseSearch(window.location.search);
   const { shopId, status } = query;
   const languages = guessLanguages(query);
-  const icons = !query.onlyMainIcon;
   const preload: Preload = {
     shopId,
     status,
     languages,
-    icons,
     options: fetchOptions(shopId),
     categories: fetchCategories(shopId, status),
-    texts: languages && fetchTexts(shopId, languages, { icons }),
+    texts: languages && fetchTexts(shopId, languages),
   };
   // a failure is reported by whoever takes the answer
   for (const answer of [preload.options, preload.categories, preload.texts]) answer?.catch(() => undefined);
@@ -55,9 +52,9 @@ export function takeCategories(shopId: number, status: Status) {
 }
 
 /** Only when it has everything that is asked for. */
-export function takeTexts(shopId: number, languages: readonly string[], icons: boolean) {
+export function takeTexts(shopId: number, languages: readonly string[]) {
   const preload = shared.proloCataloguePreload;
-  if (preload?.shopId !== shopId || (icons && !preload.icons)) return null;
+  if (preload?.shopId !== shopId) return null;
   if (!languages.every(language => preload.languages?.includes(language))) return null;
   const { texts } = preload;
   preload.texts = null;

@@ -1,7 +1,7 @@
-/** Categories of a shop, their texts and unsaved orderings. Rules follow the native page. */
+/** Categories of a shop and their texts. Rules follow the native page. */
 
-export type TextField = 'name' | 'allProductsText' | 'title' | 'alias' | 'description' | 'keywords' | 'alt';
-export type Texts = Record<TextField | 'categoryUrl', string> & { iconWhite?: string; iconColour?: string };
+export type TextField = 'name' | 'title' | 'alias';
+export type Texts = Record<TextField | 'categoryUrl', string>;
 /** Texts of one language by category. */
 export type LanguageTexts = Record<number, Texts>;
 /** Texts by language; a language that is not loaded is missing. */
@@ -10,30 +10,20 @@ export type TextsByLanguage = Partial<Record<string, LanguageTexts>>;
 /** The API's names of the texts. */
 export const API_FIELDS: Record<TextField | 'categoryUrl', string> = {
   name: 'name',
-  allProductsText: 'all_products_text',
   title: 'title',
   alias: 'alias',
-  description: 'description',
-  keywords: 'keywords',
-  alt: 'alt',
   categoryUrl: 'category_url',
 };
 export const TEXT_FIELDS = Object.keys(API_FIELDS).filter(field => field !== 'categoryUrl') as TextField[];
 export const FIELD_LABELS: Record<TextField | 'categoryUrl', string> = {
   name: 'Left Navigation Name',
-  allProductsText: 'All Products Name',
   title: 'Title Tag',
   alias: 'Alias for URL',
-  description: 'Description',
-  keywords: 'Keywords',
-  alt: 'Alt Tag',
   categoryUrl: 'CategoryURL',
 };
 
 /** A category that takes its content from another one shows these texts of it. */
-const TAKEN_FIELDS: readonly TextField[] = ['allProductsText', 'title', 'description', 'keywords', 'alt'];
-/** Fields a category should have; the others are often empty on purpose. */
-const EXPECTED_FIELDS: readonly TextField[] = ['name', 'title', 'alias', 'description', 'keywords'];
+const TAKEN_FIELDS: readonly TextField[] = ['title'];
 
 export type Category = {
   id: number;
@@ -43,30 +33,21 @@ export type Category = {
   level: number;
   isGroup: boolean;
   isActive: boolean;
-  /** Key of the change log. */
-  shopRowId: number;
   ordering: number;
-  /** null: the category is not in that menu. */
-  menuOrdering: Record<string, number | null>;
   contentFromId: number | null;
   takenBy: { id: number; name: string }[];
   offers: number;
   hasOffers: boolean;
-  iconInactive: boolean;
   isCounting: boolean;
-  changedBy: { username: string; name: string; date: string } | null;
-  icons: { white: string; colour: string };
 };
 
 export type Language = { code: string; additional: boolean };
-export type Limits = { title: number; description: number };
+export type Limits = { title: number };
 export type Options = {
   shops: { id: number; name: string }[];
   languages: Language[];
   savedLanguages: string[];
-  menus: { code: string; name: string }[];
   limits: Limits;
-  iconLanguage: string;
 };
 
 // answers of the server
@@ -90,8 +71,6 @@ export function readCategory(raw: Raw): Category {
   const isGroup = flag(raw.is_group);
   const offersNew = number(raw.offercount_new);
   const offersOld = number(raw.offercount_old);
-  const changed = record(raw.changed_by);
-  const icons = record(raw.main_icons);
   return {
     id,
     textOwnerId: number(raw.text_owner_id) || id,
@@ -99,26 +78,13 @@ export function readCategory(raw: Raw): Category {
     level: Math.max(0, number(raw.level)),
     isGroup,
     isActive: number(raw.hidden) === 0,
-    shopRowId: number(raw.shop_catalogue_shop_id),
     ordering: number(raw.ordering),
-    menuOrdering: Object.fromEntries(
-      Object.entries(record(raw.spec_ordering)).map(([code, value]) => [code, numberOrNull(value)]),
-    ),
     contentFromId: numberOrNull(raw.content_from_cat_id) || null,
     takenBy: list(raw.taken_by).map(item => ({ id: number(item.id), name: text(item.name) })),
     // the native page counts the same way
     offers: isGroup ? offersNew + offersOld : flag(raw.automatic_assignation) ? offersNew : offersOld,
     hasOffers: offersNew > 0 || offersOld > 0,
-    iconInactive: flag(raw.icon_inactive),
     isCounting: flag(raw.recache_in_progress),
-    changedBy: text(changed.username)
-      ? {
-          username: text(changed.username),
-          name: text(changed.name) || text(changed.username),
-          date: text(changed.date),
-        }
-      : null,
-    icons: { white: text(icons.white), colour: text(icons.colour) },
   };
 }
 
@@ -138,15 +104,11 @@ export function readOptions(data: unknown): Options {
       .map(({ code, additional }) => ({ code: text(code), additional: flag(additional) }))
       .filter(({ code }) => code !== ''),
     savedLanguages: Array.isArray(raw.saved_languages) ? raw.saved_languages.map(text) : [],
-    menus: list(raw.spec_order_groups)
-      .map(({ code, name }) => ({ code: text(code), name: text(name) || text(code) }))
-      .filter(({ code }) => code !== ''),
-    limits: { title: number(limits.title), description: number(limits.description) },
-    iconLanguage: text(raw.lang4pics),
+    limits: { title: number(limits.title) },
   };
 }
 
-/** `{ polish: { 2410: { all_products_text: … } } }` → texts of the asked languages. */
+/** `{ polish: { 2410: { category_url: … } } }` → texts of the asked languages. */
 export function readTexts(data: unknown, languages: readonly string[]): TextsByLanguage {
   const byCode = new Map(Object.entries(record(data)).map(([code, value]) => [code.toLowerCase(), value]));
   return Object.fromEntries(
@@ -156,8 +118,6 @@ export function readTexts(data: unknown, languages: readonly string[]): TextsByL
         Object.entries(record(byCode.get(language.toLowerCase()))).map(([id, value]) => {
           const raw = record(value);
           const texts = Object.fromEntries(Object.entries(API_FIELDS).map(([field, name]) => [field, text(raw[name])]));
-          if ('icon_white' in raw) texts.iconWhite = text(raw.icon_white);
-          if ('icon_colour' in raw) texts.iconColour = text(raw.icon_colour);
           return [Number(id), texts as Texts];
         }),
       ),
@@ -223,8 +183,7 @@ export const hideCollapsed = (rows: readonly Row[], collapsed: ReadonlySet<numbe
 
 // texts
 
-export const limitOf = (field: TextField, limits: Limits): number | null =>
-  (field === 'title' ? limits.title : field === 'description' ? limits.description : 0) || null;
+export const limitOf = (field: TextField, limits: Limits): number | null => (field === 'title' && limits.title) || null;
 
 /** The server keeps these texts on one line. */
 export const toOneLine = (value: string) => value.replace(/[ \t]*(?:[\r\n][ \t]*)+/g, ' ');
@@ -264,12 +223,11 @@ export function applyText(
 
 // checks: what to look at first
 
-export type Check = 'missing' | 'title' | 'description' | 'noOffers' | 'taken';
+export type Check = 'missing' | 'title' | 'noOffers' | 'taken';
 
 export const CHECK_LABELS: Record<Check, string> = {
   missing: 'Missing texts',
   title: 'Title too long',
-  description: 'Description too long',
   noOffers: 'Active without SA',
   taken: 'Takes content',
 };
@@ -285,11 +243,9 @@ export function getChecks(
     const loaded = texts[language];
     if (!loaded) continue;
     const own = loaded[category.id];
-    if (EXPECTED_FIELDS.some(field => !own?.[field])) checks.add('missing');
-    for (const field of ['title', 'description'] as const) {
-      const limit = limitOf(field, limits);
-      if (limit !== null && (own?.[field].length ?? 0) > limit) checks.add(field);
-    }
+    if (TEXT_FIELDS.some(field => !own?.[field])) checks.add('missing');
+    const limit = limitOf('title', limits);
+    if (limit !== null && (own?.title.length ?? 0) > limit) checks.add('title');
   }
   if (category.isActive && !category.hasOffers) checks.add('noOffers');
   if (category.contentFromId !== null) checks.add('taken');
@@ -342,75 +298,6 @@ export function sortRows(rows: readonly Row[], sort: Sort | null, valueOf: (row:
 /** Up, down, back to the tree. */
 export const nextSort = (sort: Sort | null, key: string): Sort | null =>
   sort?.key !== key ? { key, descending: false } : sort.descending ? null : { key, descending: true };
-
-// orderings
-
-/** Typed, unsaved orderings of a category; `main` or the code of a menu. */
-export type Edit = Record<string, string>;
-export type Edits = Record<number, Edit>;
-
-export const MAIN = 'main';
-
-export const getOrdering = (category: Category, key: string): string => {
-  const value = key === MAIN ? category.ordering : category.menuOrdering[key];
-  return value === null || value === undefined ? '' : String(value);
-};
-
-const isSameOrdering = (category: Category, key: string, value: string) => {
-  const typed = value.trim();
-  // an empty main ordering is saved as 0; it stays an edit until then, so that the field can be cleared to type
-  return typed === '' ? getOrdering(category, key) === '' : String(Number(typed)) === getOrdering(category, key);
-};
-
-/** Edits without those that say the same as the category. */
-export function setOrdering(edits: Edits, category: Category, key: string, value: string): Edits {
-  const edit = { ...edits[category.id], [key]: value };
-  if (isSameOrdering(category, key, value)) delete edit[key];
-  const next = { ...edits, [category.id]: edit };
-  if (Object.keys(edit).length === 0) delete next[category.id];
-  return next;
-}
-
-/** Drops the edits the server has by now: saved ones and those a colleague made too. */
-export function dropSavedEdits(edits: Edits, categories: readonly Category[]): Edits {
-  let next = edits;
-  for (const category of categories) {
-    for (const [key, value] of Object.entries(edits[category.id] ?? {})) {
-      if (isSameOrdering(category, key, value)) next = setOrdering(next, category, key, value);
-    }
-  }
-  return next;
-}
-
-/** A cleared main ordering is 0 on the server. */
-export const fillCleared = (edits: Edits): Edits =>
-  Object.fromEntries(
-    Object.entries(edits).map(([id, edit]) => [id, edit[MAIN]?.trim() === '' ? { ...edit, [MAIN]: '0' } : edit]),
-  );
-
-export type OrderingChange = { id: number; ordering?: number; spec_ordering?: Record<string, number> };
-
-/** Rows of the save request. A menu knows only whole numbers above 0, everything else is an error. */
-export function getOrderingChanges(
-  edits: Edits,
-  menuLabels: Record<string, string>,
-): { rows: OrderingChange[]; errors: RowErrors } {
-  const rows: OrderingChange[] = [];
-  const errors: RowErrors = {};
-  for (const [id, edit] of Object.entries(edits)) {
-    const row: OrderingChange = { id: Number(id) };
-    const problems: string[] = [];
-    for (const [key, value] of Object.entries(edit)) {
-      const order = Number(value.trim());
-      if (key === MAIN) row.ordering = order;
-      else if (order > 0) row.spec_ordering = { ...row.spec_ordering, [key]: order };
-      else problems.push(`${menuLabels[key] ?? key} must be a whole number greater than 0`);
-    }
-    if (problems.length > 0) errors[row.id] = problems;
-    else rows.push(row);
-  }
-  return { rows, errors };
-}
 
 // status
 

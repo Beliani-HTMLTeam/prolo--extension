@@ -2,7 +2,6 @@ import type { RefObject } from 'react';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { Picker } from '@/entrypoints/issue_list.content/Picker';
 import { ColumnMenu } from './ColumnMenu';
-import type { Column } from './columns';
 import { STATUSES, type Query } from './filters';
 import { getLanguageName } from './languages';
 import { CHECK_LABELS, type Check, type Options } from './model';
@@ -14,7 +13,6 @@ type FilterBarProps = {
   /** Of the shop, null while they load. */
   options: Options | null;
   shops: Options['shops'] | undefined;
-  columns: readonly Column[];
   hidden: readonly string[];
   /** How many of the found categories have what the check looks for. */
   counts: ReadonlyMap<Check, number>;
@@ -34,7 +32,6 @@ export const FilterBar = ({
   languages,
   options,
   shops,
-  columns,
   hidden,
   counts,
   check,
@@ -87,16 +84,7 @@ export const FilterBar = ({
         value={query.text}
         onChange={event => onChange({ text: event.target.value })}
       />
-      <label className={base.checkbox}>
-        <input
-          type="checkbox"
-          checked={query.onlyMainIcon}
-          onChange={event => onChange({ onlyMainIcon: event.target.checked })}
-        />
-        Only main icon
-      </label>
       <ColumnMenu
-        columns={columns}
         hidden={hidden}
         languages={languages}
         allLanguages={options?.languages ?? []}

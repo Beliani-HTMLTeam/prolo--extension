@@ -6,7 +6,6 @@ $muted: #756863;
 $border: #dcd9d6;
 $surface: #f7f6f5;
 $hover: #ebe8e5;
-$focus: #9a3218;
 $accent: #7a1e00;
 $accent-soft: #f7e6df;
 $danger: #a8281a;
@@ -236,14 +235,6 @@ $category-width: 270px;
         --row: #{$accent-soft};
       }
 
-      &.changed {
-        --row: #fff8e6;
-      }
-
-      &.failed {
-        --row: #{$danger-soft};
-      }
-
       &[aria-busy='true'] {
         opacity: 0.55;
       }
@@ -347,12 +338,6 @@ $category-width: 270px;
     font-size: 12px;
   }
 
-  .rowError {
-    color: $danger;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
   .language {
     color: $muted;
     font-size: 11px;
@@ -416,59 +401,6 @@ $category-width: 270px;
 
   // other cells
 
-  .icons {
-    display: grid;
-    justify-items: start;
-    gap: 4px;
-  }
-
-  .iconPair {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-
-    img {
-      width: 52px;
-      height: 52px;
-      border: 1px solid $hover;
-      border-radius: 4px;
-      background: #ffffff;
-      object-fit: contain;
-    }
-
-    span {
-      color: $muted;
-      font-size: 11px;
-      font-weight: 600;
-    }
-  }
-
-  .iconSwitch {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin: 0;
-    color: $muted;
-    font-size: 12px;
-    font-weight: 400;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .preview {
-    position: fixed;
-    z-index: 1000;
-    width: 200px;
-    height: 200px;
-    padding: 9px;
-    border: 1px solid $border;
-    border-radius: 8px;
-    background: #ffffff;
-    box-shadow: 0 12px 40px rgb(51 37 36 / 24%);
-    object-fit: contain;
-    pointer-events: none;
-  }
-
   .status {
     height: 22px;
     margin: 0;
@@ -505,22 +437,6 @@ $category-width: 270px;
   .statusOff {
     background: $danger-soft;
     color: $danger;
-  }
-
-  // twice: wins over the inputs of `base`
-  .ordering.ordering {
-    width: 50px;
-    height: 26px;
-    padding: 0 6px;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-
-    &.edited {
-      border-color: $focus;
-      background: #fffaf7;
-      color: $accent;
-      font-weight: 600;
-    }
   }
 
   .offers {
