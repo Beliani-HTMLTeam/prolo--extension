@@ -1,4 +1,5 @@
 import EmojiPickerReact, { type EmojiClickData, Theme, EmojiStyle } from 'emoji-picker-react';
+import { useIsDark } from '@/page-theme/useIsDark';
 import styles from './Picker.module.scss';
 
 type EmojiPickerProps = {
@@ -7,6 +8,7 @@ type EmojiPickerProps = {
 };
 
 export const EmojiPicker = ({ onSelect, onClose }: EmojiPickerProps) => {
+  const isDark = useIsDark();
   const handleEmojiClick = (data: EmojiClickData) => {
     onSelect(data.emoji);
     onClose();
@@ -19,7 +21,7 @@ export const EmojiPicker = ({ onSelect, onClose }: EmojiPickerProps) => {
         onReactionClick={handleEmojiClick}
         reactionsDefaultOpen
         allowExpandReactions
-        theme={Theme.LIGHT}
+        theme={isDark ? Theme.DARK : Theme.LIGHT}
         emojiStyle={EmojiStyle.TWITTER}
         lazyLoadEmojis
         width={360}

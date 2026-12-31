@@ -1,11 +1,5 @@
 // Controls and messages come from issue_list.content/list.module.scss (`base`); only the layout is here.
-$text: #332524;
-$muted: #756863;
-$border: #dcd9d6;
-$hover: #ebe8e5;
-$accent: #7a1e00;
-$accent-soft: #f7e6df;
-$success: #1f7a3d;
+@use '@/assets/styles/palette' as *;
 
 .content {
   padding-bottom: 12px;
@@ -54,7 +48,7 @@ $success: #1f7a3d;
 }
 
 .content .statusActive {
-  background: #e5f3e6;
+  background: $success-soft;
   color: $success;
 }
 
@@ -76,7 +70,7 @@ $success: #1f7a3d;
     padding: 0 9px;
     border: 1px solid $border;
     border-radius: 4px;
-    background: #ffffff;
+    background: $card;
     color: $text;
     font: inherit;
     font-size: 12px;
@@ -109,7 +103,7 @@ $success: #1f7a3d;
   padding: 12px;
   border: 1px solid $border;
   border-radius: 6px;
-  background: #ffffff;
+  background: $card;
 
   // a long newsletter name is cut instead of widening the card
   > * {

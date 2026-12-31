@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import clsx from 'clsx';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { CommentsDrawer } from './CommentsDrawer';
 import { IssueCard, RestrictedCard } from './IssueCard';
 import { useBoard, useCardsPerRow, useStored } from './hooks';
@@ -130,6 +131,7 @@ const App = ({ username, fullName, lastLogin }: AppProps) => {
           <Icon icon="mdi:refresh" width="15" height="15" className={clsx(loading && styles.spin)} />
           {loading ? 'Loading…' : 'Refresh'}
         </button>
+        <ThemeButton className={styles.button} />
         <a className={styles.button} href="/" target="_blank" rel="noreferrer">
           Open home
         </a>

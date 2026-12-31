@@ -1,16 +1,5 @@
-// Same palette as the side menu (sidemenu.content/style.scss) and the start page (start.module.scss).
-$text: #332524;
-$link: #453b39;
-$muted: #756863;
-$border: #dcd9d6;
-$surface: #f7f6f5;
-$hover: #ebe8e5;
-$focus: #9a3218;
-$accent: #7a1e00;
-$accent-soft: #f7e6df;
-$danger: #a8281a;
-$danger-soft: #fdf0ee;
-$success: #1f7a3d;
+// Controls, table and messages of all rebuilt pages.
+@use '@/assets/styles/palette' as *;
 
 @mixin control {
   box-sizing: border-box;
@@ -18,7 +7,7 @@ $success: #1f7a3d;
   margin: 0;
   border: 1px solid $border;
   border-radius: 4px;
-  background: #ffffff;
+  background: $card;
   color: $text;
   font: inherit;
 }
@@ -148,18 +137,18 @@ $success: #1f7a3d;
   }
 
   .buttonSet {
-    border-color: #d9a794;
-    background: #fffaf7;
+    border-color: $accent-line;
+    background: $accent-tint;
     color: $accent;
   }
 
   .primaryButton {
-    border-color: $accent;
-    background: $accent;
+    border-color: $primary;
+    background: $primary;
     color: #ffffff;
 
     &:hover:not(:disabled) {
-      background: #612818;
+      background: $primary-hover;
     }
 
     &:disabled {
@@ -191,7 +180,7 @@ $success: #1f7a3d;
     min-width: 16px;
     padding: 0 4px;
     border-radius: 8px;
-    background: $accent;
+    background: $primary;
     color: #ffffff;
     font-size: 11px;
     line-height: 16px;
@@ -218,7 +207,7 @@ $success: #1f7a3d;
       white-space: nowrap;
 
       &[aria-pressed='true'] {
-        background: #ffffff;
+        background: $card;
         color: $accent;
         font-weight: 600;
       }
@@ -232,7 +221,7 @@ $success: #1f7a3d;
     padding: 8px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
   }
 
   .filterRow,
@@ -325,7 +314,7 @@ $success: #1f7a3d;
     padding: 2px 6px 2px 8px;
     border-radius: 4px;
     background: $accent-soft;
-    color: #612818;
+    color: $active-text;
     font-size: 12px;
 
     svg {
@@ -333,7 +322,7 @@ $success: #1f7a3d;
     }
 
     &:hover {
-      background: #f0d3c7;
+      background: $accent-soft-hover;
     }
   }
 
@@ -373,8 +362,8 @@ $success: #1f7a3d;
     }
 
     &.pickerSet {
-      border-color: #d9a794;
-      background: #fffaf7;
+      border-color: $accent-line;
+      background: $accent-tint;
     }
   }
 
@@ -412,7 +401,7 @@ $success: #1f7a3d;
     padding: 6px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
     box-shadow: 0 6px 20px rgb(51 37 36 / 16%);
 
     input {
@@ -424,7 +413,7 @@ $success: #1f7a3d;
       margin: 6px 0 0;
       overflow-y: auto;
       list-style: none;
-      scrollbar-color: #cfc9c5 transparent;
+      scrollbar-color: $scrollbar transparent;
       scrollbar-width: thin;
     }
 
@@ -471,7 +460,7 @@ $success: #1f7a3d;
     flex: none;
     width: 9px;
     height: 9px;
-    border: 1px solid rgb(51 37 36 / 25%);
+    border: 1px solid $sample-line;
     border-radius: 2px;
   }
 
@@ -490,7 +479,7 @@ $success: #1f7a3d;
     gap: 10px;
     margin-bottom: 14px;
     padding: 8px 12px;
-    border: 1px solid #efc4bd;
+    border: 1px solid $danger-line;
     border-radius: 6px;
     background: $danger-soft;
     color: $danger;
@@ -546,7 +535,7 @@ $success: #1f7a3d;
   .tableWrap {
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
 
     // the header can stick to the window only while nothing here scrolls
     @media (max-width: 1350px) {
@@ -604,7 +593,7 @@ $success: #1f7a3d;
       }
 
       &.mine {
-        background: #fffaf7;
+        background: $accent-tint;
       }
 
       &.selected {
@@ -738,14 +727,15 @@ $success: #1f7a3d;
     padding: 0 7px;
     border: 0;
     border-radius: 4px;
-    color: $text;
+    color: $on-color;
     font-size: 12px;
     font-weight: 600;
     line-height: 22px;
     white-space: nowrap;
 
     option {
-      background: #ffffff;
+      background: $card;
+      color: $text;
     }
 
     &.lowPriority {
@@ -865,9 +855,9 @@ $success: #1f7a3d;
     max-width: 100%;
     margin: 14px auto 0;
     padding: 8px 12px;
-    border: 1px solid #d9a794;
+    border: 1px solid $accent-line;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
     box-shadow: 0 6px 20px rgb(51 37 36 / 16%);
   }
 
@@ -885,7 +875,7 @@ $success: #1f7a3d;
     padding-bottom: 4px;
     overflow-x: auto;
     overflow-y: hidden;
-    scrollbar-color: #cfc9c5 transparent;
+    scrollbar-color: $scrollbar transparent;
     scrollbar-width: thin;
   }
 
@@ -925,7 +915,7 @@ $success: #1f7a3d;
     overflow-y: auto;
     // room for the scrollbar, also in short columns: cards are equally wide everywhere
     scrollbar-gutter: stable;
-    scrollbar-color: #cfc9c5 transparent;
+    scrollbar-color: $scrollbar transparent;
     scrollbar-width: thin;
   }
 
@@ -945,16 +935,16 @@ $success: #1f7a3d;
     padding: 10px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
     cursor: grab;
 
     &:hover {
-      border-color: #b9b2ad;
+      border-color: $border-strong;
     }
 
     &.mine {
-      border-color: #d9a794;
-      background: #fffaf7;
+      border-color: $accent-line;
+      background: $accent-tint;
     }
 
     &.dragged {
@@ -1043,23 +1033,23 @@ $success: #1f7a3d;
   }
 
   .sunday {
-    --kind: #4a3fa3;
-    --kind-soft: #eceafa;
+    --kind: #{$sunday};
+    --kind-soft: #{$sunday-soft};
   }
 
   .newsletter {
-    --kind: #1c5f86;
-    --kind-soft: #e3f1f9;
+    --kind: #{$newsletter};
+    --kind-soft: #{$newsletter-soft};
   }
 
   .banners {
-    --kind: #8a4b00;
-    --kind-soft: #fdeed8;
+    --kind: #{$banners};
+    --kind-soft: #{$banners-soft};
   }
 
   .cgb {
-    --kind: #2b6a34;
-    --kind-soft: #e5f3e6;
+    --kind: #{$success-text};
+    --kind-soft: #{$success-soft};
   }
 
   .cardFoot {
@@ -1113,11 +1103,11 @@ $success: #1f7a3d;
     overflow: visible;
     border: 1px solid $border;
     border-radius: 8px;
-    background: #ffffff;
+    background: $card;
     box-shadow: 0 12px 40px rgb(51 37 36 / 24%);
 
     &::backdrop {
-      background: rgb(51 37 36 / 35%);
+      background: $backdrop;
     }
 
     form {

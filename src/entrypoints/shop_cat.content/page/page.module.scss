@@ -1,8 +1,5 @@
 // Controls, table and messages come from issue_list.content/list.module.scss (`base`).
-$muted: #756863;
-$border: #dcd9d6;
-$hover: #ebe8e5;
-$danger: #a8281a;
+@use '@/assets/styles/palette' as *;
 
 .page {
   max-width: 980px;
@@ -14,7 +11,7 @@ $danger: #a8281a;
   .table {
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
 
     // the admin styles set their own font on every cell
     td {

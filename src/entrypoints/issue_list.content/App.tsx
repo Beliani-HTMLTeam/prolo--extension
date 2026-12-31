@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { CommentsDrawer } from '@/entrypoints/start_page.content/CommentsDrawer';
 import { useStored } from '@/entrypoints/start_page.content/hooks';
 import { issueUrl } from '@/entrypoints/start_page.content/IssueCard';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { changePriority, changeSolver, changeStatus, fetchColumnOrder, moveIssue, saveFilter } from './api';
 import { FilterBar } from './FilterBar';
 import {
@@ -292,6 +293,7 @@ const App = ({ username, initialSearch, onClassic }: AppProps) => {
           <Icon icon="mdi:refresh" width="15" height="15" className={clsx(loading && styles.spin)} />
           {loading ? 'Loading…' : 'Refresh'}
         </button>
+        <ThemeButton className={styles.button} />
         <button
           type="button"
           className={styles.button}

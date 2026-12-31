@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { toast } from 'sonner';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { useStored } from '@/entrypoints/start_page.content/hooks';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { decide, saveComment, saveEvent, saveEventTime, saveTime } from './api';
 import { EditDialog, type Change } from './EditDialog';
 import { FilterBar } from './FilterBar';
@@ -193,6 +194,7 @@ const App = ({ onClassic }: AppProps) => {
           <Icon icon="mdi:refresh" width="15" height="15" className={clsx(loading && base.spin)} />
           {loading ? 'Loading…' : 'Refresh'}
         </button>
+        <ThemeButton className={base.button} />
         <button type="button" className={base.button} onClick={onClassic}>
           Classic page
         </button>

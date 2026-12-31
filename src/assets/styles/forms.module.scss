@@ -1,19 +1,20 @@
 @use 'sass:color';
 @use './variables' as *;
 
+// The message field also opens on dark pages (src/page-theme). The buttons and dialogs from `.btn` on are always light.
 .messageInputArea {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border-top: 1px solid $grey-border;
-  background-color: $grey-lightest;
+  border-top: 1px solid var(--prolo-border, #{$grey-border});
+  background-color: var(--prolo-surface, #{$grey-lightest});
 }
 
 .previewToggle {
   display: flex;
   align-items: center;
-  background: $grey-border;
+  background: var(--prolo-border, #{$grey-border});
   border-radius: 6px;
   padding: 2px;
   gap: 1px;
@@ -27,7 +28,7 @@
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  color: $grey-dark;
+  color: var(--prolo-muted, #{$grey-dark});
   background: transparent;
   transition:
     background 0.15s ease,
@@ -35,14 +36,14 @@
   white-space: nowrap;
 
   &:hover:not(:disabled) {
-    color: $dawn-grey;
-    background: rgba(255, 255, 255, 0.5);
+    color: var(--prolo-text, #{$dawn-grey});
+    background: var(--prolo-hover, rgba(255, 255, 255, 0.5));
   }
 }
 
 .previewTabActive {
-  background: $pure-white !important;
-  color: $dawn-grey !important;
+  background: var(--prolo-card, #{$pure-white}) !important;
+  color: var(--prolo-text, #{$dawn-grey}) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -53,13 +54,13 @@
 .messagePreview {
   cursor: default;
   user-select: text;
-  border-color: $grey-border !important;
-  background-color: $grey-lightest !important;
-  color: $grey-darker;
+  border-color: var(--prolo-border, #{$grey-border}) !important;
+  background-color: var(--prolo-surface, #{$grey-lightest}) !important;
+  color: var(--prolo-text, #{$grey-darker});
 
   &:empty::before {
     content: 'Brak treści do wyświetlenia…';
-    color: $grey-text;
+    color: var(--prolo-muted, #{$grey-text});
   }
 }
 
@@ -84,35 +85,35 @@
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  color: $grey-dark;
+  color: var(--prolo-muted, #{$grey-dark});
   transition:
     background 0.15s ease,
     color 0.15s ease;
 
   &:hover {
-    background-color: $grey-border;
-    color: $dawn-grey;
+    background-color: var(--prolo-border, #{$grey-border});
+    color: var(--prolo-text, #{$dawn-grey});
   }
 
   &:active {
-    background-color: $grey-border-dark;
+    background-color: var(--prolo-border, #{$grey-border-dark});
     transform: scale(0.92);
   }
 }
 
 .toolButtonActive {
-  background-color: $soft-peach;
+  background-color: var(--prolo-accent-soft, #{$soft-peach});
   color: $happy-red;
 }
 
 .messageInput {
-  border: 1px solid $grey-border-dark;
+  border: 1px solid var(--prolo-border, #{$grey-border-dark});
   border-radius: 6px;
   padding: 10px 12px;
   font-family: inherit;
   font-size: 13px;
-  color: $dawn-grey;
-  background-color: $pure-white;
+  color: var(--prolo-text, #{$dawn-grey});
+  background-color: var(--prolo-card, #{$pure-white});
   transition: all 0.2s ease;
   flex: 1;
   min-width: 0;
@@ -132,7 +133,7 @@
 
   &:empty::before {
     content: attr(data-placeholder);
-    color: $grey-text;
+    color: var(--prolo-muted, #{$grey-text});
     pointer-events: none;
   }
 

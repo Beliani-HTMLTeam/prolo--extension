@@ -10,6 +10,8 @@
   inset: 0;
   color: $dawn-grey;
   background: $light-grey;
+  // no dark version, also over a dark page
+  color-scheme: light;
 
   &.visible {
     pointer-events: all;

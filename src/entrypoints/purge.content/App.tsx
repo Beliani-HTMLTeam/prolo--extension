@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { toast } from 'sonner';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { useStored } from '@/entrypoints/start_page.content/hooks';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { useRun, useSaved } from './hooks';
 import {
   addPaths,
@@ -87,6 +88,7 @@ const App = ({ onClassic }: AppProps) => {
           <h1>Purge pages</h1>
           <p>Clears the shop cache, so visitors get the current version of a page</p>
         </div>
+        <ThemeButton className={base.button} />
         <button type="button" className={base.button} disabled={running} onClick={onClassic}>
           Classic page
         </button>

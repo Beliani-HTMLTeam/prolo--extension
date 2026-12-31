@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { GifPicker as GifPickerKlipy, type GifImage } from 'gif-picker-react-klipy';
+import { useIsDark } from '@/page-theme/useIsDark';
 import styles from './Picker.module.scss';
 
 const STORAGE_KEY = 'prolo_klipy_api_key';
@@ -38,6 +39,7 @@ const ApiKeySetup = ({ onSave }: { onSave: (key: string) => void }) => {
 };
 
 export const GifPicker = ({ onSelect, onClose }: GifPickerProps) => {
+  const isDark = useIsDark();
   const [apiKey, setApiKey] = useState<string>('');
   const [showKeyEdit, setShowKeyEdit] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -83,7 +85,13 @@ export const GifPicker = ({ onSelect, onClose }: GifPickerProps) => {
           Change API Key
         </button>
       </div>
-      <GifPickerKlipy klipyApiKey={apiKey} onGifClick={handleGifClick} theme="light" width={350} height={450} />
+      <GifPickerKlipy
+        klipyApiKey={apiKey}
+        onGifClick={handleGifClick}
+        theme={isDark ? 'dark' : 'light'}
+        width={350}
+        height={450}
+      />
     </div>
   );
 };

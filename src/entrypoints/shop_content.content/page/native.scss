@@ -1,10 +1,6 @@
 // The native page is only hidden: its form stays the source of every field. Its code editors stay visible where they
 // are in the document. The textareas get no rule here on purpose: they look and work as on the classic page.
-$text: #332524;
-$muted: #756863;
-$border: #dcd9d6;
-$hover: #ebe8e5;
-$focus: #9a3218;
+@use '@/assets/styles/palette' as *;
 
 .rightSideBlock:has(> #prolo-shop-content-root) {
   > :not(#prolo-shop-content-root, .prolo-shop-path),
@@ -39,7 +35,7 @@ $focus: #9a3218;
     padding: 12px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
 
     > td {
       display: block;
@@ -59,7 +55,7 @@ $focus: #9a3218;
       padding: 0 10px;
       border: 1px solid $border;
       border-radius: 4px;
-      background: #ffffff;
+      background: $card;
       color: $text;
       font:
         600 13px/1.4 system-ui,
@@ -77,7 +73,7 @@ $focus: #9a3218;
     }
 
     a {
-      color: #7a1e00;
+      color: $accent;
       font-size: 12px;
       text-decoration: none;
 
@@ -124,7 +120,7 @@ $focus: #9a3218;
   padding: 0 10px;
   border: 1px solid $border;
   border-radius: 4px;
-  background: #ffffff;
+  background: $card;
   color: $text;
   font:
     600 13px/1.4 system-ui,

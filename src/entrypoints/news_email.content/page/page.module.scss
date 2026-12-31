@@ -1,11 +1,5 @@
 // Controls, tables and messages come from issue_list.content/list.module.scss (`base`); only the layout is here.
-$text: #332524;
-$muted: #756863;
-$border: #dcd9d6;
-$surface: #f7f6f5;
-$hover: #ebe8e5;
-$accent: #7a1e00;
-$accent-soft: #f7e6df;
+@use '@/assets/styles/palette' as *;
 
 // Head, side and records are cells of the grid in native.scss, next to the page's own editor.
 .newsletter {
@@ -65,7 +59,7 @@ $accent-soft: #f7e6df;
     padding: 3px 7px;
     border: 1px solid $border;
     border-radius: 4px;
-    background: #ffffff;
+    background: $card;
     color: $text;
     font-size: 12px;
     font-weight: 600;
@@ -115,7 +109,7 @@ $accent-soft: #f7e6df;
   padding: 12px;
   border: 1px solid $border;
   border-radius: 6px;
-  background: #ffffff;
+  background: $card;
 }
 
 .toolbar,

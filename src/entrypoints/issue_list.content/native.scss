@@ -1,4 +1,6 @@
 // The native page is only hidden: its scripts keep running and expect their elements.
+@use '@/assets/styles/palette' as *;
+
 .rightSideBlock:has(> #prolo-issue-list-root) > #app {
   display: none !important;
 }
@@ -8,21 +10,21 @@
   height: 28px;
   margin: 0 0 10px;
   padding: 0 10px;
-  border: 1px solid #dcd9d6;
+  border: 1px solid $border;
   border-radius: 4px;
-  background: #ffffff;
-  color: #332524;
+  background: $card;
+  color: $text;
   font:
     600 13px/1.4 system-ui,
     sans-serif;
   cursor: pointer;
 
   &:hover {
-    background: #ebe8e5;
+    background: $hover;
   }
 
   &:focus-visible {
-    outline: 2px solid #9a3218;
+    outline: 2px solid $focus;
     outline-offset: 1px;
   }
 }

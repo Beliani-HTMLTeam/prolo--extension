@@ -1,6 +1,8 @@
 // The native page is only hidden: its form stays the source of the details, the reminder and the issue dialog.
 // Its body editor stays visible where it is in the document (moving it would restart it): the cell becomes a grid and
 // the editor takes the place between the new cards.
+@use '@/assets/styles/palette' as *;
+
 .rightSideBlock:has(> #prolo-news-email-root) {
   display: grid;
   box-sizing: border-box;
@@ -36,9 +38,9 @@
   align-self: start;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #dcd9d6;
+  border: 1px solid $border;
   border-radius: 6px;
-  background: #ffffff;
+  background: $card;
   overflow-x: auto;
   text-align: left;
 }
@@ -46,6 +48,8 @@
 .prolo-editor-form {
   // hides the loose words between the hidden buttons
   font-size: 0;
+  // also on a dark page: the editor shows the email as it is sent
+  color-scheme: light;
 
   > table {
     font-size: 11px;
@@ -63,21 +67,21 @@
   height: 28px;
   margin: 0 0 10px;
   padding: 0 10px;
-  border: 1px solid #dcd9d6;
+  border: 1px solid $border;
   border-radius: 4px;
-  background: #ffffff;
-  color: #332524;
+  background: $card;
+  color: $text;
   font:
     600 13px/1.4 system-ui,
     sans-serif;
   cursor: pointer;
 
   &:hover {
-    background: #ebe8e5;
+    background: $hover;
   }
 
   &:focus-visible {
-    outline: 2px solid #9a3218;
+    outline: 2px solid $focus;
     outline-offset: 1px;
   }
 }

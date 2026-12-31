@@ -1,10 +1,6 @@
 // Controls and table come from issue_list.content/list.module.scss (`base`), cells and summary from
 // timestamp_filter.content/timestamps.module.scss (`shared`).
-$muted: #756863;
-$border: #dcd9d6;
-$surface: #f7f6f5;
-$hover: #ebe8e5;
-$accent: #7a1e00;
+@use '@/assets/styles/palette' as *;
 
 .page {
   .table {
@@ -76,7 +72,7 @@ $accent: #7a1e00;
     padding: 8px 12px 10px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
   }
 
   .timelineRow {
@@ -142,7 +138,7 @@ $accent: #7a1e00;
     min-width: 6px;
     margin: 0;
     padding: 0;
-    border: 1px solid rgb(51 37 36 / 35%);
+    border: 1px solid $sample-line;
     border-radius: 3px;
     background: var(--bar);
     cursor: pointer;
@@ -155,7 +151,7 @@ $accent: #7a1e00;
     // not approved yet
     &.barOpen {
       border-style: dashed;
-      background: repeating-linear-gradient(135deg, var(--bar) 0 4px, #ffffff 4px 8px);
+      background: repeating-linear-gradient(135deg, var(--bar) 0 4px, $card 4px 8px);
     }
 
     &.barDeclined {

@@ -3,6 +3,7 @@ import { Icon } from '@iconify/react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { fetchNewsletter, newsletterUrl, saveNewsletter } from './api';
 import { DeliveryCard, DetailsCard, DocumentsCard, ReminderCard } from './cards';
 import { FamilyStrip } from './FamilyStrip';
@@ -175,6 +176,7 @@ const App = ({ initial, onClassic }: AppProps) => {
             <Icon icon="mdi:refresh" width="15" height="15" className={clsx(loading && base.spin)} />
             {loading ? 'Loading…' : 'Refresh'}
           </button>
+          <ThemeButton className={base.button} />
           <button
             type="button"
             className={base.button}

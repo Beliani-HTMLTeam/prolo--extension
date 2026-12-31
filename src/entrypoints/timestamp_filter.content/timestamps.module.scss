@@ -1,13 +1,5 @@
 // Controls, table and messages come from issue_list.content/list.module.scss (`base`).
-$text: #332524;
-$muted: #756863;
-$border: #dcd9d6;
-$hover: #ebe8e5;
-$accent: #7a1e00;
-$accent-soft: #f7e6df;
-$danger: #a8281a;
-$danger-soft: #fdf0ee;
-$success: #1f7a3d;
+@use '@/assets/styles/palette' as *;
 
 .page {
   // the admin styles set their own font on every cell
@@ -45,7 +37,7 @@ $success: #1f7a3d;
     padding: 8px 12px;
     border-radius: 6px;
     background: $accent-soft;
-    color: #612818;
+    color: $active-text;
 
     svg {
       flex: none;
@@ -62,7 +54,7 @@ $success: #1f7a3d;
       padding: 10px 12px;
       border: 1px solid $border;
       border-radius: 6px;
-      background: #ffffff;
+      background: $card;
     }
 
     dt {
@@ -104,7 +96,7 @@ $success: #1f7a3d;
 
     // same tint as the native row, soft enough to read on
     .tinted {
-      background: color-mix(in srgb, var(--tint) 16%, #ffffff);
+      background: color-mix(in srgb, var(--tint) 16%, $card);
     }
 
     .groupRow {
@@ -117,7 +109,7 @@ $success: #1f7a3d;
         position: static;
         padding: 12px 8px 6px;
         border-radius: 0;
-        background: #ffffff;
+        background: $card;
         font-variant-numeric: tabular-nums;
         font-weight: 400;
       }
@@ -207,8 +199,8 @@ $success: #1f7a3d;
   .open {
     padding: 1px 6px;
     border-radius: 4px;
-    background: #e5f3e6;
-    color: #2b6a34;
+    background: $success-soft;
+    color: $success-text;
     font-size: 12px;
     font-weight: 600;
   }
@@ -229,8 +221,8 @@ $success: #1f7a3d;
   }
 
   .statusYes {
-    background: #e5f3e6;
-    color: #2b6a34;
+    background: $success-soft;
+    color: $success-text;
   }
 
   .statusNo {

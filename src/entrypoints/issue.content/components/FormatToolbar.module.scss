@@ -17,18 +17,18 @@
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  color: $grey-dark;
+  color: var(--prolo-muted, #{$grey-dark});
   transition:
     background 0.15s ease,
     color 0.15s ease;
 
   &:hover:not(:disabled) {
-    background-color: $grey-border;
-    color: $dawn-grey;
+    background-color: var(--prolo-border, #{$grey-border});
+    color: var(--prolo-text, #{$dawn-grey});
   }
 
   &:active:not(:disabled) {
-    background-color: $grey-border-dark;
+    background-color: var(--prolo-border, #{$grey-border-dark});
     transform: scale(0.92);
   }
 
@@ -39,14 +39,14 @@
 }
 
 .formatBtnActive {
-  background-color: $soft-peach;
+  background-color: var(--prolo-accent-soft, #{$soft-peach});
   color: $happy-red;
 }
 
 .separator {
   width: 1px;
   height: 16px;
-  background-color: $grey-border-dark;
+  background-color: var(--prolo-border, #{$grey-border-dark});
   margin: 0 2px;
   flex-shrink: 0;
 }
@@ -60,8 +60,8 @@
   bottom: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
-  background: $pure-white;
-  border: 1px solid $grey-border-dark;
+  background: var(--prolo-card, #{$pure-white});
+  border: 1px solid var(--prolo-border, #{$grey-border-dark});
   border-radius: 8px;
   padding: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
@@ -80,7 +80,7 @@
     transform: translateX(-50%);
     border-left: 6px solid transparent;
     border-right: 6px solid transparent;
-    border-top: 6px solid $grey-border-dark;
+    border-top: 6px solid var(--prolo-border, #{$grey-border-dark});
   }
 }
 
@@ -112,7 +112,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  border-top: 1px solid $grey-border;
+  border-top: 1px solid var(--prolo-border, #{$grey-border});
   padding-top: 6px;
 }
 
@@ -131,14 +131,14 @@
   font-size: 11px;
   font-family: inherit;
   padding: 4px 6px;
-  background: $grey-lighter;
-  border: 1px solid $grey-border-dark;
+  background: var(--prolo-hover, #{$grey-lighter});
+  border: 1px solid var(--prolo-border, #{$grey-border-dark});
   border-radius: 4px;
   cursor: pointer;
-  color: $dawn-grey;
+  color: var(--prolo-text, #{$dawn-grey});
   transition: background 0.15s ease;
 
   &:hover {
-    background: $grey-border;
+    background: var(--prolo-border, #{$grey-border});
   }
 }

@@ -6,6 +6,7 @@ import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { useStored } from '@/entrypoints/start_page.content/hooks';
 import { errorText } from '@/entrypoints/timestamp_filter.content/model';
 import shared from '@/entrypoints/timestamp_filter.content/timestamps.module.scss';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { recount, saveLanguages, saveStatus } from './api';
 import { CatalogueTable, type RowActions } from './CatalogueTable';
 import { COLUMNS, getExportColumns, type Column } from './columns';
@@ -305,6 +306,7 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
           <Icon icon="mdi:refresh" width="15" height="15" className={clsx(loading && base.spin)} />
           {loading ? 'Loading…' : 'Refresh'}
         </button>
+        <ThemeButton className={base.button} />
         <button type="button" className={base.button} onClick={onClassic}>
           Classic page
         </button>

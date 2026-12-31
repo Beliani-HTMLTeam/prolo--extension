@@ -1,10 +1,6 @@
 // Controls and table come from issue_list.content/list.module.scss (`base`), table details from
 // timestamp_filter.content/timestamps.module.scss (`shared`).
-$muted: #756863;
-$border: #dcd9d6;
-$hover: #ebe8e5;
-$link: #453b39;
-$accent: #7a1e00;
+@use '@/assets/styles/palette' as *;
 
 .page {
   .table {

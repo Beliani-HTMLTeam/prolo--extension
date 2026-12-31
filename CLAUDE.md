@@ -48,6 +48,7 @@ Everything under `src/entrypoints/*.content/` is a **separate WXT content script
 | `vacation_sickness.content` | `emp_vacation_sickness.php*` | Vacations and sickness in place of the native page (hidden, back with "Classic page"): all native filters (same address format), summary, list and timeline, apply, changes of days / type / comment, supervisor answers and "approve all", export. There is no read API: every filter loads the native page and `parse.ts` reads its table. Writes never send a request themselves: `native.ts` opens the native page in a hidden same-origin iframe, presses its controls (its scripts check the rights and send the request; bootbox questions are passed on as `confirm` / `prompt`) and then loads the page until it shows the change. Built with an account that sees only itself: the controls supervisors get (approval selects, enabled days and type) are assumed from the markup, not seen. Applications for a free weekend (`weekend_username`) are only on the classic page. Table and controls are styled by `issue_list.content` and `timestamp_filter.content` |
 | `employees.content` | `/react/settings_page/employees*` | Employees in place of the native page (hidden, back with "Classic page"): directory, vacation calendar, education and time stamp views, all native filters (same address format, plus `search`), photos and the hover card. Uses the page's own JSON API (`/api/employees/*`, `POST list` with a JSON body); photos and supervisors come from `filtersOptions?type[]=employees` (3 MB, everybody, keyed by login). Status filter and search are done here, the server does not know them. Writes (monitoring, active / inactive, educations) are read back from a new list, because the server can answer 200 and ignore a change. The calendar gets only colours from the server: their names come from today's statuses, some stay unknown. Adding an employee is left out on purpose (classic page only). Built with an account without any rights (`rights` all 0): active / inactive, educations, print, export and the extra columns follow the native bundle and were tested only with faked rights and intercepted writes |
 | `sidemenu.content` | `<all_urls>` on the domain | Side menu injected across all admin pages |
+| `page_theme_preload.content` | all rebuilt pages | Dark version from the start, see "Dark version of the rebuilt pages" |
 | `updater.content` | whole domain | Background update checker (`checkForUpdate`) |
 | `newtab` | new tab page | Custom new-tab override |
 | `popup` | extension toolbar popup | Popup UI |
@@ -95,6 +96,14 @@ This is the most complex entrypoint — treat it as its own app:
 ### Shared UI shell (`src/components/`)
 
 `AppProviders`, `Overlay`, `OverlayToggleButton`, `TopBar`, `Modal` and the `useOverlayVisibility` hook (cookie-persisted per-issue visibility) form a reusable overlay-panel pattern used by `issue.content` and available to other entrypoints. Prefer reusing this shell rather than building a new floating panel per entrypoint.
+
+### Dark version of the rebuilt pages (`src/page-theme/`)
+
+One choice for all rebuilt pages and the start page (`prolo.dark` in the page's localStorage), switched with `ThemeButton` in their headers. It sets the class `prolo-dark` on `<html>`; `dark.scss` then sets the `--prolo-*` variables, which `src/assets/styles/_palette.scss`, the side menu and the comments panel (`chat.module.scss`, the message field in `forms.module.scss`, the pickers) read with the light colours as fallback. Without the class everything is light, so classic pages, single issues and the Sunday dashboard overlay need nothing.
+
+- A new rebuilt page: colours only from `_palette.scss`, `ThemeButton` in the header, an entry in `pages.ts` and its address in the `matches` of `page_theme_preload.content.ts` (it sets the class at `document_start` against a white flash, takes it away where no new page appears, and brings the colours of `dark.scss`).
+- Colours from the server do not change: text on them is `$on-color`. Banner previews, the newsletter body editor and native dialogs stay light. The code fields of `shop_content.php` get dark from `color-scheme` alone.
+- Libraries with own themes (`sonner`, emoji and GIF pickers) use `useIsDark`.
 
 ### Path alias
 

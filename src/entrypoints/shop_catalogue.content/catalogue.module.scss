@@ -1,15 +1,7 @@
 // Controls and table come from issue_list.content/list.module.scss (`base`), table details from
 // timestamp_filter.content/timestamps.module.scss (`shared`).
-$text: #332524;
-$link: #453b39;
-$muted: #756863;
-$border: #dcd9d6;
-$surface: #f7f6f5;
-$hover: #ebe8e5;
-$accent: #7a1e00;
-$accent-soft: #f7e6df;
-$danger: #a8281a;
-$danger-soft: #fdf0ee;
+@use '@/assets/styles/palette' as *;
+
 $check-width: 34px;
 $category-width: 270px;
 
@@ -58,7 +50,7 @@ $category-width: 270px;
       padding: 0 9px;
       border: 1px solid $border;
       border-radius: 4px;
-      background: #ffffff;
+      background: $card;
       color: $text;
       font: inherit;
       font-size: 12px;
@@ -69,7 +61,7 @@ $category-width: 270px;
       }
 
       &[aria-pressed='true'] {
-        border-color: #d9a794;
+        border-color: $accent-line;
         background: $accent-soft;
         color: $accent;
       }
@@ -139,7 +131,7 @@ $category-width: 270px;
     padding: 10px 12px 12px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
 
     h2 {
       font-size: 14px;
@@ -191,8 +183,8 @@ $category-width: 270px;
     overflow: auto;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
-    scrollbar-color: #cfc9c5 transparent;
+    background: $card;
+    scrollbar-color: $scrollbar transparent;
     scrollbar-width: thin;
   }
 
@@ -223,7 +215,7 @@ $category-width: 270px;
     }
 
     tbody {
-      --row: #ffffff;
+      --row: #{$card};
 
       background: var(--row);
 
@@ -424,14 +416,14 @@ $category-width: 270px;
   }
 
   .statusOn {
-    background: #e5f3e6;
-    color: #2b6a34;
+    background: $success-soft;
+    color: $success-text;
   }
 
   .statusEmpty {
-    border-color: #a9cfad;
-    background: #ffffff;
-    color: #2b6a34;
+    border-color: $success-line;
+    background: $card;
+    color: $success-text;
   }
 
   .statusOff {

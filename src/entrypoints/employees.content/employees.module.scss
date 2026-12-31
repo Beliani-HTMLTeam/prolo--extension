@@ -1,14 +1,6 @@
 // Controls and table come from issue_list.content/list.module.scss (`base`), cells from
 // timestamp_filter.content/timestamps.module.scss (`shared`).
-$text: #332524;
-$link: #453b39;
-$muted: #756863;
-$border: #dcd9d6;
-$surface: #f7f6f5;
-$hover: #ebe8e5;
-$focus: #9a3218;
-$accent: #7a1e00;
-$accent-soft: #f7e6df;
+@use '@/assets/styles/palette' as *;
 
 .page {
   .date {
@@ -37,7 +29,7 @@ $accent-soft: #f7e6df;
       padding: 0 9px;
       border: 1px solid $border;
       border-radius: 4px;
-      background: #ffffff;
+      background: $card;
       color: $text;
       font: inherit;
       font-size: 12px;
@@ -48,7 +40,7 @@ $accent-soft: #f7e6df;
       }
 
       &[aria-pressed='true'] {
-        border-color: #d9a794;
+        border-color: $accent-line;
         background: $accent-soft;
         color: $accent;
       }
@@ -246,6 +238,7 @@ $accent-soft: #f7e6df;
       width: 200px;
       border: 1px solid $border;
       border-radius: 6px;
+      // the document stays as it is
       background: #ffffff;
     }
 
@@ -300,8 +293,8 @@ $accent-soft: #f7e6df;
     overflow: auto;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
-    scrollbar-color: #cfc9c5 transparent;
+    background: $card;
+    scrollbar-color: $scrollbar transparent;
     scrollbar-width: thin;
   }
 
@@ -386,7 +379,7 @@ $accent-soft: #f7e6df;
       top: auto;
       border-bottom-color: $hover;
       border-radius: 0;
-      background: #ffffff;
+      background: $card;
       color: $text;
       font-size: 13px;
     }
@@ -410,7 +403,7 @@ $accent-soft: #f7e6df;
     padding: 10px;
     border: 1px solid $border;
     border-radius: 8px;
-    background: #ffffff;
+    background: $card;
     box-shadow: 0 12px 40px rgb(51 37 36 / 24%);
     pointer-events: none;
 

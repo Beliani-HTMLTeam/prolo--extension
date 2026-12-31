@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
 import { getLanguageName } from '@/entrypoints/shop_catalogue.content/languages';
 import { errorText } from '@/entrypoints/timestamp_filter.content/model';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { countryConfigs } from '../utils/settings';
 import { fetchFromCatalogue, fetchFromNativePage } from './api';
 import { getCatalogueAddress } from './location';
@@ -64,6 +65,7 @@ const App = ({ id, onClassic }: AppProps) => {
             Copy {label.toLowerCase()}
           </button>
         ))}
+        <ThemeButton className={base.button} />
         <button type="button" className={base.button} onClick={onClassic}>
           Classic page
         </button>

@@ -1,13 +1,5 @@
 // Controls, table and messages come from issue_list.content/list.module.scss (`base`).
-$text: #332524;
-$muted: #756863;
-$border: #dcd9d6;
-$surface: #f7f6f5;
-$hover: #ebe8e5;
-$accent: #7a1e00;
-$accent-soft: #f7e6df;
-$danger: #a8281a;
-$danger-soft: #fdf0ee;
+@use '@/assets/styles/palette' as *;
 
 .page {
   max-width: 1180px;
@@ -36,7 +28,7 @@ $danger-soft: #fdf0ee;
     padding: 12px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
 
     input[type='search'] {
       width: 100%;
@@ -77,7 +69,7 @@ $danger-soft: #fdf0ee;
     padding: 8px 10px;
     border: 1px solid $border;
     border-radius: 4px;
-    background: #ffffff;
+    background: $card;
     color: $text;
     font:
       13px/1.6 ui-monospace,
@@ -99,10 +91,10 @@ $danger-soft: #fdf0ee;
     padding: 4px 6px 4px 10px;
     border-radius: 6px;
     background: $accent-soft;
-    color: #612818;
+    color: $active-text;
 
     button:hover {
-      background: #f0d3c7;
+      background: $accent-soft-hover;
     }
   }
 
@@ -110,7 +102,7 @@ $danger-soft: #fdf0ee;
     max-height: 290px;
     overflow-y: auto;
     list-style: none;
-    scrollbar-color: #cfc9c5 transparent;
+    scrollbar-color: $scrollbar transparent;
     scrollbar-width: thin;
 
     li {
@@ -179,7 +171,7 @@ $danger-soft: #fdf0ee;
       padding: 0 8px;
       border: 1px solid $border;
       border-radius: 4px;
-      background: #ffffff;
+      background: $card;
       color: $muted;
       font: inherit;
       white-space: nowrap;
@@ -190,13 +182,13 @@ $danger-soft: #fdf0ee;
       }
 
       &[aria-pressed='true'] {
-        border-color: #d9a794;
+        border-color: $accent-line;
         background: $accent-soft;
         color: $accent;
         font-weight: 600;
 
         &:hover {
-          background: #f0d3c7;
+          background: $accent-soft-hover;
         }
       }
     }
@@ -262,8 +254,8 @@ $danger-soft: #fdf0ee;
   }
 
   .done {
-    background: #e5f3e6;
-    color: #2b6a34;
+    background: $success-soft;
+    color: $success-text;
   }
 
   .failed {

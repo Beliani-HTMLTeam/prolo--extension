@@ -1,16 +1,5 @@
 // Same palette as the side menu (sidemenu.content/style.scss).
-$text: #332524;
-$link: #453b39;
-$muted: #756863;
-$border: #dcd9d6;
-$surface: #f7f6f5;
-$hover: #ebe8e5;
-$focus: #9a3218;
-$accent: #7a1e00;
-$accent-soft: #f7e6df;
-$danger: #a8281a;
-$danger-soft: #fdf0ee;
-$success: #1f7a3d;
+@use '@/assets/styles/palette' as *;
 
 @mixin control {
   box-sizing: border-box;
@@ -18,7 +7,7 @@ $success: #1f7a3d;
   margin: 0;
   border: 1px solid $border;
   border-radius: 4px;
-  background: #ffffff;
+  background: $card;
   color: $text;
   font: inherit;
 }
@@ -142,7 +131,7 @@ $success: #1f7a3d;
     padding: 8px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
 
     input {
       @include control;
@@ -178,7 +167,7 @@ $success: #1f7a3d;
       }
 
       &[aria-pressed='true'] {
-        background: #ffffff;
+        background: $card;
         color: $accent;
         font-weight: 600;
       }
@@ -227,28 +216,28 @@ $success: #1f7a3d;
 
     &[aria-pressed='true'] {
       background: var(--kind);
-      color: #ffffff;
+      color: $on-kind;
     }
   }
 
   .sunday {
-    --kind: #4a3fa3;
-    --kind-soft: #eceafa;
+    --kind: #{$sunday};
+    --kind-soft: #{$sunday-soft};
   }
 
   .newsletter {
-    --kind: #1c5f86;
-    --kind-soft: #e3f1f9;
+    --kind: #{$newsletter};
+    --kind-soft: #{$newsletter-soft};
   }
 
   .banners {
-    --kind: #8a4b00;
-    --kind-soft: #fdeed8;
+    --kind: #{$banners};
+    --kind-soft: #{$banners-soft};
   }
 
   .cgb {
-    --kind: #2b6a34;
-    --kind-soft: #e5f3e6;
+    --kind: #{$success-text};
+    --kind-soft: #{$success-soft};
   }
 
   .error {
@@ -257,7 +246,7 @@ $success: #1f7a3d;
     gap: 10px;
     margin-bottom: 16px;
     padding: 8px 12px;
-    border: 1px solid #efc4bd;
+    border: 1px solid $danger-line;
     border-radius: 6px;
     background: $danger-soft;
     color: $danger;
@@ -346,16 +335,16 @@ $success: #1f7a3d;
     padding: 10px;
     border: 1px solid $border;
     border-radius: 6px;
-    background: #ffffff;
+    background: $card;
     transition: border-color 0.15s;
 
     &:hover {
-      border-color: #b9b2ad;
+      border-color: $border-strong;
     }
 
     &.mine {
-      border-color: #d9a794;
-      background: #fffaf7;
+      border-color: $accent-line;
+      background: $accent-tint;
 
       &:hover {
         border-color: $focus;
@@ -384,6 +373,7 @@ $success: #1f7a3d;
     margin-left: auto;
     padding: 1px 6px;
     border-radius: 4px;
+    color: $on-color;
     font-weight: 600;
 
     &.lowPriority {
@@ -613,7 +603,7 @@ $success: #1f7a3d;
   position: fixed;
   inset: 0;
   z-index: 2137000;
-  background: rgb(51 37 36 / 35%);
+  background: $backdrop;
 }
 
 .drawer {
@@ -626,7 +616,7 @@ $success: #1f7a3d;
   width: min(680px, 100vw);
   height: 100%;
   border-left: 1px solid $border;
-  background: #ffffff;
+  background: $card;
   color: $text;
   font:
     13px/1.4 system-ui,
@@ -648,7 +638,8 @@ $success: #1f7a3d;
   border-bottom: 1px solid $border;
   background: $surface;
 
-  > a {
+  // with the panel: the admin styles colour every `a:link`
+  .drawer & > a {
     flex: 1;
     min-width: 0;
     color: $text;

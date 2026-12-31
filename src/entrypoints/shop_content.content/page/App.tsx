@@ -3,6 +3,7 @@ import { Icon } from '@iconify/react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 import base from '@/entrypoints/issue_list.content/list.module.scss';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { deactivateAndUpdate, purgeAliases, realUpdate } from '../actions';
 import { describeChanges, LanguageCard, LanguageStrip, PageCard, ScheduleCard, Stamp } from './cards';
 import { errorText, getLanguages, getProblems } from './model';
@@ -164,6 +165,7 @@ const App = ({ page, form, onClassic }: AppProps) => {
           <Icon icon="mdi:refresh" width="15" height="15" className={clsx(busy === 'real' && base.spin)} />
           {busy === 'real' ? 'Updating…' : 'Real update'}
         </button>
+        <ThemeButton className={base.button} />
         <button type="button" className={base.button} onClick={onClassic}>
           Classic page
         </button>

@@ -1,11 +1,23 @@
 $sidebar-width: 252px;
-$text: #332524;
-$link: #453b39;
-$muted: #756863;
-$border: #dcd9d6;
-$surface: #f7f6f5;
-$hover: #ebe8e5;
-$focus: #9a3218;
+$text: var(--prolo-text, #332524);
+$link: var(--prolo-link, #453b39);
+$muted: var(--prolo-muted, #756863);
+$border: var(--prolo-border, #dcd9d6);
+$surface: var(--prolo-surface, #f7f6f5);
+$hover: var(--prolo-hover, #ebe8e5);
+$focus: var(--prolo-focus, #9a3218);
+$card: var(--prolo-card, #ffffff);
+$accent: var(--prolo-accent, #7a1e00);
+$accent-soft: var(--prolo-accent-soft, #f7e6df);
+$danger: var(--prolo-danger, #a8281a);
+$danger-soft: var(--prolo-danger-soft, #fdf0ee);
+$soft-text: var(--prolo-soft-text, #564844);
+$tint: var(--prolo-tint, #f6efec);
+$bar: var(--prolo-bar, #f3f0ee);
+$active-text: var(--prolo-active-text, #612818);
+$in: var(--prolo-in, #0a7d34);
+$in-line: var(--prolo-in-line, #bcd9c5);
+$in-soft: var(--prolo-in-soft, #eef7f1);
 
 table:has(.leftSideMenu) {
   font-size: 12px !important;
@@ -138,7 +150,7 @@ html .showHideBtn {
     gap: 8px;
     padding: 10px;
     border-bottom: 1px solid $border;
-    background: #ffffff;
+    background: $card;
     font-size: 12px;
   }
 
@@ -149,7 +161,7 @@ html .showHideBtn {
 
     a {
       flex: none;
-      color: #564844;
+      color: $soft-text;
 
       &:hover {
         text-decoration: underline;
@@ -185,8 +197,8 @@ html .showHideBtn {
     }
 
     &:has(#timesheet_button[value='LOG OUT'])::before {
-      border-color: #bcd9c5;
-      background: #eef7f1;
+      border-color: $in-line;
+      background: $in-soft;
     }
 
     > br {
@@ -217,7 +229,7 @@ html .showHideBtn {
     font-size: 0;
 
     font::before {
-      color: #0a7d34;
+      color: $in;
       font-size: 13px;
       font-weight: 600;
       line-height: 18px;
@@ -225,7 +237,7 @@ html .showHideBtn {
     }
 
     font[color='red']::before {
-      color: #a8281a;
+      color: $danger;
       content: 'Time stamp: OUT';
     }
 
@@ -262,7 +274,7 @@ html .showHideBtn {
     padding: 5px 12px;
     border: 1px solid $border;
     border-radius: 4px;
-    background: #ffffff;
+    background: $card;
     font: inherit;
     font-weight: 600;
     line-height: 16px;
@@ -272,11 +284,11 @@ html .showHideBtn {
 
     &[value='LOG OUT'] {
       border-color: #efc4bd;
-      background: #ffffff;
-      color: #a8281a !important;
+      background: $card;
+      color: $danger !important;
 
       &:hover:not(:disabled) {
-        background: #fdf0ee;
+        background: $danger-soft;
       }
     }
 
@@ -317,7 +329,7 @@ html .showHideBtn {
     padding: 0 8px;
     border: 1px solid $border;
     border-radius: 4px;
-    background: #ffffff;
+    background: $card;
     color: $text;
     font: inherit;
   }
@@ -339,7 +351,7 @@ html .showHideBtn {
     &[open] {
       margin-bottom: 6px;
       border-color: $border;
-      background: #ffffff;
+      background: $card;
     }
   }
 
@@ -375,7 +387,7 @@ html .showHideBtn {
   }
 
   .psm-category[open] > .psm-category-title {
-    color: #7a1e00;
+    color: $accent;
 
     &::after {
       border-color: currentColor;
@@ -396,13 +408,13 @@ html .showHideBtn {
       overflow-wrap: anywhere;
 
       &:hover {
-        background: #f6efec;
-        color: #7a1e00;
+        background: $tint;
+        color: $accent;
       }
 
       &[aria-current='page'] {
-        background: #f7e6df;
-        color: #612818;
+        background: $accent-soft;
+        color: $active-text;
         font-weight: 600;
       }
     }
@@ -412,8 +424,8 @@ html .showHideBtn {
     margin: 10px 0 3px;
     padding: 4px 8px;
     border-radius: 4px;
-    background: #f3f0ee;
-    color: #564844;
+    background: $bar;
+    color: $soft-text;
     font-size: 11.5px;
     font-weight: 700;
     line-height: 16px;
@@ -465,7 +477,7 @@ html .showHideBtn {
   border-left: 0;
   border-radius: 0 4px 4px 0;
   background: $surface;
-  color: #564844;
+  color: $soft-text;
   cursor: pointer;
 
   &::before {

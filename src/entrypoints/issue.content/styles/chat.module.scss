@@ -1,11 +1,13 @@
 @use '@/assets/styles/variables' as *;
 
+// The issue page is always light; the variables are set where the comments open on a dark page (src/page-theme).
+
 // Chat preview & messenger
 .chatPreview {
-  background: $pure-white;
+  background: var(--prolo-card, #{$pure-white});
   padding: 14px;
   border-radius: 6px;
-  border: 1px solid $grey-border;
+  border: 1px solid var(--prolo-border, #{$grey-border});
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -18,7 +20,7 @@
     align-items: center;
     justify-content: space-between;
     margin: 0 0 10px 0;
-    border-bottom: 1px solid $grey-border;
+    border-bottom: 1px solid var(--prolo-border, #{$grey-border});
     padding-bottom: 6px;
   }
 
@@ -26,7 +28,7 @@
     margin: 0;
     font-size: 14px;
     font-weight: 600;
-    color: $dawn-grey;
+    color: var(--prolo-text, #{$dawn-grey});
   }
 
   .chatHeaderRight {
@@ -54,7 +56,7 @@
     flex: 1;
     overflow-y: auto;
     font-size: 13px;
-    color: $grey-dark;
+    color: var(--prolo-muted, #{$grey-dark});
     padding: 4px 0;
   }
 }
@@ -66,20 +68,20 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  background-color: $pure-white;
-  border: 1px solid $grey-border-dark;
+  background-color: var(--prolo-card, #{$pure-white});
+  border: 1px solid var(--prolo-border, #{$grey-border-dark});
   border-radius: 6px;
   cursor: pointer;
-  color: $dawn-grey;
+  color: var(--prolo-text, #{$dawn-grey});
   transition: all 0.15s ease;
 
   &:hover {
-    background-color: $grey-surface;
-    border-color: $grey-border;
+    background-color: var(--prolo-hover, #{$grey-surface});
+    border-color: var(--prolo-border, #{$grey-border});
   }
 
   &:active {
-    background-color: $grey-border;
+    background-color: var(--prolo-border, #{$grey-border});
     transform: scale(0.95);
   }
 }
@@ -88,7 +90,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: $pure-white;
+  background-color: var(--prolo-card, #{$pure-white});
   border-radius: 8px;
   overflow: hidden;
   position: relative;
@@ -145,21 +147,21 @@
 .shopFilterChip {
   padding: 2px 8px;
   font-size: 11px;
-  background-color: $pure-white;
-  border: 1px solid $grey-border-dark;
+  background-color: var(--prolo-card, #{$pure-white});
+  border: 1px solid var(--prolo-border, #{$grey-border-dark});
   border-radius: 10px;
   cursor: pointer;
-  color: $dawn-grey;
+  color: var(--prolo-text, #{$dawn-grey});
   transition: all 0.15s ease;
 
   &:hover {
-    border-color: $dawn-grey;
+    border-color: var(--prolo-border-strong, #{$dawn-grey});
   }
 }
 
 .shopFilterChipActive {
-  background-color: $dawn-grey;
-  border-color: $dawn-grey;
+  background-color: var(--prolo-primary, #{$dawn-grey});
+  border-color: var(--prolo-border-strong, #{$dawn-grey});
   color: $pure-white;
 }
 
@@ -170,7 +172,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  background-color: $pure-white;
+  background-color: var(--prolo-card, #{$pure-white});
   position: relative;
 
   &::-webkit-scrollbar {
@@ -182,11 +184,11 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: $grey-border-dark;
+    background: var(--prolo-border, #{$grey-border-dark});
     border-radius: 3px;
 
     &:hover {
-      background: $grey-hover;
+      background: var(--prolo-border-strong, #{$grey-hover});
     }
   }
 }
@@ -196,14 +198,14 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  background-color: $grey-lighter;
+  background-color: var(--prolo-hover, #{$grey-lighter});
   border-radius: 12px;
   word-break: break-word;
   white-space: pre-wrap;
   max-width: 75%;
 
   &.corrective {
-    background-color: $status-corrective-bg;
+    background-color: var(--prolo-success-soft, #{$status-corrective-bg});
     border-left: 3px solid $status-done;
   }
 
@@ -249,7 +251,7 @@
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  color: $dawn-grey;
+  color: var(--prolo-text, #{$dawn-grey});
   font-size: 12px;
 }
 
@@ -260,26 +262,26 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  background-color: $light-grey;
-  border: 1px solid $grey-border-dark;
+  background-color: var(--prolo-hover, #{$light-grey});
+  border: 1px solid var(--prolo-border, #{$grey-border-dark});
   border-radius: 4px;
   
   &:hover {
-    background-color: $grey-surface;
-    border-color: $grey-border;
-    color: $link-color-hover;
+    background-color: var(--prolo-hover, #{$grey-surface});
+    border-color: var(--prolo-border, #{$grey-border});
+    color: var(--prolo-comment-link, #{$link-color-hover});
   }
 }
 
 .messageText {
-  color: $grey-darker;
+  color: var(--prolo-text, #{$grey-darker});
   font-size: 13px;
   line-height: 1.4;
 }
 
 .messageTime {
   font-size: 11px;
-  color: $grey-text;
+  color: var(--prolo-muted, #{$grey-text});
   margin-top: 2px;
 }
 
@@ -306,7 +308,7 @@
 
   a,
   :global(.comment-link) {
-    color: $link-color;
+    color: var(--prolo-comment-link, #{$link-color});
     text-decoration: none;
     cursor: pointer;
     transition: color 0.2s ease;
@@ -314,13 +316,18 @@
 
     &:hover {
       text-decoration: underline;
-      color: $link-color-hover;
+      color: var(--prolo-comment-link, #{$link-color-hover});
     }
 
     &:visited {
-      color: $link-color-visited;
+      color: var(--prolo-comment-link-visited, #{$link-color-visited});
     }
   }
+}
+
+// text on a colour chosen by its author keeps the colour it was written in
+:global(html.prolo-dark) .commentHtmlContent [style*='background'] {
+  color: $dawn-grey;
 }
 
 .ownMessage .commentHtmlContent {
@@ -343,6 +350,6 @@
 .commentEmpty {
   padding: 12px;
   text-align: center;
-  color: $grey-text;
+  color: var(--prolo-muted, #{$grey-text});
   font-size: 12px;
 }

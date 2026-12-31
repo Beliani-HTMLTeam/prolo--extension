@@ -9,6 +9,7 @@ import { getFamilyWarning } from '@/entrypoints/news_email.content/page/model';
 import { todayIso } from '@/entrypoints/timestamp_filter.content/filters';
 import { errorText } from '@/entrypoints/timestamp_filter.content/model';
 import shared from '@/entrypoints/timestamp_filter.content/timestamps.module.scss';
+import { ThemeButton } from '@/page-theme/ThemeButton';
 import { createNewsletter, moveNewsletters } from './api';
 import { AutoSelect } from './AutoSelect';
 import { addToRanges, EMPTY_RANGE, findOld, getKeptCheck, getMonthAgo, type KeepRange } from './oldSelection';
@@ -242,6 +243,7 @@ const App = ({ onClassic }: { onClassic: () => void }) => {
           <Icon icon="mdi:refresh" width="15" height="15" className={clsx(loading && base.spin)} />
           {loading ? 'Loading…' : 'Refresh'}
         </button>
+        <ThemeButton className={base.button} />
         <button type="button" className={base.button} onClick={onClassic}>
           Classic page
         </button>

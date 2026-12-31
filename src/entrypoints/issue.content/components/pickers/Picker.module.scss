@@ -1,7 +1,7 @@
 @use '../../../../assets/styles/variables' as *;
 
 .pickerPanel {
-  background-color: $pure-white;
+  background-color: var(--prolo-card, #{$pure-white});
   border-radius: 12px;
   padding: 12px;
   display: flex;
@@ -22,11 +22,11 @@
 .emojiGrid {
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid $grey-border-dark;
+  border: 1px solid var(--prolo-border, #{$grey-border-dark});
   border-radius: 8px;
   font-size: 14px;
   font-family: inherit;
-  color: $dawn-grey;
+  color: var(--prolo-text, #{$dawn-grey});
   transition: all 0.2s ease;
   margin-bottom: 16px;
 
@@ -37,7 +37,7 @@
   }
 
   &::placeholder {
-    color: $grey-text;
+    color: var(--prolo-muted, #{$grey-text});
   }
 }
 
@@ -54,7 +54,7 @@
   width: 100%;
   aspect-ratio: 1;
   border: 1px solid transparent;
-  background-color: $light-grey;
+  background-color: var(--prolo-hover, #{$light-grey});
   border-radius: 8px;
   font-size: 28px;
   cursor: pointer;
@@ -64,7 +64,7 @@
   transition: all 0.2s ease;
 
   &:hover {
-    background-color: $grey-border;
+    background-color: var(--prolo-border, #{$grey-border});
     transform: scale(1.1);
   }
 
@@ -85,7 +85,7 @@
   width: 100%;
   height: 100px;
   border: 2px solid transparent;
-  background-color: $light-grey;
+  background-color: var(--prolo-hover, #{$light-grey});
   border-radius: 6px;
   cursor: pointer;
   overflow: hidden;
@@ -120,7 +120,7 @@
   width: 100%;
   padding: 8px 12px;
   border: 1px solid transparent;
-  background-color: $light-grey;
+  background-color: var(--prolo-hover, #{$light-grey});
   border-radius: 8px;
   cursor: pointer;
   display: flex;
@@ -130,8 +130,8 @@
   text-align: left;
 
   &:hover {
-    background-color: $grey-border;
-    border-color: $grey-border-dark;
+    background-color: var(--prolo-border, #{$grey-border});
+    border-color: var(--prolo-border, #{$grey-border-dark});
   }
 
   &:active {
@@ -142,12 +142,12 @@
 .userName {
   font-size: 14px;
   font-weight: 500;
-  color: $dawn-grey;
+  color: var(--prolo-text, #{$dawn-grey});
 }
 
 .userId {
   font-size: 12px;
-  color: $grey-text;
+  color: var(--prolo-muted, #{$grey-text});
   font-family: monospace;
 }
 
@@ -156,7 +156,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: $grey-text;
+  color: var(--prolo-muted, #{$grey-text});
   font-size: 14px;
   text-align: center;
   padding: 40px;
@@ -164,18 +164,18 @@
 
 .pickerFooter {
   padding-top: 12px;
-  border-top: 1px solid $grey-border;
+  border-top: 1px solid var(--prolo-border, #{$grey-border});
   margin-top: 12px;
 
   small {
-    color: $grey-text;
+    color: var(--prolo-muted, #{$grey-text});
     font-size: 12px;
   }
 }
 
 .sectionDivider {
   height: 1px;
-  background: $grey-border;
+  background: var(--prolo-border, #{$grey-border});
   margin: 6px 0;
 }
 
@@ -189,13 +189,13 @@
   margin: 0;
   font-size: 15px;
   font-weight: 600;
-  color: $dawn-grey;
+  color: var(--prolo-text, #{$dawn-grey});
 }
 
 .apiKeyDesc {
   margin: 0;
   font-size: 13px;
-  color: $grey-text;
+  color: var(--prolo-muted, #{$grey-text});
   line-height: 1.5;
 
   a {
@@ -231,7 +231,7 @@
   width: 100%;
   margin-bottom: 4px;
   border: 1px solid rgb(206, 206, 206);
-  background: white;
+  background: var(--prolo-card, white);
   border-radius: 8px;
   padding: 2px;
   color: $happy-red;
