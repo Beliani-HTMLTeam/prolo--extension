@@ -10,7 +10,12 @@ export type BoardIssue = IssueListItem & {
   issue_board_column_ordering?: string;
   last_comment_added_date?: string | null;
   last_comment_added_name?: string | null;
+  /** 1 = the account may not see this issue: the server sends little more than its id (no text, status or dates). */
+  no_access?: number | string;
 };
+
+export const isRestricted = (issue: BoardIssue): boolean =>
+  Number(issue.no_access) === 1 || typeof issue.issue !== 'string';
 
 export type Board = { id: string; name: string };
 
@@ -89,7 +94,7 @@ export const filterIssues = (issues: readonly BoardIssue[], filter: IssueFilter,
     if (filter.mineOnly && !isMyIssue(issue, username)) return false;
     if (filter.solver && issue.solving_resp_username !== filter.solver) return false;
     if (filter.kind && getIssueKind(issue)?.kind !== filter.kind) return false;
-    const text = `${issue.id} ${issue.issue} ${issue.solving_user_name ?? ''}`.toLowerCase();
+    const text = `${issue.id} ${issue.issue ?? ''} ${issue.solving_user_name ?? ''}`.toLowerCase();
     return words.every(word => text.includes(word));
   });
 };

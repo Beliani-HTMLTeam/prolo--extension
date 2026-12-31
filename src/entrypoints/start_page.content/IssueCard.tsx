@@ -63,6 +63,14 @@ const CheckRow = ({ label, group: { missing, total }, doneText = 'Done' }: Check
   );
 };
 
+/** An issue the account may not see: the server sends no text, so there is nothing else to show. */
+export const RestrictedCard = ({ id }: { id: string }) => (
+  <article className={clsx(styles.card, styles.restricted)}>
+    <span>No access to this issue</span>
+    <span>{id}</span>
+  </article>
+);
+
 type IssueCardProps = {
   issue: BoardIssue;
   username: string;

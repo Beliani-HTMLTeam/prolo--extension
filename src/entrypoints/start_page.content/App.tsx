@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import clsx from 'clsx';
 import { CommentsDrawer } from './CommentsDrawer';
-import { IssueCard } from './IssueCard';
+import { IssueCard, RestrictedCard } from './IssueCard';
 import { useBoard, useCardsPerRow, useStored } from './hooks';
 import {
   ISSUE_KINDS,
@@ -12,6 +12,7 @@ import {
   groupByColumn,
   hasUnread,
   isMyIssue,
+  isRestricted,
   updateSeen,
   type BoardIssue,
   type IssueFilter,
@@ -239,16 +240,20 @@ const App = ({ username, fullName, lastLogin }: AppProps) => {
             </div>
             {isOpen && (
               <div className={styles.grid} style={{ '--cards-per-row': cardsPerRow } as React.CSSProperties}>
-                {cards.map(issue => (
-                  <IssueCard
-                    key={issue.id}
-                    issue={issue}
-                    username={username}
-                    unread={hasUnread(issue, seen)}
-                    revision={revision}
-                    onOpenComments={openComments}
-                  />
-                ))}
+                {cards.map(issue =>
+                  isRestricted(issue) ? (
+                    <RestrictedCard key={issue.id} id={issue.id} />
+                  ) : (
+                    <IssueCard
+                      key={issue.id}
+                      issue={issue}
+                      username={username}
+                      unread={hasUnread(issue, seen)}
+                      revision={revision}
+                      onOpenComments={openComments}
+                    />
+                  ),
+                )}
               </div>
             )}
           </section>

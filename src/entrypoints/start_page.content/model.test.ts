@@ -11,6 +11,7 @@ import {
   groupByColumn,
   hasUnread,
   isMyIssue,
+  isRestricted,
   splitIssueText,
   summarizeChecklists,
   updateSeen,
@@ -133,6 +134,27 @@ describe('issues', () => {
     );
     expect(buttons.map(({ label, url }) => [label, url])).toEqual([['Dropbox', 'https://www.dropbox.com/a']]);
   });
+});
+
+test('an issue the account may not see does not break the board', () => {
+  // as sent by the server: its place on the board, but no text, status or people
+  const stub = {
+    id: '308602',
+    issue_board_column: '253',
+    issue_board_column_name: 'RECURRING',
+    issue_board_column_ordering: 0,
+    no_access: 1,
+  } as unknown as BoardIssue;
+  const issues = [stub, issue({ id: '2', issue_board_column: '64', issue_board_column_name: 'CAMPAIGN HTML' })];
+  const search = (query: string) =>
+    filterIssues(issues, { query, mineOnly: false, solver: '', kind: '' }, 'A').map(({ id }) => id);
+
+  expect(issues.map(isRestricted)).toEqual([true, false]);
+  expect(isRestricted(issue({ issue: '' }))).toBe(false);
+  expect(groupByColumn(issues).map(({ title }) => title)).toEqual(['CAMPAIGN HTML', 'RECURRING']);
+  expect(search('3086')).toEqual(['308602']);
+  expect(search('undefined')).toEqual([]);
+  expect(hasUnread(stub, updateSeen({}, issues, 'Me'))).toBe(false);
 });
 
 test('comments: first sight and my own are read, later ones are unread', () => {
