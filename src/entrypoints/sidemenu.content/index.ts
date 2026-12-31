@@ -1,4 +1,4 @@
-import { EXTRA_LINKS, FALLBACK_CATEGORY_ID, MENU_CATEGORIES } from './categories';
+import { EXTRA_LINKS, FALLBACK_CATEGORY_ID, MENU_CATEGORIES, REPLACED_LINKS } from './categories';
 import './style.scss';
 
 const COLLAPSED_KEY = 'leftSideMenuCollapsed';
@@ -88,8 +88,12 @@ function buildMenu(sideMenu: HTMLElement) {
     links.push(link);
   }
 
-  const { nav, filter } = buildCategories(links.filter(isAllowed));
-  stash.append(...links.filter(link => !isAllowed(link)));
+  const replaced = replaceLinks(links);
+  const { nav, filter } = buildCategories(
+    links.filter(link => isAllowed(link) && !replaced.has(link)),
+    replaced,
+  );
+  stash.append(...links.filter(link => !isAllowed(link) || replaced.has(link)));
   if (changePassword && !isAllowed(changePassword)) stash.append(changePassword);
 
   const header = el('header', 'psm-header');
@@ -113,6 +117,18 @@ function buildMenu(sideMenu: HTMLElement) {
 
   sideMenu.replaceChildren(inner);
   sideMenu.classList.add('psm');
+}
+
+/** Renames the new pages and returns which link stands for each old one. */
+function replaceLinks(links: HTMLAnchorElement[]) {
+  const replaced = new Map<HTMLAnchorElement, HTMLAnchorElement>();
+  for (const { label, oldPath, newPath } of REPLACED_LINKS) {
+    const newLink = links.find(link => trimPath(link.pathname) === newPath);
+    if (!newLink || !isAllowed(newLink)) continue;
+    newLink.textContent = label;
+    for (const link of links) if (trimPath(link.pathname) === oldPath) replaced.set(link, newLink);
+  }
+  return replaced;
 }
 
 function buildProfile(logout: HTMLAnchorElement | undefined, changePassword: HTMLAnchorElement | undefined) {
@@ -140,6 +156,8 @@ function buildCompanyField(company: HTMLElement) {
   return label;
 }
 
+const trimPath = (path: string) => path.replace(/\/+$/, '');
+
 function pathScore(linkPath: string, currentPath: string): number {
   if (linkPath === currentPath) return 3000;
   if (linkPath.startsWith('/react/') && currentPath.startsWith(`${linkPath}/`)) return 1000 + linkPath.length * 10;
@@ -150,8 +168,8 @@ function pathScore(linkPath: string, currentPath: string): number {
 function matchScore(link: HTMLAnchorElement): number {
   if (link.origin !== location.origin) return 0;
 
-  const linkPath = link.pathname.replace(/\/+$/, '');
-  const score = linkPath ? pathScore(linkPath, location.pathname.replace(/\/+$/, '')) : 0;
+  const linkPath = trimPath(link.pathname);
+  const score = linkPath ? pathScore(linkPath, trimPath(location.pathname)) : 0;
   if (score === 0) return 0;
 
   const current = new URLSearchParams(location.search);
@@ -173,7 +191,7 @@ function findCurrentLink(links: HTMLAnchorElement[]) {
   return best;
 }
 
-function buildCategories(links: HTMLAnchorElement[]) {
+function buildCategories(links: HTMLAnchorElement[], replaced: ReadonlyMap<HTMLAnchorElement, HTMLAnchorElement>) {
   const nav = el('nav', 'psm-nav');
   nav.setAttribute('aria-label', 'Admin menu');
   const filter = el('input', 'psm-filter');
@@ -202,7 +220,9 @@ function buildCategories(links: HTMLAnchorElement[]) {
   const unknownLinks = Array.from(linksByLabel.values()).flat();
   categories.find(({ id }) => id === FALLBACK_CATEGORY_ID)?.groups.push({ title: 'More', links: unknownLinks });
 
-  const currentLink = findCurrentLink(links);
+  // the pages of an old link (a single newsletter) belong to the new one
+  const bestLink = findCurrentLink([...links, ...replaced.keys()]);
+  const currentLink = bestLink && (replaced.get(bestLink) ?? bestLink);
   currentLink?.setAttribute('aria-current', 'page');
 
   const sections = categories
